@@ -7,7 +7,8 @@
     "dev": "node --env-file=.env --env-file=.env.development --watch server.js",
     "staging": "node --env-file=.env --env-file=.env.staging server.js",
     "start": "node --env-file=.env --env-file=.env.production server.js",
-    "db:init": "node --env-file=.env --env-file=.env.development src/scripts/initDb.js"
+    "db:init": "node --env-file=.env --env-file=.env.development src/scripts/initDb.js",
+    "check:email": "node --env-file=.env src/scripts/checkEmail.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

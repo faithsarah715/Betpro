@@ -589,6 +589,16 @@ async function runMigrations() {
  * ───────────────────────────────────────────────────────────────────*/
 const app = express();
 
+/* ── Trust the reverse proxy (Nginx / load balancer) ──────────────
+ * In production/staging the app sits behind Nginx, which sets
+ * X-Forwarded-For / X-Forwarded-Proto. Without this, express-rate-limit
+ * keys every request on the proxy IP (127.0.0.1) — making per-client
+ * limits global — and req.ip / audit logs record the proxy, not the
+ * real client. `1` trusts exactly one proxy hop (our Nginx). In local
+ * dev there is no proxy, so we leave it disabled.
+ * ───────────────────────────────────────────────────────────────── */
+if (isProd || isStaging) app.set('trust proxy', 1);
+
 /* Remove "X-Powered-By: Express" header — stops fingerprinting the stack */
 app.disable('x-powered-by');
 
@@ -861,13 +871,23 @@ runMigrations()
     });
 
     /* ── Phase 6: Scheduled tasks ──────────────────────────────── */
-    /* Fraud scan every 6 hours */
-    setInterval(() => {
-      runScheduledFraudScan().catch(() => {});
-    }, 6 * 60 * 60 * 1000);
+    /* Under PM2 cluster mode every worker runs this file, so guard the
+       scheduler to a single worker (NODE_APP_INSTANCE is '0' on the first
+       worker, and undefined in fork mode / plain node) to avoid running
+       the fraud scan N times in parallel. */
+    const isSchedulerWorker =
+      process.env.NODE_APP_INSTANCE === undefined ||
+      process.env.NODE_APP_INSTANCE === '0';
 
-    /* Run initial fraud scan 60 s after startup (non-blocking) */
-    setTimeout(() => runScheduledFraudScan().catch(() => {}), 60_000);
+    if (isSchedulerWorker) {
+      /* Fraud scan every 6 hours */
+      setInterval(() => {
+        runScheduledFraudScan().catch(() => {});
+      }, 6 * 60 * 60 * 1000);
+
+      /* Run initial fraud scan 60 s after startup (non-blocking) */
+      setTimeout(() => runScheduledFraudScan().catch(() => {}), 60_000);
+    }
   });
 
 /* ─────────────────────────────────────────────────────────────────────

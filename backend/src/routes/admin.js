@@ -140,8 +140,10 @@ router.post('/admin/login', async (req, res) => {
     if (!email || !password)
       return res.status(400).json({ success: false, message: 'Email and password are required.' });
 
-    const adminEmail    = (process.env.ADMIN_EMAIL    || 'admin@betpro.com').toLowerCase();
-    const adminPassword =  process.env.ADMIN_PASSWORD || 'Admin@2024';
+    const adminEmail    = (process.env.ADMIN_EMAIL || 'admin@betpro.com').toLowerCase();
+    /* No hardcoded fallback — ADMIN_PASSWORD is loaded from .env only and is
+       guaranteed present by the REQUIRED_ENV check at server startup. */
+    const adminPassword = process.env.ADMIN_PASSWORD || '';
 
     if (email.trim().toLowerCase() !== adminEmail)
       return res.status(401).json({ success: false, message: 'Invalid credentials.' });
