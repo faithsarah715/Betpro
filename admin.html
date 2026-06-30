@@ -1,0 +1,261 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BETPRO Admin</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#0f172a;
+display:flex;
+color:white;
+}
+
+.sidebar{
+width:250px;
+background:#162336;
+height:100vh;
+padding:20px;
+box-sizing:border-box;
+display:flex;
+flex-direction:column;
+}
+
+.sidebar .logout-btn{
+margin-top:auto;
+width:100%;
+padding:13px;
+border:none;
+border-radius:10px;
+background:#22334c;
+color:#ef4444;
+font-size:15px;
+font-weight:600;
+cursor:pointer;
+transition:.3s;
+}
+
+.sidebar .logout-btn:hover{
+background:#ef4444;
+color:white;
+}
+
+.logo{
+font-size:24px;
+font-weight:bold;
+color:#d4ff00;
+margin-bottom:30px;
+}
+
+.menu a{
+display:block;
+padding:14px;
+margin-bottom:8px;
+border-radius:10px;
+text-decoration:none;
+color:#fff;
+transition:.3s;
+}
+
+.menu a:hover{
+background:#24344d;
+}
+
+.main{
+flex:1;
+padding:30px;
+}
+
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:20px;
+}
+
+.stat-card{
+background:#162336;
+padding:20px;
+border-radius:15px;
+}
+
+.stat-card h2{
+margin:0;
+color:#d4ff00;
+}
+
+.stat-card p{
+color:#9ca3af;
+}
+
+.charts-section{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(400px,1fr));
+gap:25px;
+margin-top:30px;
+}
+
+.chart-card{
+background:#162336;
+padding:20px;
+border-radius:18px;
+border:1px solid #24344d;
+}
+
+.chart-card h2{
+margin-bottom:20px;
+color:#d4ff00;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<script>
+if(localStorage.getItem("adminLoggedIn")!=="true"){
+window.location.href="admin-login.html";
+}
+</script>
+
+<div class="sidebar">
+
+<div class="logo">
+BETPRO ADMIN
+</div>
+
+<div class="menu">
+
+<a href="#">📊 Dashboard</a>
+<a href="matches.html">⚽ Matches</a>
+<a href="leagues.html">🏆 Leagues</a>
+<a href="#">💰 Odds</a>
+<a href="users.html">👥 Users</a>
+<a href="#">💳 Deposits</a>
+<a href="#">💸 Withdrawals</a>
+<a href="#">🎟 Bets</a>
+<a href="#">📢 Promotions</a>
+<a href="#">⚙ Settings</a>
+
+<button class="logout-btn" onclick="logout()">
+🚪 Logout
+</button>
+
+</div>
+
+<div class="main">
+
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+
+<div class="stat-card">
+<h2 id="totalUsers">0</h2>
+<p>Total Users</p>
+</div>
+
+<div class="stat-card">
+<h2 id="totalMatches">0</h2>
+<p>Total Matches</p>
+</div>
+
+<div class="stat-card">
+<h2 id="totalBets">0</h2>
+<p>Bets Today</p>
+</div>
+
+<div class="stat-card">
+<h2 id="totalDeposits">₦0</h2>
+<p>Deposits</p>
+</div>
+
+<div class="stat-card">
+<h2 id="totalWithdrawals">₦0</h2>
+<p>Withdrawals</p>
+</div>
+
+<div class="stat-card">
+<h2 id="revenueToday">₦0</h2>
+<p>Revenue Today</p>
+</div>
+
+</div>
+
+<div class="charts-section">
+
+  <div class="chart-card">
+    <h2>📈 Revenue (Last 7 Days)</h2>
+    <canvas id="revenueChart"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <h2>💳 Deposits vs Withdrawals</h2>
+    <canvas id="walletChart"></canvas>
+  </div>
+
+</div>
+
+</div>
+
+</body>
+
+<script>
+const API = 'http://127.0.0.1:3000/api';
+const fmt = n => '₦' + Number(n).toLocaleString();
+
+async function loadStats() {
+  try {
+    const res = await fetch(`${API}/admin/stats`);
+    const d = await res.json();
+    document.getElementById('totalUsers').textContent = d.totalUsers;
+    document.getElementById('totalMatches').textContent = d.totalMatches;
+    document.getElementById('totalBets').textContent = d.betsToday;
+    document.getElementById('totalDeposits').textContent = fmt(d.totalDeposits);
+    document.getElementById('totalWithdrawals').textContent = fmt(d.totalWithdrawals);
+    document.getElementById('revenueToday').textContent = fmt(d.revenueToday);
+  } catch(e) {
+    console.error('Stats fetch failed', e);
+  }
+}
+
+const revenueChart = new Chart(document.getElementById("revenueChart"), {
+  type: "line",
+  data: {
+    labels: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+    datasets: [{
+      label: "Revenue",
+      data: [250000,320000,290000,410000,380000,500000,470000],
+      borderColor: "#d4ff00",
+      backgroundColor: "rgba(212,255,0,.15)",
+      fill: true,
+      tension: .4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } }
+  }
+});
+
+const walletChart = new Chart(document.getElementById("walletChart"), {
+  type: "doughnut",
+  data: {
+    labels: ["Deposits","Withdrawals"],
+    datasets: [{
+      data: [12450000,8900000],
+      backgroundColor: ["#22c55e","#ef4444"]
+    }]
+  }
+});
+
+function logout(){
+localStorage.removeItem("adminLoggedIn");
+window.location.href="login.html";
+}
+
+loadStats();
+</script>
+</html>

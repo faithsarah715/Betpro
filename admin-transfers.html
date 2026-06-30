@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Admin - Pending Transfers · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    .admin-page {
+      min-height: 100vh;
+      padding: 20px;
+      background: var(--bg);
+    }
+    .admin-container {
+      width: min(900px, 100%);
+      margin: 0 auto;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .admin-header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -1px;
+    }
+    .admin-header button {
+      min-height: 40px;
+    }
+    .transfers-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .transfer-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .transfer-info {
+      flex: 1;
+      display: grid;
+      gap: 8px;
+    }
+    .transfer-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .transfer-header strong {
+      font-size: 14px;
+    }
+    .transfer-badge {
+      display: inline-flex;
+      padding: 3px 8px;
+      background: rgba(255,189,69,.15);
+      border-radius: 6px;
+      color: #ffbd45;
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .transfer-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      font-size: 11px;
+    }
+    .transfer-meta-item {
+      display: grid;
+      gap: 3px;
+    }
+    .transfer-meta-item span {
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .transfer-meta-item strong {
+      font-size: 12px;
+    }
+    .transfer-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .admin-button {
+      min-height: 38px;
+      padding: 0 14px;
+      font-size: 11px;
+    }
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body class="admin-page">
+  <div class="admin-container">
+    <div class="admin-header">
+      <h1>Pending Transfers</h1>
+      <button class="button secondary admin-button" id="refreshBtn">Refresh</button>
+    </div>
+
+    <div class="transfers-grid" id="transfersList">
+      <div class="empty-state">
+        <strong>No pending transfers</strong>
+        <p>All transfers have been processed or confirmed.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const listEl = document.getElementById('transfersList');
+      const refreshBtn = document.getElementById('refreshBtn');
+
+      function formatMoney(value) {
+        return new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency: 'NGN',
+          minimumFractionDigits: 2
+        }).format(value);
+      }
+
+      function renderTransfers() {
+        const pending = JSON.parse(localStorage.getItem('pendingTransfers') || '[]');
+        const unconfirmed = pending.filter(t => t.status === 'pending');
+
+        if (unconfirmed.length === 0) {
+          listEl.innerHTML = '<div class="empty-state"><strong>No pending transfers</strong><p>All transfers have been processed or confirmed.</p></div>';
+          return;
+        }
+
+        listEl.innerHTML = unconfirmed.map((t, i) => {
+          const date = new Date(t.date);
+          return `
+            <div class="transfer-card">
+              <div class="transfer-info">
+                <div class="transfer-header">
+                  <strong>${formatMoney(t.amount)}</strong>
+                  <span class="transfer-badge">Pending</span>
+                </div>
+                <div class="transfer-meta">
+                  <div class="transfer-meta-item">
+                    <span>Reference</span>
+                    <strong>${t.ref}</strong>
+                  </div>
+                  <div class="transfer-meta-item">
+                    <span>Submitted</span>
+                    <strong>${date.toLocaleString()}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="transfer-actions">
+                <button class="button admin-button confirm-transfer" data-index="${i}">Confirm</button>
+                <button class="button secondary admin-button reject-transfer" data-index="${i}">Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.confirm-transfer').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const idx = Number(this.dataset.index);
+            confirmTransfer(idx);
+          });
+        });
+
+        document.querySelectorAll('.reject-transfer').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const idx = Number(this.dataset.index);
+            rejectTransfer(idx);
+          });
+        });
+      }
+
+      function confirmTransfer(idx) {
+        const pending = JSON.parse(localStorage.getItem('pendingTransfers') || '[]');
+        const unconfirmed = pending.filter(t => t.status === 'pending');
+        if (idx < 0 || idx >= unconfirmed.length) return;
+
+        const transfer = unconfirmed[idx];
+        const pidx = pending.findIndex(t => t.ref === transfer.ref);
+        if (pidx > -1) {
+          pending[pidx].status = 'confirmed';
+          localStorage.setItem('pendingTransfers', JSON.stringify(pending));
+          alert('Transfer ' + transfer.ref + ' confirmed. Client will receive update shortly.');
+          renderTransfers();
+        }
+      }
+
+      function rejectTransfer(idx) {
+        const pending = JSON.parse(localStorage.getItem('pendingTransfers') || '[]');
+        const unconfirmed = pending.filter(t => t.status === 'pending');
+        if (idx < 0 || idx >= unconfirmed.length) return;
+
+        const transfer = unconfirmed[idx];
+        const pidx = pending.findIndex(t => t.ref === transfer.ref);
+        if (pidx > -1) {
+          pending.splice(pidx, 1);
+          localStorage.setItem('pendingTransfers', JSON.stringify(pending));
+          alert('Transfer ' + transfer.ref + ' rejected.');
+          renderTransfers();
+        }
+      }
+
+      renderTransfers();
+      refreshBtn.addEventListener('click', renderTransfers);
+      setInterval(renderTransfers, 2000);
+    })();
+  </script>
+</body>
+</html>

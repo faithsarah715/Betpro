@@ -1,0 +1,50 @@
+[
+  {
+    "league": "Premier League",
+    "home": "Arsenal",
+    "away": "Liverpool",
+    "homeLogo": "assets/logos/arsenal.png",
+    "awayLogo": "assets/logos/liverpool.png",
+    "odds": {
+      "home": 2.35,
+      "draw": 3.4,
+      "away": 2.8
+    }
+  },
+  {
+    "league": "Premier League",
+    "home": "Man United",
+    "away": "Chelsea",
+    "homeLogo": "assets/logos/manutd.png",
+    "awayLogo": "assets/logos/chelsea.png",
+    "odds": {
+      "home": 2.55,
+      "draw": 3.2,
+      "away": 2.65
+    }
+  },
+  {
+    "league": "Premier League",
+    "home": "Man City",
+    "away": "Tottenham",
+    "homeLogo": "assets/logos/mancity.png",
+    "awayLogo": "assets/logos/tottenham.png",
+    "odds": {
+      "home": 1.78,
+      "draw": 4.1,
+      "away": 4.55
+    }
+  },
+  {
+    "league": "Premier League",
+    "home": "Newcastle",
+    "away": "Aston Villa",
+    "homeLogo": "assets/logos/newcastle.png",
+    "awayLogo": "assets/logos/astonvilla.png",
+    "odds": {
+      "home": 2.2,
+      "draw": 3.45,
+      "away": 3.1
+    }
+  }
+]

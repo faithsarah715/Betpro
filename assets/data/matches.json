@@ -1,0 +1,97 @@
+[
+  {"id":1,"sport":"Football","league":"Premier League","home":"Arsenal","away":"Chelsea","date_label":"Today","time":"15:00","live":false,"score":null,"minute":null,"odds":{"home":2.10,"draw":3.40,"away":3.50}},
+  {"id":2,"sport":"Football","league":"Premier League","home":"Man City","away":"Liverpool","date_label":null,"time":null,"live":true,"score":"1:0","minute":"78'","odds":{"home":1.85,"draw":3.60,"away":4.20}},
+  {"id":3,"sport":"Football","league":"Premier League","home":"Tottenham","away":"Man Utd","date_label":"Today","time":"17:30","live":false,"score":null,"minute":null,"odds":{"home":2.30,"draw":3.20,"away":3.10}},
+  {"id":4,"sport":"Football","league":"Premier League","home":"Newcastle","away":"Brighton","date_label":"Tomorrow","time":"14:00","live":false,"score":null,"minute":null,"odds":{"home":2.00,"draw":3.30,"away":3.80}},
+  {"id":5,"sport":"Football","league":"Premier League","home":"Aston Villa","away":"West Ham","date_label":"Tomorrow","time":"16:00","live":false,"score":null,"minute":null,"odds":{"home":1.95,"draw":3.40,"away":4.00}},
+  {"id":6,"sport":"Football","league":"Premier League","home":"Everton","away":"Brentford","date_label":"Sat 28 Jun","time":"12:30","live":false,"score":null,"minute":null,"odds":{"home":2.40,"draw":3.10,"away":3.00}},
+  {"id":7,"sport":"Football","league":"Premier League","home":"Crystal Palace","away":"Wolves","date_label":"Sat 28 Jun","time":"15:00","live":false,"score":null,"minute":null,"odds":{"home":2.60,"draw":3.20,"away":2.70}},
+  {"id":8,"sport":"Football","league":"Premier League","home":"Fulham","away":"Bournemouth","date_label":null,"time":null,"live":true,"score":"2:1","minute":"55'","odds":{"home":1.75,"draw":3.80,"away":4.50}},
+
+  {"id":9,"sport":"Football","league":"La Liga","home":"Real Madrid","away":"Barcelona","date_label":null,"time":null,"live":true,"score":"2:1","minute":"67'","odds":{"home":1.70,"draw":3.50,"away":4.80}},
+  {"id":10,"sport":"Football","league":"La Liga","home":"Atletico Madrid","away":"Sevilla","date_label":"Today","time":"20:00","live":false,"score":null,"minute":null,"odds":{"home":1.90,"draw":3.40,"away":4.10}},
+  {"id":11,"sport":"Football","league":"La Liga","home":"Valencia","away":"Villarreal","date_label":"Tomorrow","time":"18:00","live":false,"score":null,"minute":null,"odds":{"home":2.50,"draw":3.20,"away":2.80}},
+  {"id":12,"sport":"Football","league":"La Liga","home":"Real Betis","away":"Girona","date_label":"Sat 28 Jun","time":"16:00","live":false,"score":null,"minute":null,"odds":{"home":2.10,"draw":3.10,"away":3.60}},
+  {"id":13,"sport":"Football","league":"La Liga","home":"Real Sociedad","away":"Osasuna","date_label":"Sat 28 Jun","time":"18:30","live":false,"score":null,"minute":null,"odds":{"home":1.80,"draw":3.30,"away":4.50}},
+  {"id":14,"sport":"Football","league":"La Liga","home":"Mallorca","away":"Celta Vigo","date_label":"Sun 29 Jun","time":"17:00","live":false,"score":null,"minute":null,"odds":{"home":2.30,"draw":3.00,"away":3.20}},
+
+  {"id":15,"sport":"Football","league":"Serie A","home":"Inter Milan","away":"AC Milan","date_label":null,"time":null,"live":true,"score":"2:2","minute":"80'","odds":{"home":2.60,"draw":3.00,"away":2.80}},
+  {"id":16,"sport":"Football","league":"Serie A","home":"Juventus","away":"Napoli","date_label":"Today","time":"18:00","live":false,"score":null,"minute":null,"odds":{"home":2.10,"draw":3.20,"away":3.60}},
+  {"id":17,"sport":"Football","league":"Serie A","home":"Roma","away":"Lazio","date_label":"Tomorrow","time":"20:45","live":false,"score":null,"minute":null,"odds":{"home":2.00,"draw":3.30,"away":3.80}},
+  {"id":18,"sport":"Football","league":"Serie A","home":"Atalanta","away":"Fiorentina","date_label":"Sat 28 Jun","time":"15:00","live":false,"score":null,"minute":null,"odds":{"home":1.95,"draw":3.40,"away":4.00}},
+  {"id":19,"sport":"Football","league":"Serie A","home":"Bologna","away":"Torino","date_label":"Sat 28 Jun","time":"18:00","live":false,"score":null,"minute":null,"odds":{"home":2.20,"draw":3.10,"away":3.40}},
+  {"id":20,"sport":"Football","league":"Serie A","home":"Udinese","away":"Lecce","date_label":"Sun 29 Jun","time":"15:00","live":false,"score":null,"minute":null,"odds":{"home":2.50,"draw":3.20,"away":2.90}},
+
+  {"id":21,"sport":"Football","league":"Bundesliga","home":"Bayern Munich","away":"Bor. Dortmund","date_label":null,"time":null,"live":true,"score":"3:1","minute":"71'","odds":{"home":1.55,"draw":4.00,"away":5.50}},
+  {"id":22,"sport":"Football","league":"Bundesliga","home":"RB Leipzig","away":"Leverkusen","date_label":"Today","time":"15:30","live":false,"score":null,"minute":null,"odds":{"home":2.20,"draw":3.20,"away":3.30}},
+  {"id":23,"sport":"Football","league":"Bundesliga","home":"Eintracht Frankfurt","away":"Wolfsburg","date_label":"Tomorrow","time":"15:00","live":false,"score":null,"minute":null,"odds":{"home":1.90,"draw":3.40,"away":4.10}},
+  {"id":24,"sport":"Football","league":"Bundesliga","home":"Freiburg","away":"Hoffenheim","date_label":"Sat 28 Jun","time":"13:30","live":false,"score":null,"minute":null,"odds":{"home":2.10,"draw":3.20,"away":3.70}},
+  {"id":25,"sport":"Football","league":"Bundesliga","home":"Mainz","away":"Augsburg","date_label":"Sat 28 Jun","time":"15:30","live":false,"score":null,"minute":null,"odds":{"home":2.40,"draw":3.10,"away":3.00}},
+  {"id":26,"sport":"Football","league":"Bundesliga","home":"Bochum","away":"Stuttgart","date_label":"Sun 29 Jun","time":"16:00","live":false,"score":null,"minute":null,"odds":{"home":3.20,"draw":3.30,"away":2.20}},
+
+  {"id":27,"sport":"Football","league":"Ligue 1","home":"PSG","away":"Marseille","date_label":null,"time":null,"live":true,"score":"1:0","minute":"45'","odds":{"home":1.50,"draw":4.00,"away":6.00}},
+  {"id":28,"sport":"Football","league":"Ligue 1","home":"Monaco","away":"Lyon","date_label":"Today","time":"19:00","live":false,"score":null,"minute":null,"odds":{"home":1.95,"draw":3.30,"away":4.10}},
+  {"id":29,"sport":"Football","league":"Ligue 1","home":"Lens","away":"Lille","date_label":"Tomorrow","time":"17:00","live":false,"score":null,"minute":null,"odds":{"home":2.40,"draw":3.10,"away":3.00}},
+  {"id":30,"sport":"Football","league":"Ligue 1","home":"Nice","away":"Rennes","date_label":"Sat 28 Jun","time":"15:00","live":false,"score":null,"minute":null,"odds":{"home":2.00,"draw":3.30,"away":3.90}},
+  {"id":31,"sport":"Football","league":"Ligue 1","home":"Montpellier","away":"Strasbourg","date_label":"Sat 28 Jun","time":"17:00","live":false,"score":null,"minute":null,"odds":{"home":2.60,"draw":3.20,"away":2.70}},
+  {"id":32,"sport":"Football","league":"Ligue 1","home":"Brest","away":"Nantes","date_label":"Sun 29 Jun","time":"14:00","live":false,"score":null,"minute":null,"odds":{"home":2.10,"draw":3.10,"away":3.70}},
+
+  {"id":33,"sport":"Football","league":"UEFA Champions League","home":"Man City","away":"Real Madrid","date_label":null,"time":null,"live":true,"score":"0:0","minute":"44'","odds":{"home":2.10,"draw":3.40,"away":3.30}},
+  {"id":34,"sport":"Football","league":"UEFA Champions League","home":"PSG","away":"Bayern Munich","date_label":"Today","time":"21:00","live":false,"score":null,"minute":null,"odds":{"home":2.40,"draw":3.50,"away":2.90}},
+  {"id":35,"sport":"Football","league":"UEFA Champions League","home":"Arsenal","away":"Inter Milan","date_label":"Tomorrow","time":"21:00","live":false,"score":null,"minute":null,"odds":{"home":2.60,"draw":3.20,"away":2.70}},
+  {"id":36,"sport":"Football","league":"UEFA Champions League","home":"Chelsea","away":"Barcelona","date_label":"Sat 28 Jun","time":"21:00","live":false,"score":null,"minute":null,"odds":{"home":2.90,"draw":3.30,"away":2.50}},
+  {"id":37,"sport":"Football","league":"UEFA Champions League","home":"Atletico Madrid","away":"Napoli","date_label":"Sat 28 Jun","time":"18:45","live":false,"score":null,"minute":null,"odds":{"home":2.00,"draw":3.40,"away":3.80}},
+  {"id":38,"sport":"Football","league":"UEFA Champions League","home":"Juventus","away":"Porto","date_label":"Sun 29 Jun","time":"21:00","live":false,"score":null,"minute":null,"odds":{"home":2.20,"draw":3.20,"away":3.40}},
+
+  {"id":39,"sport":"Football","league":"UEFA Europa League","home":"Roma","away":"Sevilla","date_label":null,"time":null,"live":true,"score":"0:1","minute":"50'","odds":{"home":2.20,"draw":3.40,"away":3.30}},
+  {"id":40,"sport":"Football","league":"UEFA Europa League","home":"Ajax","away":"Feyenoord","date_label":"Today","time":"18:45","live":false,"score":null,"minute":null,"odds":{"home":2.00,"draw":3.30,"away":3.80}},
+  {"id":41,"sport":"Football","league":"UEFA Europa League","home":"Lyon","away":"Porto","date_label":"Tomorrow","time":"18:45","live":false,"score":null,"minute":null,"odds":{"home":2.15,"draw":3.25,"away":3.55}},
+  {"id":42,"sport":"Football","league":"UEFA Europa League","home":"Villarreal","away":"Fenerbahce","date_label":"Sat 28 Jun","time":"18:45","live":false,"score":null,"minute":null,"odds":{"home":1.90,"draw":3.30,"away":4.20}},
+
+  {"id":43,"sport":"Football","league":"International · Copa America","home":"Brazil","away":"Argentina","date_label":null,"time":null,"live":true,"score":"1:1","minute":"62'","odds":{"home":2.50,"draw":3.20,"away":2.80}},
+  {"id":44,"sport":"Football","league":"International · UEFA Nations League","home":"France","away":"Germany","date_label":"Tomorrow","time":"20:00","live":false,"score":null,"minute":null,"odds":{"home":2.10,"draw":3.30,"away":3.40}},
+  {"id":45,"sport":"Football","league":"International · UEFA Nations League","home":"Spain","away":"Italy","date_label":"Sat 28 Jun","time":"20:45","live":false,"score":null,"minute":null,"odds":{"home":2.00,"draw":3.20,"away":3.80}},
+  {"id":46,"sport":"Football","league":"International · AFCON Qualifier","home":"Nigeria","away":"Ghana","date_label":"Sun 29 Jun","time":"18:00","live":false,"score":null,"minute":null,"odds":{"home":1.90,"draw":3.40,"away":4.00}},
+
+  {"id":47,"sport":"Basketball","league":"NBA · Playoffs","home":"LA Lakers","away":"Boston Celtics","date_label":null,"time":null,"live":true,"score":"78:82","minute":"Q3 5:23","odds":{"home":1.95,"away":1.85}},
+  {"id":48,"sport":"Basketball","league":"NBA · Playoffs","home":"Golden State Warriors","away":"Milwaukee Bucks","date_label":"Today","time":"03:00","live":false,"score":null,"minute":null,"odds":{"home":1.75,"away":2.15}},
+  {"id":49,"sport":"Basketball","league":"NBA · Playoffs","home":"Miami Heat","away":"Brooklyn Nets","date_label":null,"time":null,"live":true,"score":"101:99","minute":"Q4 1:45","odds":{"home":2.20,"away":1.65}},
+  {"id":50,"sport":"Basketball","league":"NBA · Regular Season","home":"Chicago Bulls","away":"Phoenix Suns","date_label":"Tomorrow","time":"02:00","live":false,"score":null,"minute":null,"odds":{"home":2.40,"away":1.55}},
+  {"id":51,"sport":"Basketball","league":"EuroLeague","home":"Real Madrid","away":"CSKA Moscow","date_label":"Today","time":"20:00","live":false,"score":null,"minute":null,"odds":{"home":1.65,"away":2.30}},
+  {"id":52,"sport":"Basketball","league":"EuroLeague","home":"Barcelona","away":"Anadolu Efes","date_label":"Tomorrow","time":"21:00","live":false,"score":null,"minute":null,"odds":{"home":1.80,"away":2.05}},
+
+  {"id":53,"sport":"Tennis","league":"Wimbledon · ATP Singles","home":"N. Djokovic","away":"C. Alcaraz","date_label":null,"time":null,"live":true,"score":"1:0","minute":"S2 · 4-3","odds":{"home":1.50,"away":2.60}},
+  {"id":54,"sport":"Tennis","league":"Wimbledon · ATP Singles","home":"J. Sinner","away":"D. Medvedev","date_label":"Today","time":"14:00","live":false,"score":null,"minute":null,"odds":{"home":1.80,"away":2.05}},
+  {"id":55,"sport":"Tennis","league":"Wimbledon · WTA Singles","home":"I. Swiatek","away":"A. Sabalenka","date_label":null,"time":null,"live":true,"score":"1:1","minute":"S3 · 5-5","odds":{"home":1.65,"away":2.25}},
+  {"id":56,"sport":"Tennis","league":"Wimbledon · ATP Singles","home":"C. Ruud","away":"H. Hurkacz","date_label":"Tomorrow","time":"13:00","live":false,"score":null,"minute":null,"odds":{"home":2.10,"away":1.75}},
+
+  {"id":57,"sport":"Volleyball","league":"FIVB World League","home":"Brazil","away":"USA","date_label":"Today","time":"20:00","live":false,"score":null,"minute":null,"odds":{"home":1.80,"away":2.10}},
+  {"id":58,"sport":"Volleyball","league":"EuroVolley","home":"Poland","away":"France","date_label":"Tomorrow","time":"18:00","live":false,"score":null,"minute":null,"odds":{"home":1.60,"away":2.40}},
+  {"id":59,"sport":"Volleyball","league":"FIVB World League","home":"Italy","away":"Russia","date_label":null,"time":null,"live":true,"score":"2:1","minute":"Set 4","odds":{"home":1.70,"away":2.20}},
+
+  {"id":60,"sport":"Cricket","league":"T20 World Cup","home":"India","away":"Australia","date_label":null,"time":null,"live":true,"score":"167:148","minute":"17.4 ov","odds":{"home":1.70,"away":2.20}},
+  {"id":61,"sport":"Cricket","league":"Test Series","home":"England","away":"Pakistan","date_label":"Tomorrow","time":"10:00","live":false,"score":null,"minute":null,"odds":{"home":2.00,"away":1.90}},
+  {"id":62,"sport":"Cricket","league":"ODI Series","home":"South Africa","away":"New Zealand","date_label":"Sat 28 Jun","time":"09:30","live":false,"score":null,"minute":null,"odds":{"home":1.85,"away":2.05}},
+
+  {"id":63,"sport":"UFC","league":"UFC 305 · Main Event","home":"Jon Jones","away":"Stipe Miocic","date_label":"Sat 28 Jun","time":"05:00","live":false,"score":null,"minute":null,"odds":{"home":1.30,"away":3.50}},
+  {"id":64,"sport":"UFC","league":"UFC 305 · Co-Main","home":"D. Poirier","away":"M. Holloway","date_label":"Sat 28 Jun","time":"03:30","live":false,"score":null,"minute":null,"odds":{"home":1.95,"away":1.90}},
+  {"id":65,"sport":"UFC","league":"UFC Fight Night · Main","home":"I. Adesanya","away":"A. Pereira","date_label":null,"time":null,"live":true,"score":null,"minute":"Round 3","odds":{"home":2.10,"away":1.80}},
+
+  {"id":66,"sport":"Formula 1","league":"British Grand Prix · Race Winner","home":"M. Verstappen","away":"L. Hamilton","date_label":"Sun 29 Jun","time":"15:00","live":false,"score":null,"minute":null,"odds":{"home":1.70,"away":4.50}},
+  {"id":67,"sport":"Formula 1","league":"British Grand Prix · Pole Position","home":"C. Leclerc","away":"M. Verstappen","date_label":"Sat 28 Jun","time":"14:00","live":false,"score":null,"minute":null,"odds":{"home":2.80,"away":1.45}},
+  {"id":68,"sport":"Formula 1","league":"Hungarian GP · Race Winner","home":"M. Verstappen","away":"C. Leclerc","date_label":"Sun 29 Jun","time":"14:00","live":false,"score":null,"minute":null,"odds":{"home":1.60,"away":3.20}},
+
+  {"id":69,"sport":"eSports","league":"CS2 · ESL Pro League","home":"Team Liquid","away":"NAVI","date_label":null,"time":null,"live":true,"score":"15:12","minute":"Map 2","odds":{"home":2.20,"away":1.70}},
+  {"id":70,"sport":"eSports","league":"CS2 · BLAST Premier","home":"Cloud9","away":"FaZe Clan","date_label":null,"time":null,"live":true,"score":"14:16","minute":"Map 3","odds":{"home":1.85,"away":1.95}},
+  {"id":71,"sport":"eSports","league":"Valorant Champions","home":"Fnatic","away":"G2 Esports","date_label":"Today","time":"16:00","live":false,"score":null,"minute":null,"odds":{"home":2.55,"away":1.50}},
+  {"id":72,"sport":"eSports","league":"Dota 2 · The International","home":"Team Spirit","away":"OG Esports","date_label":"Today","time":"18:00","live":false,"score":null,"minute":null,"odds":{"home":1.90,"away":1.95}},
+  {"id":73,"sport":"eSports","league":"LoL · Worlds","home":"T1","away":"Cloud9","date_label":"Tomorrow","time":"14:00","live":false,"score":null,"minute":null,"odds":{"home":1.55,"away":2.45}},
+
+  {"id":74,"sport":"Ice Hockey","league":"NHL · Playoffs","home":"Colorado Avalanche","away":"Tampa Bay Lightning","date_label":"Today","time":"02:00","live":false,"score":null,"minute":null,"odds":{"home":1.80,"away":2.10}},
+  {"id":75,"sport":"Ice Hockey","league":"NHL · Playoffs","home":"Toronto Maple Leafs","away":"Boston Bruins","date_label":null,"time":null,"live":true,"score":"2:3","minute":"P3 14:22","odds":{"home":2.50,"away":1.55}},
+  {"id":76,"sport":"Ice Hockey","league":"KHL","home":"CSKA Moscow","away":"SKA Saint Petersburg","date_label":"Tomorrow","time":"17:00","live":false,"score":null,"minute":null,"odds":{"home":2.00,"away":1.85}},
+
+  {"id":77,"sport":"Baseball","league":"MLB","home":"New York Yankees","away":"Los Angeles Dodgers","date_label":"Today","time":"01:10","live":false,"score":null,"minute":null,"odds":{"home":1.90,"away":1.95}},
+  {"id":78,"sport":"Baseball","league":"MLB","home":"Houston Astros","away":"San Diego Padres","date_label":null,"time":null,"live":true,"score":"4:2","minute":"B6 2 out","odds":{"home":1.70,"away":2.25}},
+  {"id":79,"sport":"Baseball","league":"MLB","home":"Atlanta Braves","away":"Chicago Cubs","date_label":"Tomorrow","time":"00:20","live":false,"score":null,"minute":null,"odds":{"home":2.10,"away":1.75}}
+]

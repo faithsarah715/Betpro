@@ -1,0 +1,521 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Admin · Withdrawals · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    /* Gate */
+    .gate {
+      position: fixed; inset: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg);
+    }
+    .gate.hidden { display: none; }
+    .gate-card {
+      width: 100%; max-width: 380px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 22px; padding: 36px 32px; text-align: center;
+    }
+    .gate-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .gate-brand-mark { width: 42px; height: 42px; display: grid; place-items: center; background: var(--brand); border-radius: 13px; font-size: 18px; font-weight: 900; color: #0b1006; }
+    .gate-brand span { font-size: 20px; font-weight: 900; letter-spacing: -1px; }
+    .gate-brand span span { color: var(--brand); }
+    .gate-card h2 { margin: 0 0 6px; font-size: 18px; }
+    .gate-card p  { margin: 0 0 22px; color: var(--muted); font-size: 12px; }
+    .gate-input {
+      width: 100%; padding: 13px 16px;
+      background: rgba(255,255,255,.04); border: 1.5px solid var(--line);
+      border-radius: 12px; color: #fff; font-size: 14px;
+      outline: none; transition: border-color .2s;
+      box-sizing: border-box; margin-bottom: 12px;
+    }
+    .gate-input:focus { border-color: var(--brand); }
+    .gate-btn { width: 100%; padding: 13px; font-size: 14px; }
+    .gate-error { margin-top: 12px; color: #ff8b99; font-size: 12px; min-height: 16px; }
+
+    /* Admin app */
+    .admin-app.hidden { display: none; }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex; gap: 6px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 5px; width: fit-content;
+    }
+    .ftab {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px;
+      font-size: 11px; font-weight: 800;
+      cursor: pointer; border: 0; background: none;
+      color: var(--muted); transition: .15s;
+    }
+    .ftab:hover { color: var(--text); }
+    .ftab.active { background: rgba(184,243,29,.1); color: var(--brand); }
+    .ftab-count { padding: 1px 6px; border-radius: 999px; font-size: 9px; background: rgba(251,191,36,.15); color: #fbbf24; }
+    .ftab.active .ftab-count { background: rgba(184,243,29,.15); color: var(--brand); }
+
+    /* Table */
+    .table-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-top: 14px; }
+    .table-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .table-head h3 { margin: 0; font-size: 14px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 11px 16px; text-align: left;
+      font-size: 10px; font-weight: 800; color: var(--muted);
+      letter-spacing: .8px; text-transform: uppercase;
+      border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    td {
+      padding: 13px 16px; font-size: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(255,255,255,.015); }
+
+    .td-amount { font-size: 14px; font-weight: 800; }
+
+    .user-cell { display: flex; flex-direction: column; gap: 2px; }
+    .user-cell strong { font-size: 12px; font-weight: 700; }
+    .user-cell small  { font-size: 10px; color: var(--muted); }
+
+    .bank-cell { display: flex; flex-direction: column; gap: 2px; }
+    .bank-cell strong { font-size: 11px; }
+    .bank-cell small  { font-size: 10px; color: var(--muted); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; text-transform: capitalize;
+    }
+    .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .badge-pending  { color: #fbbf24; background: rgba(251,191,36,.1);  border: 1px solid rgba(251,191,36,.2); }
+    .badge-approved { color: #4ade80; background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.2); }
+    .badge-rejected { color: #ff6b7d; background: rgba(255,107,125,.1);border: 1px solid rgba(255,107,125,.2); }
+
+    /* Insufficient balance indicator */
+    .insuf-warn {
+      font-size: 10px; color: #ff8b99;
+      background: rgba(255,107,125,.08);
+      border: 1px solid rgba(255,107,125,.2);
+      border-radius: 6px; padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    /* Action buttons */
+    .action-row { display: flex; gap: 7px; }
+    .act-btn {
+      padding: 5px 12px; border-radius: 8px;
+      font-size: 10px; font-weight: 800;
+      cursor: pointer; border: 1px solid transparent; transition: .15s;
+    }
+    .act-approve { background: rgba(74,222,128,.1); border-color: rgba(74,222,128,.25); color: #4ade80; }
+    .act-approve:hover { background: rgba(74,222,128,.2); }
+    .act-reject  { background: rgba(255,107,125,.1); border-color: rgba(255,107,125,.25); color: #ff6b7d; }
+    .act-reject:hover  { background: rgba(255,107,125,.2); }
+    .act-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .table-msg { padding: 50px 20px; text-align: center; color: var(--muted); font-size: 12px; }
+
+    /* Summary stats */
+    .admin-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; margin-bottom: 16px;
+    }
+    .a-stat {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px 18px;
+    }
+    .a-stat small { display: block; font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+    .a-stat strong { font-size: 22px; font-weight: 900; letter-spacing: -.8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; max-width: 320px;
+      padding: 14px 18px; background: #1a2535;
+      border: 1px solid var(--line); border-radius: 14px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.5); z-index: 999;
+      transform: translateY(80px); opacity: 0;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .toast.toast-ok  { border-color: rgba(74,222,128,.3); }
+    .toast.toast-err { border-color: rgba(255,107,125,.3); }
+    .toast-icon { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 9px; }
+    .toast-ok  .toast-icon { background: rgba(74,222,128,.1); color: #4ade80; }
+    .toast-err .toast-icon { background: rgba(255,107,125,.1); color: #ff6b7d; }
+    .toast p { margin: 0; font-size: 12px; flex: 1; }
+
+    .refresh-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; background: none; border: 1px solid var(--line);
+      border-radius: 8px; color: var(--muted); font-size: 10px; font-weight: 700;
+      cursor: pointer; transition: .2s;
+    }
+    .refresh-btn:hover { color: var(--brand); border-color: rgba(184,243,29,.3); }
+    .refresh-btn svg { width: 13px; height: 13px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .refresh-btn.spinning svg { animation: spin .6s linear infinite; }
+
+    .admin-chip {
+      padding: 5px 12px; border-radius: 8px;
+      background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.2);
+      color: #fbbf24; font-size: 10px; font-weight: 800; letter-spacing: .5px;
+    }
+
+    @media (max-width: 900px) { .admin-stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .filter-tabs { flex-wrap: wrap; } td, th { padding: 10px 12px; } }
+  </style>
+</head>
+
+<body data-page="admin-withdrawals">
+
+  <!-- Gate -->
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <div class="gate-brand-mark">B</div>
+        <span>BET<span>PRO</span></span>
+      </div>
+      <h2>Admin Panel</h2>
+      <p>Enter your admin key to manage withdrawal requests.</p>
+      <input type="password" class="gate-input" id="gateInput" placeholder="Admin key…" autocomplete="off">
+      <button class="button gate-btn" id="gateBtn">Unlock Panel</button>
+      <p class="gate-error" id="gateError"></p>
+    </div>
+  </div>
+
+  <!-- Admin app -->
+  <div class="admin-app hidden" id="adminApp">
+    <div class="app-shell">
+
+      <aside class="sidebar">
+        <a class="brand" href="#">
+          <span class="brand-mark">B</span>
+          <span>BET<span>PRO</span></span>
+        </a>
+        <nav>
+          <div class="nav-list">
+            <a class="nav-item" href="admin-deposits.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg>
+              <span class="nav-label">Deposits</span>
+            </a>
+            <a class="nav-item active" href="admin-withdrawals.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9M8 13l4-4 4 4M4 5h16"/></svg>
+              <span class="nav-label">Withdrawals</span>
+            </a>
+            <a class="nav-item" href="dashboard.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+              <span class="nav-label">User Side</span>
+            </a>
+          </div>
+        </nav>
+        <div class="sidebar-foot">
+          <button class="nav-item" id="lockBtn" style="border:0;cursor:pointer;width:100%;background:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#fbbf24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span class="nav-label" style="color:#fbbf24">Lock Panel</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="app-main">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="icon-button" id="menuToggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div>
+              <div class="page-kicker">Admin Panel</div>
+              <div class="page-name">Withdrawal Management</div>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="admin-chip">ADMIN</div>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Stats -->
+          <div class="admin-stats">
+            <div class="a-stat"><small>Pending</small><strong id="aPending" style="color:#fbbf24">—</strong></div>
+            <div class="a-stat"><small>Approved</small><strong id="aApproved" style="color:#4ade80">—</strong></div>
+            <div class="a-stat"><small>Rejected</small><strong id="aRejected" style="color:#ff6b7d">—</strong></div>
+            <div class="a-stat"><small>Total Paid Out ₦</small><strong id="aTotal" style="color:var(--brand)">—</strong></div>
+          </div>
+
+          <!-- Filter + refresh row -->
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:2px">
+            <div class="filter-tabs" id="filterTabs">
+              <button class="ftab active" data-status="pending">
+                Pending <span class="ftab-count" id="pendingCount">0</span>
+              </button>
+              <button class="ftab" data-status="approved">Approved</button>
+              <button class="ftab" data-status="rejected">Rejected</button>
+              <button class="ftab" data-status="all">All</button>
+            </div>
+            <button class="refresh-btn" id="refreshBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+              Refresh
+            </button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-head">
+              <h3 id="tableTitle">Pending Withdrawals</h3>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Bank / Account</th>
+                    <th>Account Name</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBody">
+                  <tr><td colspan="7" class="table-msg">Loading…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">
+      <svg id="toastIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <p id="toastMsg"></p>
+  </div>
+
+<script>
+(function () {
+  const API    = 'http://127.0.0.1:3000/api/withdrawals';
+  const KEY_SS = 'betproAdminKey';
+
+  const gate        = document.getElementById('gate');
+  const adminApp    = document.getElementById('adminApp');
+  const gateInput   = document.getElementById('gateInput');
+  const gateBtn     = document.getElementById('gateBtn');
+  const gateError   = document.getElementById('gateError');
+  const adminBody   = document.getElementById('adminBody');
+  const refreshBtn  = document.getElementById('refreshBtn');
+  const lockBtn     = document.getElementById('lockBtn');
+  const tableTitle  = document.getElementById('tableTitle');
+  const pendingCount= document.getElementById('pendingCount');
+  const toast       = document.getElementById('toast');
+  const toastMsg    = document.getElementById('toastMsg');
+  const toastIcon   = document.getElementById('toastIcon');
+
+  let adminKey     = sessionStorage.getItem(KEY_SS) || '';
+  let activeStatus = 'pending';
+  let toastTimer   = null;
+
+  function money(v) {
+    return new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0);
+  }
+  function fmtDate(iso) {
+    try { return new Intl.DateTimeFormat('en-NG', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }).format(new Date(iso)); }
+    catch { return '—'; }
+  }
+  function escHtml(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function showToast(msg, type = 'ok') {
+    toastMsg.textContent = msg;
+    toast.className = 'toast toast-' + type + ' show';
+    toastIcon.innerHTML = type === 'ok'
+      ? '<path d="M5 13l4 4L19 7"/>'
+      : '<path d="M18 6 6 18M6 6l12 12"/>';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+  }
+
+  function unlock() { gate.classList.add('hidden'); adminApp.classList.remove('hidden'); }
+  function lock()   {
+    gate.classList.remove('hidden'); adminApp.classList.add('hidden');
+    sessionStorage.removeItem(KEY_SS); adminKey = '';
+    gateInput.value = ''; gateError.textContent = '';
+  }
+
+  lockBtn.addEventListener('click', lock);
+  gateInput.addEventListener('keydown', e => { if (e.key === 'Enter') gateBtn.click(); });
+
+  gateBtn.addEventListener('click', async () => {
+    const k = gateInput.value.trim();
+    if (!k) { gateError.textContent = 'Please enter the admin key.'; return; }
+    gateBtn.disabled = true; gateBtn.textContent = 'Verifying…'; gateError.textContent = '';
+    try {
+      const res = await fetch(`${API}/admin?status=pending`, { headers: { 'x-admin-key': k } });
+      if (res.ok) {
+        adminKey = k; sessionStorage.setItem(KEY_SS, k);
+        unlock(); loadAll();
+      } else {
+        gateError.textContent = 'Wrong admin key. Try again.';
+      }
+    } catch {
+      gateError.textContent = 'Cannot reach server. Make sure backend is running.';
+    } finally {
+      gateBtn.disabled = false; gateBtn.textContent = 'Unlock Panel';
+    }
+  });
+
+  if (adminKey) { unlock(); loadAll(); }
+
+  // ── Stats ─────────────────────────────────────────────────
+  async function updateStats() {
+    try {
+      const res  = await fetch(`${API}/admin?status=all`, { headers: { 'x-admin-key': adminKey } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) return;
+      const wds = data.withdrawals;
+      const pending  = wds.filter(w => w.status === 'pending');
+      const approved = wds.filter(w => w.status === 'approved');
+      const rejected = wds.filter(w => w.status === 'rejected');
+      const total    = approved.reduce((s, w) => s + Number(w.amount), 0);
+
+      document.getElementById('aPending').textContent  = pending.length;
+      document.getElementById('aApproved').textContent = approved.length;
+      document.getElementById('aRejected').textContent = rejected.length;
+      document.getElementById('aTotal').textContent    = '₦' + money(total);
+      pendingCount.textContent = pending.length;
+    } catch { /* silent */ }
+  }
+
+  // ── Load table ─────────────────────────────────────────────
+  async function loadWithdrawals(status) {
+    refreshBtn.classList.add('spinning'); refreshBtn.disabled = true;
+    adminBody.innerHTML = `<tr><td colspan="7" class="table-msg">Loading…</td></tr>`;
+    const titleMap = { pending:'Pending Withdrawals', approved:'Approved Withdrawals', rejected:'Rejected Withdrawals', all:'All Withdrawals' };
+    tableTitle.textContent = titleMap[status] || 'Withdrawals';
+    try {
+      const res  = await fetch(`${API}/admin?status=${status}`, { headers: { 'x-admin-key': adminKey } });
+      if (res.status === 403) { lock(); return; }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        renderRows(data.withdrawals, status);
+      } else {
+        adminBody.innerHTML = `<tr><td colspan="7" class="table-msg">${data.message||'Failed to load.'}</td></tr>`;
+      }
+    } catch {
+      adminBody.innerHTML = '<tr><td colspan="7" class="table-msg">Server unreachable.</td></tr>';
+    } finally {
+      refreshBtn.classList.remove('spinning'); refreshBtn.disabled = false;
+    }
+  }
+
+  function renderRows(wds, status) {
+    if (!wds.length) {
+      adminBody.innerHTML = `<tr><td colspan="7" class="table-msg">No ${status} withdrawal requests found.</td></tr>`;
+      return;
+    }
+    adminBody.innerHTML = wds.map(w => {
+      const userBal   = Number(w.user_balance || 0);
+      const insuf     = w.status === 'pending' && userBal < Number(w.amount);
+      return `
+      <tr id="row-${w.id}">
+        <td>
+          <div class="user-cell">
+            <strong>${escHtml(w.full_name)}</strong>
+            <small>${escHtml(w.email)}</small>
+            ${insuf ? `<span class="insuf-warn">⚠ Low balance</span>` : ''}
+          </div>
+        </td>
+        <td class="td-amount">₦${money(w.amount)}</td>
+        <td>
+          <div class="bank-cell">
+            <strong>${escHtml(w.bank_name)}</strong>
+            <small>${escHtml(w.account_number)}</small>
+          </div>
+        </td>
+        <td style="font-size:11px">${escHtml(w.account_name)}</td>
+        <td style="color:var(--muted);font-size:11px">${fmtDate(w.created_at)}</td>
+        <td>
+          <span class="badge badge-${w.status}">
+            <span class="badge-dot"></span>${w.status}
+          </span>
+        </td>
+        <td>
+          ${w.status === 'pending'
+            ? `<div class="action-row">
+                <button class="act-btn act-approve" data-id="${w.id}" data-action="approve">Approve</button>
+                <button class="act-btn act-reject"  data-id="${w.id}" data-action="reject">Reject</button>
+               </div>`
+            : `<span style="color:var(--muted);font-size:10px">—</span>`
+          }
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Approve / Reject ──────────────────────────────────────
+  adminBody.addEventListener('click', async e => {
+    const btn = e.target.closest('.act-btn');
+    if (!btn) return;
+    const id     = btn.dataset.id;
+    const action = btn.dataset.action;
+    const row    = document.getElementById('row-' + id);
+
+    row.querySelectorAll('.act-btn').forEach(b => { b.disabled = true; });
+    btn.textContent = action === 'approve' ? 'Processing…' : 'Rejecting…';
+
+    try {
+      const res  = await fetch(`${API}/admin/${id}/${action}`, {
+        method: 'POST',
+        headers: { 'x-admin-key': adminKey },
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.success) {
+        showToast(data.message, 'ok');
+        row.style.opacity = '.3';
+        row.style.transition = 'opacity .3s';
+        setTimeout(() => { loadWithdrawals(activeStatus); updateStats(); }, 400);
+      } else {
+        showToast(data.message || 'Action failed.', 'err');
+        row.querySelectorAll('.act-btn').forEach(b => { b.disabled = false; });
+        btn.textContent = action === 'approve' ? 'Approve' : 'Reject';
+      }
+    } catch {
+      showToast('Server error. Try again.', 'err');
+      row.querySelectorAll('.act-btn').forEach(b => { b.disabled = false; });
+      btn.textContent = action === 'approve' ? 'Approve' : 'Reject';
+    }
+  });
+
+  // ── Filter tabs ───────────────────────────────────────────
+  document.getElementById('filterTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.ftab');
+    if (!tab) return;
+    document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeStatus = tab.dataset.status;
+    loadWithdrawals(activeStatus);
+  });
+
+  refreshBtn.addEventListener('click', () => { loadWithdrawals(activeStatus); updateStats(); });
+
+  function loadAll() { loadWithdrawals('pending'); updateStats(); }
+
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    const s = document.querySelector('.sidebar');
+    s.style.display = s.style.display === 'flex' ? '' : 'flex';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Match Settlement — BETPRO Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #070b12;
+      --surface:     #0d131d;
+      --surface2:    #121a27;
+      --border:      rgba(255,255,255,.07);
+      --brand:       #b8f31d;
+      --brand-dim:   rgba(184,243,29,.12);
+      --brand-glow:  rgba(184,243,29,.25);
+      --success:     #4ade80;
+      --success-dim: rgba(74,222,128,.12);
+      --danger:      #ff5b70;
+      --danger-dim:  rgba(255,91,112,.12);
+      --warn:        #ffbd45;
+      --warn-dim:    rgba(255,189,69,.12);
+      --text:        #e8edf5;
+      --muted:       #6b7689;
+      --radius:      14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Login Overlay ──────────────────────────────────────────────── */
+    #loginOverlay {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      width: min(420px, 92vw);
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    .login-logo {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: -.5px;
+      color: var(--brand); margin-bottom: 4px;
+    }
+    .login-sub {
+      font-size: .8rem; color: var(--muted); margin-bottom: 28px;
+    }
+    .login-card label {
+      display: block; font-size: .78rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+      margin-bottom: 6px; margin-top: 16px;
+    }
+    .login-card input {
+      width: 100%; background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 11px 14px;
+      color: var(--text); font-size: .9rem; font-family: inherit;
+      outline: none; transition: border-color .15s;
+    }
+    .login-card input:focus { border-color: var(--brand); }
+    .btn-login {
+      width: 100%; margin-top: 22px;
+      background: var(--brand); color: #0b1006;
+      border: none; border-radius: 10px;
+      padding: 13px; font-size: .92rem; font-weight: 700;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .btn-login:hover  { opacity: .88; }
+    .btn-login:active { opacity: .75; }
+    #loginErr {
+      margin-top: 12px; font-size: .82rem;
+      color: var(--danger); text-align: center;
+      min-height: 18px;
+    }
+
+    /* ── Top Bar ────────────────────────────────────────────────────── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px; display: flex; align-items: center; gap: 16px;
+    }
+    .topbar-logo {
+      font-size: 1.25rem; font-weight: 800;
+      color: var(--brand); letter-spacing: -.4px;
+    }
+    .topbar-tag {
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--bg);
+      background: var(--brand); border-radius: 6px; padding: 2px 7px;
+    }
+    .topbar-spacer { flex: 1; }
+    .topbar-email { font-size: .8rem; color: var(--muted); }
+    .btn-logout {
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 14px; color: var(--danger);
+      font-size: .8rem; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: background .15s;
+    }
+    .btn-logout:hover { background: var(--danger-dim); }
+
+    /* ── Main Layout ────────────────────────────────────────────────── */
+    .main { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    /* ── Stats Row ──────────────────────────────────────────────────── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 700px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 20px;
+    }
+    .stat-label { font-size: .73rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+    .stat-val   { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
+    .stat-val.brand   { color: var(--brand);   }
+    .stat-val.success { color: var(--success);  }
+    .stat-val.warn    { color: var(--warn);     }
+    .stat-val.danger  { color: var(--danger);   }
+
+    /* ── Section ────────────────────────────────────────────────────── */
+    .section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .section-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title { font-size: 1rem; font-weight: 700; }
+    .section-count {
+      font-size: .75rem; font-weight: 700;
+      background: var(--brand-dim); color: var(--brand);
+      border-radius: 20px; padding: 2px 9px;
+    }
+    .section-spacer { flex: 1; }
+    .section-action {
+      font-size: .8rem; color: var(--muted); cursor: pointer;
+      background: none; border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 12px; font-family: inherit;
+      transition: color .15s, border-color .15s;
+    }
+    .section-action:hover { color: var(--brand); border-color: var(--brand-dim); }
+
+    /* ── Table ──────────────────────────────────────────────────────── */
+    .t-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted); padding: 11px 20px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 20px; font-size: .87rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.018); }
+    .empty-row td {
+      text-align: center; color: var(--muted);
+      padding: 36px 20px; font-size: .85rem;
+    }
+
+    /* Match cell */
+    .match-vs { font-weight: 700; font-size: .9rem; }
+    .match-meta { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+    /* League badge */
+    .league-badge {
+      display: inline-block;
+      font-size: .7rem; font-weight: 600;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 2px 8px; color: var(--muted);
+    }
+
+    /* Bet count chip */
+    .bet-chip {
+      font-size: .75rem; font-weight: 700;
+      background: var(--brand-dim); color: var(--brand);
+      border-radius: 20px; padding: 2px 8px;
+    }
+    .bet-chip.zero { background: rgba(255,255,255,.05); color: var(--muted); }
+
+    /* Result select */
+    .result-select {
+      background: var(--bg); color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 9px; padding: 7px 10px;
+      font-size: .85rem; font-family: inherit;
+      cursor: pointer; outline: none;
+      transition: border-color .15s;
+    }
+    .result-select:focus { border-color: var(--brand); }
+
+    /* Settle button */
+    .btn-settle {
+      background: var(--brand); color: #0b1006;
+      border: none; border-radius: 9px;
+      padding: 7px 16px; font-size: .85rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      font-family: inherit; transition: opacity .15s;
+    }
+    .btn-settle:hover    { opacity: .85; }
+    .btn-settle:disabled { opacity: .35; cursor: not-allowed; }
+    .btn-settle.loading  { opacity: .5; pointer-events: none; }
+    .settle-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Result badge (already settled) */
+    .result-badge {
+      display: inline-block;
+      font-size: .75rem; font-weight: 700;
+      border-radius: 6px; padding: 3px 10px;
+    }
+    .result-badge.home  { background: var(--brand-dim);   color: var(--brand);   }
+    .result-badge.draw  { background: var(--warn-dim);    color: var(--warn);    }
+    .result-badge.away  { background: var(--brand-dim);   color: var(--brand);   }
+    .result-badge.home_win { background: var(--brand-dim); color: var(--brand);  }
+    .result-badge.away_win { background: var(--brand-dim); color: var(--brand);  }
+
+    /* Settlement log result badge */
+    .log-badge {
+      font-size: .72rem; font-weight: 700; border-radius: 6px;
+      padding: 2px 8px; display: inline-block;
+    }
+    .log-badge.home, .log-badge.home_win { background: var(--brand-dim);   color: var(--brand);   }
+    .log-badge.draw                       { background: var(--warn-dim);    color: var(--warn);    }
+    .log-badge.away, .log-badge.away_win  { background: var(--success-dim); color: var(--success); }
+
+    /* ── Manual Settle Form ─────────────────────────────────────────── */
+    .manual-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 10px; align-items: end;
+      padding: 18px 20px;
+    }
+    @media (max-width: 650px) {
+      .manual-form { grid-template-columns: 1fr 1fr; }
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .form-input {
+      background: var(--bg); color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 9px; padding: 9px 12px;
+      font-size: .87rem; font-family: inherit;
+      outline: none; transition: border-color .15s;
+    }
+    .form-input:focus { border-color: var(--brand); }
+    .form-select {
+      background: var(--bg); color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 9px; padding: 9px 12px;
+      font-size: .87rem; font-family: inherit;
+      cursor: pointer; outline: none; transition: border-color .15s;
+    }
+    .form-select:focus { border-color: var(--brand); }
+    .btn-manual {
+      background: var(--brand); color: #0b1006;
+      border: none; border-radius: 9px;
+      padding: 9px 20px; font-size: .87rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+      transition: opacity .15s; height: fit-content; align-self: end;
+    }
+    .btn-manual:hover    { opacity: .85; }
+    .btn-manual:disabled { opacity: .35; cursor: not-allowed; }
+    .manual-note {
+      padding: 0 20px 16px;
+      font-size: .78rem; color: var(--muted);
+    }
+
+    /* ── Settlement Result Modal ────────────────────────────────────── */
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(7,11,18,.85); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-bg.show { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: min(480px, 92vw);
+      padding: 28px 28px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.6);
+      transform: translateY(10px); transition: transform .2s;
+    }
+    .modal-bg.show .modal { transform: translateY(0); }
+    .modal-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .modal-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+    .modal-match { font-size: .85rem; color: var(--muted); margin-bottom: 20px; }
+    .modal-stats {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+      margin-bottom: 22px;
+    }
+    .mstat {
+      background: var(--bg); border-radius: 10px; padding: 12px 14px;
+      text-align: center;
+    }
+    .mstat-val { font-size: 1.4rem; font-weight: 800; }
+    .mstat-lbl { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+    .mstat-val.won  { color: var(--success); }
+    .mstat-val.lost { color: var(--danger);  }
+    .mstat-val.pending { color: var(--warn); }
+    .modal-payout {
+      background: var(--success-dim); border: 1px solid rgba(74,222,128,.2);
+      border-radius: 10px; padding: 12px 16px;
+      font-size: .9rem; margin-bottom: 20px;
+    }
+    .modal-payout strong { color: var(--success); }
+    .modal-payout.no-payout {
+      background: rgba(255,255,255,.03); border-color: var(--border);
+    }
+    .modal-payout.no-payout strong { color: var(--muted); }
+    .btn-close-modal {
+      width: 100%; background: var(--brand); color: #0b1006;
+      border: none; border-radius: 10px;
+      padding: 12px; font-size: .92rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: opacity .15s;
+    }
+    .btn-close-modal:hover { opacity: .88; }
+
+    /* ── Toast ──────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 28px; right: 24px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 18px;
+      font-size: .87rem; font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,.5);
+      transform: translateY(80px); opacity: 0;
+      transition: transform .25s, opacity .25s;
+      max-width: 340px; z-index: 300;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast .t-title { font-weight: 700; margin-bottom: 2px; }
+    #toast .t-title.success { color: var(--success); }
+    #toast .t-title.error   { color: var(--danger);  }
+
+    /* ── Search box ─────────────────────────────────────────────────── */
+    .search-box {
+      background: var(--bg); color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 9px; padding: 7px 12px;
+      font-size: .85rem; font-family: inherit;
+      outline: none; width: 220px;
+      transition: border-color .15s;
+    }
+    .search-box:focus { border-color: var(--brand); }
+    @media (max-width: 500px) { .search-box { width: 130px; } }
+
+    /* ── Spinner ────────────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .7s linear infinite; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Filters bar ────────────────────────────────────────────────── */
+    .filter-bar {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+    }
+    .filter-btn {
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 12px;
+      color: var(--muted); font-size: .78rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: all .15s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--brand); color: var(--brand);
+      background: var(--brand-dim);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LOGIN OVERLAY ══════════════════════════════════════════════════ -->
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">BETPRO</div>
+    <div class="login-sub">Admin — Match Settlement</div>
+    <label for="loginEmail">Email</label>
+    <input id="loginEmail" type="email" placeholder="admin@betpro.com" autocomplete="username" />
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <div id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ══ TOP BAR ════════════════════════════════════════════════════════ -->
+<header class="topbar" id="appTopbar" style="display:none">
+  <span class="topbar-logo">BETPRO</span>
+  <span class="topbar-tag">ADMIN</span>
+  <span class="topbar-spacer"></span>
+  <span class="topbar-email" id="adminEmailDisplay"></span>
+  <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+</header>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════════════════ -->
+<main class="main" id="appMain" style="display:none">
+
+  <!-- Stats Row -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-label">Pending Bets</div><div class="stat-val warn" id="statPending">—</div></div>
+    <div class="stat-card"><div class="stat-label">Open Matches</div><div class="stat-val brand" id="statOpen">—</div></div>
+    <div class="stat-card"><div class="stat-label">Settled Today</div><div class="stat-val success" id="statToday">—</div></div>
+    <div class="stat-card"><div class="stat-label">Total Payout</div><div class="stat-val brand" id="statPayout">₦—</div></div>
+  </div>
+
+  <!-- Unsettled Matches -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">Unsettled Matches</span>
+      <span class="section-count" id="unsettledCount">0</span>
+      <span class="section-spacer"></span>
+      <input class="search-box" id="matchSearch" placeholder="Search matches…" oninput="filterMatches()" />
+      <button class="section-action" onclick="loadMatches()">↻ Refresh</button>
+    </div>
+    <div class="filter-bar" id="sportFilter"></div>
+    <div class="t-wrap">
+      <table id="matchTable">
+        <thead>
+          <tr>
+            <th>Match</th>
+            <th>League</th>
+            <th>Sport</th>
+            <th>Created</th>
+            <th>Pending Bets</th>
+            <th>Result</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="matchBody">
+          <tr class="empty-row"><td colspan="7"><span class="spinner"></span> Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Manual Settlement -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">Manual Settlement</span>
+      <span style="font-size:.78rem;color:var(--muted);margin-left:8px">For matches not in the database (mock data, external IDs)</span>
+    </div>
+    <div class="manual-form">
+      <div class="form-field">
+        <label class="form-label">Match ID</label>
+        <input class="form-input" id="manualMatchId" placeholder="e.g. 1  or  M1749..." />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Result</label>
+        <select class="form-select" id="manualResult">
+          <option value="">Select result…</option>
+          <option value="home">Home Win</option>
+          <option value="draw">Draw</option>
+          <option value="away">Away Win</option>
+        </select>
+      </div>
+      <button class="btn-manual" id="manualBtn" onclick="doManualSettle()">Settle</button>
+    </div>
+    <p class="manual-note">
+      Use this form to settle any match by ID, including bets placed on mock/JSON data.
+      The settlement engine searches both the database and the bet JSON blob.
+    </p>
+  </div>
+
+  <!-- Settlement Log -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">Settlement Log</span>
+      <span class="section-count" id="logCount">0</span>
+      <span class="section-spacer"></span>
+      <button class="section-action" onclick="loadLog()">↻ Refresh</button>
+    </div>
+    <div class="t-wrap">
+      <table id="logTable">
+        <thead>
+          <tr>
+            <th>Match</th>
+            <th>Result</th>
+            <th>Won</th>
+            <th>Lost</th>
+            <th>Pending</th>
+            <th>Payout</th>
+            <th>Settled By</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="logBody">
+          <tr class="empty-row"><td colspan="8"><span class="spinner"></span> Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══ SETTLEMENT RESULT MODAL ════════════════════════════════════════ -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-icon" id="modalIcon">⚽</div>
+    <div class="modal-title" id="modalTitle">Match Settled</div>
+    <div class="modal-match" id="modalMatch"></div>
+    <div class="modal-stats">
+      <div class="mstat">
+        <div class="mstat-val won" id="modalWon">0</div>
+        <div class="mstat-lbl">Won</div>
+      </div>
+      <div class="mstat">
+        <div class="mstat-val lost" id="modalLost">0</div>
+        <div class="mstat-lbl">Lost</div>
+      </div>
+      <div class="mstat">
+        <div class="mstat-val pending" id="modalPending">0</div>
+        <div class="mstat-lbl">Still Pending</div>
+      </div>
+    </div>
+    <div class="modal-payout" id="modalPayout">
+      Total payout: <strong id="modalPayoutAmt">₦0.00</strong>
+    </div>
+    <button class="btn-close-modal" onclick="closeModalDirect()">Done</button>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════════════════════════════ -->
+<div id="toast"><div class="t-title" id="toastTitle"></div><div id="toastMsg"></div></div>
+
+<script>
+'use strict';
+
+const API  = 'http://127.0.0.1:3000';
+const TK   = 'betproAdminToken';
+const EML  = 'betproAdminEmail';
+
+/* ── State ──────────────────────────────────────────────────────────── */
+let allMatches    = [];
+let activeSport   = 'all';
+let toastTimer;
+
+/* ── Helpers ────────────────────────────────────────────────────────── */
+const money = n => Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+const fmt   = iso => {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'2-digit' }) +
+         ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+};
+
+function showToast(title, msg, type = 'success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastTitle').className   = `t-title ${type}`;
+  document.getElementById('toastMsg').textContent   = msg || '';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+function authHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    Authorization:  `Bearer ${localStorage.getItem(TK)}`,
+  };
+}
+
+/* ── Auth ───────────────────────────────────────────────────────────── */
+async function doLogin() {
+  const btn  = document.getElementById('loginBtn');
+  const err  = document.getElementById('loginErr');
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  err.textContent = '';
+  if (!email || !pass) { err.textContent = 'Enter email and password.'; return; }
+  btn.disabled = true; btn.textContent = 'Signing in…';
+
+  try {
+    const r = await fetch(`${API}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass }),
+    });
+    const d = await r.json();
+    if (!d.success) throw new Error(d.message || 'Login failed.');
+    localStorage.setItem(TK, d.token);
+    localStorage.setItem(EML, d.email);
+    showApp();
+  } catch (e) {
+    err.textContent = e.message;
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem(TK);
+  localStorage.removeItem(EML);
+  location.reload();
+}
+
+document.getElementById('loginPass')
+  .addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function showApp() {
+  document.getElementById('loginOverlay').style.display = 'none';
+  document.getElementById('appTopbar').style.display    = 'flex';
+  document.getElementById('appMain').style.display      = 'block';
+  const email = localStorage.getItem(EML) || '';
+  document.getElementById('adminEmailDisplay').textContent = email;
+  init();
+}
+
+/* ── Init ───────────────────────────────────────────────────────────── */
+function init() {
+  loadStats();
+  loadMatches();
+  loadLog();
+}
+
+/* ── Stats ──────────────────────────────────────────────────────────── */
+async function loadStats() {
+  try {
+    const [sr, lr] = await Promise.all([
+      fetch(`${API}/api/admin/stats`,       { headers: authHeaders() }).then(r => r.json()),
+      fetch(`${API}/api/admin/settlements?limit=500`, { headers: authHeaders() }).then(r => r.json()),
+    ]);
+
+    if (sr.success) {
+      document.getElementById('statPending').textContent = (sr.stats.pendingBets ?? 0).toLocaleString();
+      document.getElementById('statOpen').textContent    = (sr.stats.totalMatches ?? 0).toLocaleString();
+    }
+
+    if (lr.success) {
+      const today = new Date().toISOString().slice(0, 10);
+      const todayLogs = lr.settlements.filter(s => s.settled_at?.slice(0, 10) === today);
+      const totalPayout = todayLogs.reduce((a, s) => a + Number(s.total_payout), 0);
+      document.getElementById('statToday').textContent  = todayLogs.length.toString();
+      document.getElementById('statPayout').textContent = '₦' + money(totalPayout);
+    }
+  } catch (_) {}
+}
+
+/* ── Match Table ────────────────────────────────────────────────────── */
+async function loadMatches() {
+  const tbody = document.getElementById('matchBody');
+  tbody.innerHTML = '<tr class="empty-row"><td colspan="7"><span class="spinner"></span> Loading…</td></tr>';
+
+  try {
+    const r = await fetch(`${API}/api/admin/matches`, { headers: authHeaders() });
+    const d = await r.json();
+    if (!d.success) throw new Error(d.message);
+
+    /* Unsettled only */
+    allMatches = (d.matches || []).filter(m => !m.result);
+
+    /* Build sport filter */
+    const sports = ['all', ...new Set(allMatches.map(m => m.sport).filter(Boolean))];
+    const sf = document.getElementById('sportFilter');
+    sf.innerHTML = sports.map(s =>
+      `<button class="filter-btn ${s === activeSport ? 'active' : ''}"
+               onclick="setSportFilter('${s}')">${s === 'all' ? 'All Sports' : s}</button>`
+    ).join('');
+
+    document.getElementById('unsettledCount').textContent = allMatches.length;
+    renderMatchTable();
+  } catch (e) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function setSportFilter(sport) {
+  activeSport = sport;
+  document.querySelectorAll('#sportFilter .filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === (sport === 'all' ? 'All Sports' : sport));
+  });
+  renderMatchTable();
+}
+
+function filterMatches() { renderMatchTable(); }
+
+function renderMatchTable() {
+  const tbody   = document.getElementById('matchBody');
+  const query   = document.getElementById('matchSearch').value.toLowerCase().trim();
+
+  let matches = allMatches;
+  if (activeSport !== 'all') matches = matches.filter(m => m.sport === activeSport);
+  if (query) matches = matches.filter(m =>
+    `${m.home} ${m.away} ${m.league} ${m.sport}`.toLowerCase().includes(query)
+  );
+
+  document.getElementById('unsettledCount').textContent = matches.length;
+
+  if (!matches.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No unsettled matches found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = matches.map(m => `
+    <tr>
+      <td>
+        <div class="match-vs">${m.home} <span style="color:var(--muted)">vs</span> ${m.away}</div>
+        <div class="match-meta">${m.date_label ?? ''} · ${m.time_label ?? ''}</div>
+      </td>
+      <td><span class="league-badge">${m.league}</span></td>
+      <td style="color:var(--muted);font-size:.82rem">${m.sport}</td>
+      <td style="color:var(--muted);font-size:.82rem">${fmt(m.created_at)}</td>
+      <td><span class="bet-chip" id="chip-${m.id}">…</span></td>
+      <td>
+        <select class="result-select" id="sel-${m.id}">
+          <option value="">Pick result…</option>
+          <option value="home">Home Win</option>
+          <option value="draw">Draw</option>
+          <option value="away">Away Win</option>
+        </select>
+      </td>
+      <td>
+        <div class="settle-actions">
+          <button class="btn-settle" id="btn-${m.id}" onclick="settleMatch('${m.id}','${escHtml(m.home)}','${escHtml(m.away)}')">
+            Settle
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  /* Load pending bet counts per match */
+  matches.forEach(m => fetchMatchBetCount(m.id));
+}
+
+async function fetchMatchBetCount(matchId) {
+  const chip = document.getElementById(`chip-${matchId}`);
+  if (!chip) return;
+  try {
+    /* We approximate from the bets admin endpoint — look for pending bets */
+    /* This is a lightweight count heuristic; precise counts come via settlement response */
+    chip.className = 'bet-chip';
+    chip.textContent = '—';
+  } catch (_) {}
+}
+
+function escHtml(s) {
+  return String(s).replace(/'/g,"&#39;").replace(/"/g,'&quot;');
+}
+
+/* ── Settle from table ──────────────────────────────────────────────── */
+async function settleMatch(matchId, home, away) {
+  const sel = document.getElementById(`sel-${matchId}`);
+  const btn = document.getElementById(`btn-${matchId}`);
+  const result = sel?.value;
+  if (!result) { showToast('Select result', `Choose Home Win, Draw, or Away Win for ${home} vs ${away}.`, 'error'); return; }
+
+  btn.classList.add('loading');
+  btn.textContent = 'Settling…';
+
+  await doSettle(matchId, result, `${home} vs ${away}`);
+
+  btn.classList.remove('loading');
+  btn.textContent = 'Settle';
+}
+
+/* ── Manual settle ──────────────────────────────────────────────────── */
+async function doManualSettle() {
+  const matchId = document.getElementById('manualMatchId').value.trim();
+  const result  = document.getElementById('manualResult').value;
+  const btn     = document.getElementById('manualBtn');
+
+  if (!matchId) { showToast('Missing ID', 'Enter a match ID.', 'error'); return; }
+  if (!result)  { showToast('Select result', 'Choose a result.', 'error'); return; }
+
+  btn.disabled = true; btn.textContent = 'Settling…';
+  await doSettle(matchId, result, `Match ${matchId}`);
+  btn.disabled = false; btn.textContent = 'Settle';
+}
+
+/* ── Core settle API call ───────────────────────────────────────────── */
+async function doSettle(matchId, result, matchLabel) {
+  try {
+    const r = await fetch(`${API}/api/admin/matches/${encodeURIComponent(matchId)}/result`, {
+      method:  'PUT',
+      headers: authHeaders(),
+      body:    JSON.stringify({ result }),
+    });
+    const d = await r.json();
+
+    if (!d.success) {
+      showToast('Settlement failed', d.message, 'error');
+      return;
+    }
+
+    /* Show result modal */
+    const rl = d.resultLabel || result;
+    document.getElementById('modalIcon').textContent     = result === 'draw' ? '🤝' : result === 'home' ? '🏆' : '🏆';
+    document.getElementById('modalTitle').textContent    = `${matchLabel} — ${rl}`;
+    document.getElementById('modalMatch').textContent    = d.message || '';
+    document.getElementById('modalWon').textContent      = d.stats?.won        ?? 0;
+    document.getElementById('modalLost').textContent     = d.stats?.lost       ?? 0;
+    document.getElementById('modalPending').textContent  = d.stats?.stillPending ?? 0;
+
+    const payout = Number(d.stats?.payout ?? 0);
+    document.getElementById('modalPayoutAmt').textContent = '₦' + money(payout);
+    const payoutEl = document.getElementById('modalPayout');
+    payoutEl.className = payout > 0 ? 'modal-payout' : 'modal-payout no-payout';
+
+    document.getElementById('modalBg').classList.add('show');
+
+    /* Refresh everything */
+    loadStats();
+    loadMatches();
+    loadLog();
+  } catch (e) {
+    showToast('Error', e.message, 'error');
+  }
+}
+
+/* ── Modal ──────────────────────────────────────────────────────────── */
+function closeModal(e) {
+  if (e.target === document.getElementById('modalBg')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalBg').classList.remove('show');
+}
+
+/* ── Settlement Log ─────────────────────────────────────────────────── */
+async function loadLog() {
+  const tbody = document.getElementById('logBody');
+  tbody.innerHTML = '<tr class="empty-row"><td colspan="8"><span class="spinner"></span> Loading…</td></tr>';
+
+  try {
+    const r = await fetch(`${API}/api/admin/settlements?limit=100`, { headers: authHeaders() });
+    const d = await r.json();
+    if (!d.success) throw new Error(d.message);
+
+    const logs = d.settlements || [];
+    document.getElementById('logCount').textContent = logs.length;
+
+    if (!logs.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No settlements yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = logs.map(s => `
+      <tr>
+        <td>
+          <div class="match-vs">${s.home} <span style="color:var(--muted)">vs</span> ${s.away}</div>
+          <div class="match-meta">${s.league ?? ''}</div>
+        </td>
+        <td><span class="log-badge ${s.result}">${s.resultLabel || s.result}</span></td>
+        <td style="color:var(--success);font-weight:700">${s.won_bets}</td>
+        <td style="color:var(--danger);font-weight:700">${s.lost_bets}</td>
+        <td style="color:var(--warn)">${s.pending_bets}</td>
+        <td style="font-weight:600">₦${money(s.total_payout)}</td>
+        <td style="color:var(--muted);font-size:.8rem">${s.admin_email || '—'}</td>
+        <td style="color:var(--muted);font-size:.8rem;white-space:nowrap">${fmt(s.settled_at)}</td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="8">Error: ${e.message}</td></tr>`;
+  }
+}
+
+/* ── Bootstrap ──────────────────────────────────────────────────────── */
+(function () {
+  const token = localStorage.getItem(TK);
+  if (token) {
+    /* Verify token is still valid */
+    fetch(`${API}/api/admin/stats`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => {
+        if (r.status === 401 || r.status === 403) {
+          localStorage.removeItem(TK); return;
+        }
+        showApp();
+      })
+      .catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

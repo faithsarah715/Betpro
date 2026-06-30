@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Bet Builder · BETPRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/sports.css">
+  <link rel="stylesheet" href="assets/css/live-odds.css">
+  <link rel="stylesheet" href="assets/css/bet-builder.css">
+</head>
+
+<body data-page="builder">
+
+  <!-- Loading shield -->
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading Builder…</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ══ SIDEBAR ════════════════════════════════════════════════ -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>
+              <path d="M9 21v-7h6v7"/>
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>
+            </svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item active" href="betbuilder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+              <path d="M7 8h2M7 12h10M13 8h4"/>
+            </svg>
+            <span class="nav-label">Bet Builder</span>
+          </a>
+          <a class="nav-item" href="wallet.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+              <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+            </svg>
+            <span class="nav-label">Wallet</span>
+          </a>
+          <a class="nav-item" href="history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5M12 7v5l3 2"/>
+            </svg>
+            <span class="nav-label">Bet History</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/>
+            </svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21a8 8 0 0 1 16 0"/>
+            </svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout"
+                style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ══ MAIN ═══════════════════════════════════════════════════ -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">Bet Builder</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">₦0.00</strong>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">Loading…</strong>
+              <small id="topbarEmail">—</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+        <div class="bb-page-wrap">
+
+          <!-- ── Match header (populated by JS) ──────────────────── -->
+          <div id="bbMatchHeader"></div>
+
+          <!-- ── Builder layout ────────────────────────────────────── -->
+          <div class="bb-layout">
+
+            <!-- LEFT: Markets -->
+            <section class="bb-markets-col">
+
+              <!-- Promo strip -->
+              <div style="background:linear-gradient(135deg,rgba(184,243,29,.08),rgba(184,243,29,.02));border:1px solid rgba(184,243,29,.15);border-radius:12px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;">
+                <span style="font-size:22px;">🏗</span>
+                <div>
+                  <div style="font-size:13px;font-weight:800;color:var(--brand);">Same Game Parlay</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px;">Combine multiple markets from the same match into one powerful bet. Get a <strong style="color:var(--brand)">5% bonus</strong> on 4+ selections!</div>
+                </div>
+              </div>
+
+              <!-- Category tabs -->
+              <div class="bb-categories" id="bbCategories"></div>
+
+              <!-- Markets list -->
+              <div id="bbMarketsList">
+                <!-- Loading skeletons -->
+                <div class="bb-markets-loading">
+                  <div class="bb-skel-card" style="height:64px"></div>
+                  <div class="bb-skel-card" style="height:64px"></div>
+                  <div class="bb-skel-card" style="height:64px"></div>
+                  <div class="bb-skel-card" style="height:64px"></div>
+                  <div class="bb-skel-card" style="height:64px"></div>
+                </div>
+              </div>
+
+            </section>
+
+            <!-- RIGHT: Builder Summary -->
+            <aside class="bb-summary-col">
+
+              <!-- ── Builder card ────────────────────────────────── -->
+              <div class="bb-card">
+                <div class="bb-card-hdr">
+                  <div class="bb-card-title">
+                    <span class="bb-card-title-icon">🏗</span>
+                    <span>Bet Builder</span>
+                  </div>
+                  <span class="bb-sel-badge empty" id="bbSelBadge">0 Selections</span>
+                </div>
+
+                <!-- Selections list -->
+                <div class="bb-sels-list" id="bbSelsList">
+                  <div class="bb-empty-sels">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                      <rect x="9" y="3" width="6" height="4" rx="2"/>
+                      <path d="M9 12h6M9 16h4"/>
+                    </svg>
+                    <p>Select markets from the left to build your custom bet</p>
+                  </div>
+                </div>
+
+                <!-- Conflict warnings -->
+                <div id="bbConflicts"></div>
+
+                <!-- Combined odds -->
+                <div class="bb-odds-panel" id="bbOddsPanel" hidden>
+                  <div class="bb-odds-row">
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Combined Odds</div>
+                      <div style="font-size:9px;color:var(--muted);margin-top:2px;" class="bb-sgp-disc" id="bbSGPNote"></div>
+                    </div>
+                    <span class="bb-odds-val" id="bbOddsVal">1.00</span>
+                  </div>
+                  <div class="bb-odds-row bb-bonus-row" id="bbBonusRow" hidden>
+                    <span class="bb-bonus-label">🎁 Builder Bonus Applied</span>
+                    <span class="bb-bonus-val" id="bbBonusVal">+5%</span>
+                  </div>
+                </div>
+
+                <!-- Stake panel -->
+                <div class="bb-stake-panel" id="bbStakePanel" hidden>
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Stake Amount</div>
+                  <div class="bb-stake-wrap">
+                    <span class="bb-stake-sym">₦</span>
+                    <input class="bb-stake-inp" id="bbStakeInput" type="number" placeholder="0" min="100" step="100" autocomplete="off">
+                  </div>
+                  <div class="bb-presets">
+                    <button class="bb-preset" data-val="100">₦100</button>
+                    <button class="bb-preset" data-val="500">₦500</button>
+                    <button class="bb-preset" data-val="1000">₦1k</button>
+                    <button class="bb-preset" data-val="5000">₦5k</button>
+                    <button class="bb-preset" data-val="10000">₦10k</button>
+                  </div>
+                </div>
+
+                <!-- Returns -->
+                <div class="bb-returns" id="bbReturns" hidden>
+                  <div class="bb-return-row">
+                    <span>Potential Win</span>
+                    <span id="bbPotWin">₦0.00</span>
+                  </div>
+                  <div class="bb-return-row">
+                    <span>Tax (7.5%)</span>
+                    <span id="bbTaxAmt">-₦0.00</span>
+                  </div>
+                  <div class="bb-return-row bb-return-final">
+                    <span>Final Return</span>
+                    <span id="bbFinalReturn">₦0.00</span>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="bb-actions" id="bbActions" hidden>
+                  <button class="bb-btn-place" id="bbPlaceBtn" disabled>
+                    Place Bet
+                  </button>
+                  <div class="bb-secondary-actions">
+                    <button class="bb-btn-add-slip" id="bbAddSlipBtn">
+                      + Add to Slip
+                    </button>
+                    <button class="bb-btn-secondary" id="bbSaveBtn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                      </svg>
+                      Save
+                    </button>
+                    <button class="bb-btn-secondary" id="bbShareBtn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                      </svg>
+                      Share
+                    </button>
+                  </div>
+                </div>
+              </div><!-- /.bb-card -->
+
+              <!-- ── Popular Builders ────────────────────────────── -->
+              <div class="bb-card bb-popular-card">
+                <div class="bb-card-hdr" style="border-bottom:0;padding-bottom:8px;">
+                  <div class="bb-card-title">
+                    <span>🔥</span>
+                    <span>Popular Builders</span>
+                  </div>
+                  <span style="font-size:10px;color:var(--muted);font-weight:700;">Updated live</span>
+                </div>
+                <div class="bb-popular-list" id="bbPopularList">
+                  <!-- populated by JS -->
+                </div>
+              </div>
+
+            </aside>
+          </div><!-- /.bb-layout -->
+
+        </div><!-- /.bb-page-wrap -->
+      </div><!-- /.content -->
+    </main>
+  </div><!-- /.app-shell -->
+
+  <!-- ══ MOBILE STICKY BAR ════════════════════════════════════════ -->
+  <div class="bb-mobile-bar" id="bbMobileBar" hidden>
+    <div class="bb-mobile-info">
+      <div class="bb-mobile-sels" id="bbMobileSels">0 selections</div>
+      <div class="bb-mobile-odds" id="bbMobileOdds">1.00</div>
+    </div>
+    <button class="bb-mobile-open" id="bbMobileOpen">View Builder ▸</button>
+  </div>
+
+  <!-- ══ MOBILE DRAWER ════════════════════════════════════════════ -->
+  <div class="bb-drawer-overlay" id="bbDrawerOverlay"></div>
+  <div class="bb-drawer" id="bbDrawer">
+    <div class="bb-drawer-handle"></div>
+    <div class="bb-drawer-hdr">
+      <span>🏗 Bet Builder</span>
+      <button class="bb-drawer-close" id="bbDrawerClose">✕</button>
+    </div>
+    <div class="bb-drawer-body">
+      <!-- Mirror of desktop summary, populated by renderSummaryDrawer() -->
+      <div style="padding:0 16px;">
+        <div id="bbDrawerSelsBadge" style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;">0 Selections</div>
+        <div id="bbDrawerSels" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+        <div id="bbDrawerConflicts"></div>
+        <div id="bbDrawerOddsRow" style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);">
+          <span style="font-size:12px;color:var(--muted)">Combined Odds</span>
+          <span id="bbDrawerOdds" style="font-size:22px;font-weight:900;color:var(--brand);">1.00</span>
+        </div>
+        <div class="bb-stake-wrap" style="margin-bottom:10px;">
+          <span class="bb-stake-sym">₦</span>
+          <input class="bb-stake-inp" id="bbDrawerStakeInput" type="number" placeholder="0" min="100" step="100" autocomplete="off">
+        </div>
+        <div class="bb-presets" style="margin-bottom:10px;">
+          <button class="bb-preset" data-drawer-val="100">₦100</button>
+          <button class="bb-preset" data-drawer-val="500">₦500</button>
+          <button class="bb-preset" data-drawer-val="1000">₦1k</button>
+          <button class="bb-preset" data-drawer-val="5000">₦5k</button>
+        </div>
+        <div id="bbDrawerReturns" style="margin-bottom:12px;font-size:12px;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Potential Win</span><span id="bbDrawerPotWin" style="font-weight:700">₦0.00</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Tax (7.5%)</span><span id="bbDrawerTax" style="font-weight:700">-₦0.00</span></div>
+          <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line)"><span style="font-weight:800">Final Return</span><span id="bbDrawerFinal" style="font-weight:900;color:var(--brand);font-size:15px">₦0.00</span></div>
+        </div>
+        <button class="bb-btn-place" id="bbDrawerPlaceBtn" disabled style="width:100%;margin-bottom:8px;">Place Bet</button>
+        <button class="bb-btn-add-slip" id="bbDrawerAddSlip" style="width:100%;text-align:center;display:block;">+ Add to Bet Slip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCRIPTS ═══════════════════════════════════════════════════ -->
+  <script src="assets/js/live-odds.js"></script>
+  <script src="assets/js/bet-builder.js"></script>
+
+  <script>
+  /* ── Topbar user data ───────────────────────────────────────────── */
+  (function () {
+    try {
+      const raw = localStorage.getItem('betproUser') || localStorage.getItem('user');
+      const usr = raw ? JSON.parse(raw) : null;
+      const bal = localStorage.getItem('balance');
+      if (usr) {
+        const nameEl  = document.getElementById('topbarName');
+        const emailEl = document.getElementById('topbarEmail');
+        const avEl    = document.getElementById('topbarAvatar');
+        if (nameEl)  nameEl.textContent  = usr.name || usr.username || usr.email?.split('@')[0] || '—';
+        if (emailEl) emailEl.textContent = usr.email || '—';
+        if (avEl)    avEl.textContent    = (usr.name || usr.email || '?')[0].toUpperCase();
+      }
+      if (bal) {
+        const b = document.getElementById('topbarBalance');
+        if (b) b.textContent = '₦' + parseFloat(bal).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+      }
+    } catch (_) {}
+
+    /* Logout */
+    const logoutBtn = document.getElementById('sidebarLogout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function () {
+        localStorage.clear();
+        location.href = 'index.html';
+      });
+    }
+
+    /* Mobile menu toggle */
+    const toggle   = document.getElementById('menuToggle');
+    const sidebar  = document.querySelector('.sidebar');
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+    }
+  })();
+
+  /* ── Drawer stake sync ──────────────────────────────────────────── */
+  (function () {
+    const dInp = document.getElementById('bbDrawerStakeInput');
+    const dPresets = document.querySelectorAll('[data-drawer-val]');
+    if (dInp) {
+      dInp.addEventListener('input', function () {
+        const sInp = document.getElementById('bbStakeInput');
+        if (sInp) sInp.value = this.value;
+        if (typeof BetBuilder !== 'undefined') {
+          /* Manually update STATE and returns */
+          const val = parseFloat(this.value) || 0;
+          document.dispatchEvent(new CustomEvent('bb-stake-change', { detail: val }));
+        }
+      });
+    }
+    dPresets.forEach(btn => {
+      btn.addEventListener('click', function () {
+        const val = parseFloat(this.dataset.drawerVal);
+        if (dInp) { dInp.value = val; }
+        const sInp = document.getElementById('bbStakeInput');
+        if (sInp) { sInp.value = val; sInp.dispatchEvent(new Event('input')); }
+      });
+    });
+
+    /* Sync drawer odds/returns from STATE changes */
+    document.addEventListener('bb-summary-update', function (e) {
+      const st = e.detail || {};
+      const drawerOdds = document.getElementById('bbDrawerOdds');
+      const drawerSels = document.getElementById('bbDrawerSels');
+      const drawerBadge = document.getElementById('bbDrawerSelsBadge');
+      const drawerPotWin = document.getElementById('bbDrawerPotWin');
+      const drawerTax    = document.getElementById('bbDrawerTax');
+      const drawerFinal  = document.getElementById('bbDrawerFinal');
+      const drawerBtn    = document.getElementById('bbDrawerPlaceBtn');
+      const drawerAdd    = document.getElementById('bbDrawerAddSlip');
+
+      if (drawerOdds) drawerOdds.textContent = (st.combinedOdds || 1).toFixed(2);
+      if (drawerBadge) drawerBadge.textContent = (st.count || 0) + ' Selection' + (st.count !== 1 ? 's' : '');
+
+      if (drawerSels && st.selections) {
+        drawerSels.innerHTML = st.selections.map(s => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);">
+            <span style="font-size:12px;font-weight:700;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.icon} ${s.label}</span>
+            <span style="font-size:13px;font-weight:900;color:var(--brand)">${s.odd.toFixed(2)}</span>
+          </div>`).join('');
+      }
+
+      if (st.stake && st.combinedOdds) {
+        const win  = parseFloat((st.stake * st.combinedOdds).toFixed(2));
+        const tax  = parseFloat((win * 0.075).toFixed(2));
+        const ret  = Math.max(0, win - tax);
+        if (drawerPotWin) drawerPotWin.textContent = '₦' + win.toLocaleString('en-NG', { minimumFractionDigits:2 });
+        if (drawerTax)    drawerTax.textContent    = '-₦' + tax.toLocaleString('en-NG', { minimumFractionDigits:2 });
+        if (drawerFinal)  drawerFinal.textContent  = '₦' + ret.toLocaleString('en-NG', { minimumFractionDigits:2 });
+      }
+
+      if (drawerBtn) drawerBtn.disabled = !st.count || st.count < 2 || st.hasConflicts;
+    });
+  })();
+  </script>
+</body>
+</html>

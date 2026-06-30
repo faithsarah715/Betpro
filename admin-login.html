@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BETPRO Admin Login</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0f172a;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.login-card{
+width:420px;
+background:#162336;
+padding:40px;
+border-radius:18px;
+box-shadow:0 15px 40px rgba(0,0,0,.35);
+}
+
+.logo{
+text-align:center;
+font-size:32px;
+font-weight:bold;
+color:#d4ff00;
+margin-bottom:30px;
+}
+
+.login-card h2{
+text-align:center;
+margin-bottom:25px;
+color:white;
+}
+
+.login-card input{
+width:100%;
+padding:15px;
+margin-bottom:15px;
+border:none;
+border-radius:10px;
+background:#22334c;
+color:white;
+font-size:15px;
+}
+
+.login-card button{
+width:100%;
+padding:15px;
+border:none;
+border-radius:10px;
+background:#d4ff00;
+color:black;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+transition:.3s;
+}
+
+.login-card button:hover{
+transform:translateY(-2px);
+}
+
+#error{
+margin-top:15px;
+color:#ef4444;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-card">
+
+<div class="logo">
+
+BETPRO ADMIN
+
+</div>
+
+<h2>Administrator Login</h2>
+
+<input
+type="text"
+id="username"
+placeholder="Username">
+
+<input
+type="password"
+id="password"
+placeholder="Password">
+
+<button onclick="login()">
+
+Login
+
+</button>
+
+<p id="error"></p>
+
+</div>
+
+<script>
+
+function login(){
+
+const username=
+document.getElementById("username").value;
+
+const password=
+document.getElementById("password").value;
+
+if(username==="admin" && password==="admin123"){
+
+localStorage.setItem("adminLoggedIn","true");
+
+window.location.href="admin.html";
+
+}else{
+
+document.getElementById("error").innerHTML=
+
+"Invalid username or password.";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

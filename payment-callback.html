@@ -1,0 +1,181 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Payment Verification · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--bg); }
+
+    .verify-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 48px 40px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 18px; font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .brand-logo .mark {
+      width: 32px; height: 32px;
+      background: var(--brand); border-radius: 8px;
+      display: grid; place-items: center;
+      color: #000; font-size: 16px; font-weight: 900;
+    }
+    .brand-logo span { color: var(--text); }
+    .brand-logo span span { color: var(--brand); }
+
+    .icon-wrap {
+      width: 80px; height: 80px;
+      border-radius: 24px;
+      display: grid; place-items: center;
+      margin: 8px auto 0;
+    }
+    .icon-spin  { background: rgba(184,243,29,.08); border: 2px solid rgba(184,243,29,.2); }
+    .icon-ok    { background: rgba(74,222,128,.1);  border: 2px solid rgba(74,222,128,.3); }
+    .icon-fail  { background: rgba(255,91,112,.1);  border: 2px solid rgba(255,91,112,.3); }
+
+    .spin-ring {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(184,243,29,.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    h2 { margin: 0; font-size: 22px; }
+    p  { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; max-width: 300px; }
+
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+    .ref-tag {
+      font-size: 10px; font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .ref-val {
+      font-family: monospace; font-size: 12px;
+      color: rgba(255,255,255,.5);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+<div class="verify-card" id="card">
+
+  <div class="brand-logo">
+    <div class="mark">B</div>
+    <span>BET<span>PRO</span></span>
+  </div>
+
+  <!-- Verifying state (default) -->
+  <div class="icon-wrap icon-spin" id="iconWrap">
+    <div class="spin-ring" id="spinner"></div>
+  </div>
+
+  <h2 id="heading">Verifying Payment…</h2>
+  <p  id="subtext">Please wait. Do not close this page.</p>
+
+  <div class="action-row" id="actions" style="display:none"></div>
+
+  <div>
+    <div class="ref-tag">Reference</div>
+    <div class="ref-val" id="refDisplay">—</div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const API = 'http://127.0.0.1:3000/api';
+
+  const iconWrap  = document.getElementById('iconWrap');
+  const spinner   = document.getElementById('spinner');
+  const heading   = document.getElementById('heading');
+  const subtext   = document.getElementById('subtext');
+  const actions   = document.getElementById('actions');
+  const refDisplay= document.getElementById('refDisplay');
+
+  function setSuccess(msg, amount) {
+    iconWrap.className  = 'icon-wrap icon-ok';
+    iconWrap.innerHTML  = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>';
+    heading.textContent = 'Payment Successful!';
+    subtext.textContent = msg || 'Your wallet has been credited. Happy betting!';
+    actions.style.display = '';
+    actions.innerHTML = `
+      <a href="dashboard.html" class="button">Go to Dashboard</a>
+      <a href="my-payments.html" class="button secondary">Payment History</a>
+    `;
+  }
+
+  function setFailed(msg, status) {
+    iconWrap.className  = 'icon-wrap icon-fail';
+    iconWrap.innerHTML  = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff6b7d" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    heading.textContent = status === 'cancelled' ? 'Payment Cancelled' : 'Payment Failed';
+    subtext.textContent = msg || 'Your payment could not be completed. No money has been deducted.';
+    actions.style.display = '';
+    actions.innerHTML = `
+      <a href="deposit.html" class="button">Try Again</a>
+      <a href="my-payments.html" class="button secondary">Payment History</a>
+    `;
+  }
+
+  /* Extract reference from URL */
+  const params    = new URLSearchParams(window.location.search);
+  const reference = params.get('reference') || params.get('trxref') || '';
+  refDisplay.textContent = reference || 'Not found';
+
+  if (!reference) {
+    setFailed('No payment reference found in the URL. If you completed a payment, contact support.');
+    return;
+  }
+
+  /* Call verify endpoint */
+  fetch(`${API}/payments/verify/${encodeURIComponent(reference)}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.success && data.status === 'success') {
+        setSuccess(data.message, data.amount);
+        /* Update stored balance */
+        try {
+          const raw  = localStorage.getItem('betproUser') || sessionStorage.getItem('betproUser');
+          const user = raw ? JSON.parse(raw) : null;
+          if (user) {
+            fetch(`${API}/user/${user.id}`)
+              .then(r => r.json())
+              .then(ud => {
+                if (ud.success || ud.user) {
+                  const newBal = ud.user?.balance ?? ud.balance ?? user.balance;
+                  const store  = localStorage.getItem('betproUser') ? localStorage : sessionStorage;
+                  store.setItem('betproUser', JSON.stringify({ ...user, balance: newBal }));
+                }
+              }).catch(() => {});
+          }
+        } catch (_) {}
+      } else {
+        setFailed(data.message, data.status);
+      }
+    })
+    .catch(() => {
+      setFailed('Could not reach the server to verify your payment. Please contact support with your reference number.');
+    });
+})();
+</script>
+</body>
+</html>

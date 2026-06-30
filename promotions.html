@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <title>Promotions · BETPRO</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+    <style>
+        .promo-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 36px 32px;
+            border-radius: 20px;
+            background: linear-gradient(120deg, #0d1f12 0%, #0a1a10 50%, #0b1a08 100%);
+            border: 1px solid rgba(212,255,0,.18);
+            box-shadow: 0 0 60px rgba(212,255,0,.06);
+            margin-bottom: 28px;
+        }
+        .promo-hero::before {
+            content: '';
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212,255,0,.13) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .promo-hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(212,255,0,.12);
+            border: 1px solid rgba(212,255,0,.25);
+            border-radius: 999px;
+            color: #d4ff00;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .promo-hero h2 {
+            margin: 0 0 8px;
+            font-size: clamp(24px, 3.5vw, 38px);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            line-height: 1.05;
+            color: #fff;
+        }
+        .promo-hero h2 span { color: #d4ff00; }
+        .promo-hero p {
+            margin: 0 0 20px;
+            color: #8fa3b0;
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 480px;
+        }
+        .promo-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .promo-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .promo-filter {
+            padding: 7px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .promo-filter:hover { color: #fff; border-color: rgba(212,255,0,.3); }
+        .promo-filter.active { background: #d4ff00; color: #000; border-color: transparent; }
+
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .promo-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform .2s, box-shadow .2s, border-color .2s;
+        }
+        .promo-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 50px rgba(0,0,0,.3);
+            border-color: rgba(212,255,0,.2);
+        }
+        .promo-card-banner {
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            position: relative;
+            overflow: hidden;
+        }
+        .promo-card-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: inherit;
+            opacity: .15;
+        }
+        .promo-card-body { padding: 18px 20px 20px; }
+        .promo-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .promo-badge.new { background: rgba(212,255,0,.15); color: #d4ff00; }
+        .promo-badge.hot { background: rgba(255,91,112,.14); color: #ff5b70; }
+        .promo-badge.sport { background: rgba(255,189,69,.13); color: #ffbd45; }
+        .promo-badge.vip { background: rgba(139,124,255,.15); color: #9b8dff; }
+        .promo-card-body h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -.2px;
+        }
+        .promo-card-body p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        .promo-amount {
+            font-size: 26px;
+            font-weight: 900;
+            color: #d4ff00;
+            letter-spacing: -1px;
+            margin-bottom: 14px;
+        }
+        .promo-amount small {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: 0;
+        }
+        .promo-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            margin-top: 4px;
+        }
+        .promo-terms { color: #596574; font-size: 10px; font-weight: 600; }
+        .promo-countdown {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #ff5b70;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .promo-dot { width: 6px; height: 6px; background: #ff5b70; border-radius: 50%; animation: pulse 1.4s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+    </style>
+</head>
+
+<body data-page="promotions">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="dashboard.html">
+                <span class="brand-mark">B</span>
+                <span>BET<span>PRO</span></span>
+            </a>
+
+            <div class="sidebar-section-title">Sportsbook</div>
+            <nav class="nav-list" aria-label="Sportsbook navigation">
+                <a class="nav-item" href="sports.html"><span>◉</span><span>Sports</span></a>
+                <button class="menu-item" id="footballMenu" onclick="toggleFootball()">
+                    <span>⚽</span>
+                    <span>Football</span>
+                </button>
+                <div id="footballSubmenu" class="submenu">
+                    <a href="football.html">🏴 Premier League</a>
+                    <a href="football.html">🇪🇸 La Liga</a>
+                    <a href="football.html">🇮🇹 Serie A</a>
+                    <a href="football.html">🇩🇪 Bundesliga</a>
+                    <a href="football.html">🇫🇷 Ligue 1</a>
+                </div>
+                <a class="nav-item" href="vfootball.html"><span>🎮</span><span>vFootball</span></a>
+                <a class="nav-item" href="efootball.html"><span>🕹️</span><span>eFootball</span></a>
+                <a class="nav-item" href="tennis.html"><span>🎾</span><span>Tennis</span></a>
+                <a class="nav-item" href="tabletennIs.html"><span>🏓</span><span>Table Tennis</span></a>
+                <a class="nav-item" href="darts.html"><span>🎯</span><span>Darts</span></a>
+                <a class="nav-item" href="icehockey.html"><span>🏒</span><span>Ice Hockey</span></a>
+                <a class="nav-item" href="americanfootball.html"><span>🏈</span><span>American Football</span></a>
+                <a class="nav-item" href="volleyball.html"><span>🏐</span><span>Volleyball</span></a>
+                <a class="nav-item" href="cricket.html"><span>🏏</span><span>Cricket</span></a>
+                <a class="nav-item" href="baseball.html"><span>⚾</span><span>Baseball</span></a>
+                <a class="nav-item" href="ebasketball.html"><span>🏀</span><span>eBasketball</span></a>
+                <a class="nav-item" href="virtual.html"><span>🎲</span><span>Virtuals League</span></a>
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="support-card">
+                    <strong>Need a hand?</strong>
+                    <p>Our support team is available around the clock.</p>
+                    <a class="button secondary small full" href="support.html">Contact support</a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-button menu-toggle" aria-label="Open menu">☰</button>
+                    <div>
+                        <div class="page-kicker">Offers</div>
+                        <h1 class="page-name">Promotions</h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <a class="balance" href="wallet.html">
+                        <small>Balance</small>
+                        <strong id="navBalance">NGN 0.00</strong>
+                    </a>
+                    <button class="icon-button" aria-label="Notifications" data-toast="You are all caught up.">♢</button>
+                    <a class="profile-chip" href="profile.html">
+                        <span class="avatar">LU</span>
+                        <div class="profile-meta">
+                            <strong>Linda User</strong>
+                        </div>
+                    </a>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- Hero Banner -->
+                <div class="promo-hero">
+                    <div class="promo-hero-tag">🎁 Limited time offer</div>
+                    <h2>Welcome Bonus<br><span>₦250,000 Free!</span></h2>
+                    <p>New to BETPRO? Sign up today and get ₦250,000 in free credits instantly credited to your account. No deposit required.</p>
+                    <div class="promo-hero-actions">
+                        <a class="button" href="signup.html">Claim Now →</a>
+                        <a class="button secondary" href="support.html">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="promo-filters">
+                    <button class="promo-filter active">All Offers</button>
+                    <button class="promo-filter">Sports</button>
+                    <button class="promo-filter">Virtuals</button>
+                    <button class="promo-filter">Deposit</button>
+                    <button class="promo-filter">Free Bets</button>
+                </div>
+
+                <!-- Promo Cards -->
+                <div class="promo-grid">
+
+                    <div class="promo-card">
+                        <div class="promo-card-banner" style="background: linear-gradient(135deg,#0d2012,#142808);">🎁</div>
+                        <div class="promo-card-body">
+                            <span class="promo-badge new">New User</span>
+                            <h3>Welcome Bonus</h3>
+                            <div class="promo-amount">₦250,000 <small>free credits</small></div>
+                            <p>Register an account and receive ₦250,000 instantly. Start betting on any sport right away.</p>
+                            <div class="promo-card-footer">
+                                <span class="promo-terms">T&Cs apply · 1x rollover</span>
+                                <a class="button small" href="signup.html">Claim</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-card">
+                        <div class="promo-card-banner" style="background: linear-gradient(135deg,#1a0d08,#2a1208);">⚽</div>
+                        <div class="promo-card-body">
+                            <span class="promo-badge hot">Hot</span>
+                            <h3>Weekend Football Boost</h3>
+                            <div class="promo-amount">2x <small>odds multiplier</small></div>
+                            <p>Double your winnings on selected Premier League and La Liga matches every Saturday.</p>
+                            <div class="promo-card-footer">
+                                <div class="promo-countdown"><span class="promo-dot"></span> Ends Sunday</div>
+                                <a class="button small" href="football.html">Bet Now</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-card">
+                        <div class="promo-card-banner" style="background: linear-gradient(135deg,#0d1020,#121a30);">🎲</div>
+                        <div class="promo-card-body">
+                            <span class="promo-badge sport">Virtuals</span>
+                            <h3>Virtual Sports Cashback</h3>
+                            <div class="promo-amount">10% <small>cashback weekly</small></div>
+                            <p>Get 10% of your net losses back every Monday on all Virtual League and eFootball bets.</p>
+                            <div class="promo-card-footer">
+                                <span class="promo-terms">T&Cs apply · Weekly</span>
+                                <a class="button small" href="virtual.html">Play</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-card">
+                        <div class="promo-card-banner" style="background: linear-gradient(135deg,#1a1008,#2a1a08);">💰</div>
+                        <div class="promo-card-body">
+                            <span class="promo-badge new">Deposit</span>
+                            <h3>First Deposit Bonus</h3>
+                            <div class="promo-amount">100% <small>match up to ₦100,000</small></div>
+                            <p>Make your first deposit and we'll match it 100%. Deposit ₦50,000, play with ₦100,000.</p>
+                            <div class="promo-card-footer">
+                                <span class="promo-terms">Min. deposit ₦1,000</span>
+                                <a class="button small" href="wallet.html">Deposit</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-card">
+                        <div class="promo-card-banner" style="background: linear-gradient(135deg,#100d1a,#1a1228);">🏆</div>
+                        <div class="promo-card-body">
+                            <span class="promo-badge vip">VIP</span>
+                            <h3>Acca Bonus</h3>
+                            <div class="promo-amount">Up to 50% <small>extra winnings</small></div>
+                            <p>Build an accumulator with 4+ selections and earn bonus winnings on top of your payout.</p>
+                            <div class="promo-card-footer">
+                                <span class="promo-terms">4+ selections required</span>
+                                <a class="button small" href="dashboard.html">Bet Now</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-card">
+                        <div class="promo-card-banner" style="background: linear-gradient(135deg,#0d1518,#0d1e22);">🔁</div>
+                        <div class="promo-card-body">
+                            <span class="promo-badge sport">Refer</span>
+                            <h3>Refer & Earn</h3>
+                            <div class="promo-amount">₦5,000 <small>per referral</small></div>
+                            <p>Invite a friend to BETPRO. When they sign up and place their first bet, you both earn ₦5,000.</p>
+                            <div class="promo-card-footer">
+                                <span class="promo-terms">No limit on referrals</span>
+                                <a class="button small" href="profile.html">Refer Now</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.querySelectorAll('.promo-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.promo-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

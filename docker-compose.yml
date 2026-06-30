@@ -1,0 +1,83 @@
+# ── BETPRO docker-compose.yml (Development) ───────────────────────
+# Usage: docker compose up -d
+# Requires: backend/.env file (copy from backend/.env.example)
+# ─────────────────────────────────────────────────────────────────
+name: betpro
+
+services:
+
+  # ── MySQL Database ────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: betpro-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_password}
+      MYSQL_DATABASE:      ${MYSQL_DATABASE:-betpro_db}
+      MYSQL_USER:          ${MYSQL_USER:-betpro}
+      MYSQL_PASSWORD:      ${MYSQL_PASSWORD:-betpro_dev_password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/betpro.cnf:ro
+      - ./backend/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "3306:3306"           # Remove in production (not exposed externally)
+    networks:
+      - betpro-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "betpro", "-pbetpro_dev_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ── Node.js Backend ───────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: betpro-backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      NODE_ENV: development
+      DB_HOST:  mysql
+      DB_PORT:  "3306"
+    volumes:
+      - ./backend/uploads:/app/uploads        # persist user uploads
+      - ./backend/backups:/app/backups        # persist backups
+      - backend_logs:/app/logs
+    ports:
+      - "3000:3000"
+    networks:
+      - betpro-net
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # ── Frontend (Nginx serving static files) ────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: betpro-frontend
+    restart: unless-stopped
+    environment:
+      API_BASE_URL:     http://localhost:3000/api
+      UPLOADS_BASE_URL: http://localhost:3000/uploads
+    ports:
+      - "8080:80"
+    networks:
+      - betpro-net
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+    driver: local
+  backend_logs:
+    driver: local
+
+networks:
+  betpro-net:
+    driver: bridge

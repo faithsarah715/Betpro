@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment files — NEVER commit real secrets
+.env
+.env.development
+.env.staging
+.env.production
+
+# Keep the example files (they have no real secrets)
+!.env.example
+
+# Uploads
+uploads/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

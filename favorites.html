@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Favorites · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/personalization.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">B</span>
+      <span>BET<span>PRO</span></span>
+    </a>
+    <nav>
+      <div class="nav-list">
+        <a class="nav-item" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" href="sports.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+          <span class="nav-label">Sports</span>
+        </a>
+        <a class="nav-item" href="betbuilder.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h2M7 12h10M13 8h4"/></svg>
+          <span class="nav-label">Bet Builder</span>
+        </a>
+        <a class="nav-item active" href="favorites.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="nav-label">Favorites</span>
+        </a>
+        <a class="nav-item" href="wallet.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+          <span class="nav-label">Wallet</span>
+        </a>
+        <a class="nav-item" href="history.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+          <span class="nav-label">Bet History</span>
+        </a>
+        <a class="nav-item" href="profile.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span class="nav-label">Profile</span>
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span class="nav-label" style="color:#ff6b7d">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────────────── -->
+  <main class="app-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div>
+          <div class="page-kicker">BETPRO</div>
+          <div class="page-name">Favorites</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="balance">
+          <small>Balance</small>
+          <strong id="topbarBalance">₦0.00</strong>
+        </div>
+        <div class="profile-chip">
+          <div class="avatar" id="topbarAvatar">?</div>
+          <div class="profile-meta">
+            <strong id="topbarName">Loading…</strong>
+            <small id="topbarEmail">—</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Header -->
+      <div class="fav-header">
+        <div class="fav-header-title">My Favorites ❤️</div>
+        <div class="fav-header-sub">Follow your teams, leagues and players for instant alerts.</div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <a href="sports.html" class="button" style="font-size:11px;padding:7px 14px">Browse Sports</a>
+          <button class="button secondary" style="font-size:11px;padding:7px 14px" id="requestNotifBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Enable Alerts
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick-add popular teams -->
+      <div class="px-section" style="margin-bottom:16px">
+        <div class="px-section-head">
+          <div class="px-section-title"><span class="px-section-icon">⭐</span> Popular Teams to Follow</div>
+        </div>
+        <div style="display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none">
+          <div id="popularTeamsScroll"></div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="fav-tabs" id="favTabs">
+        <button class="fav-tab active" data-panel="fav-teams">
+          Teams <span class="fav-tab-cnt" id="cntTeams">0</span>
+        </button>
+        <button class="fav-tab" data-panel="fav-leagues">
+          Leagues <span class="fav-tab-cnt" id="cntLeagues">0</span>
+        </button>
+        <button class="fav-tab" data-panel="fav-players">
+          Players <span class="fav-tab-cnt" id="cntPlayers">0</span>
+        </button>
+        <button class="fav-tab" data-panel="fav-competitions">
+          Competitions <span class="fav-tab-cnt" id="cntComps">0</span>
+        </button>
+      </div>
+
+      <!-- Panels -->
+      <div id="fav-teams" class="fav-panel active">
+        <div class="fav-grid" id="teamsGrid">
+          <div class="px-skel" style="height:120px"></div>
+          <div class="px-skel" style="height:120px"></div>
+          <div class="px-skel" style="height:120px"></div>
+        </div>
+      </div>
+      <div id="fav-leagues" class="fav-panel">
+        <div class="fav-grid" id="leaguesGrid"></div>
+      </div>
+      <div id="fav-players" class="fav-panel">
+        <div class="fav-grid" id="playersGrid"></div>
+      </div>
+      <div id="fav-competitions" class="fav-panel">
+        <div class="fav-grid" id="compsGrid"></div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+
+</div><!-- /app-shell -->
+
+<script src="assets/js/personalization.js"></script>
+<script src="assets/js/global-search.js"></script>
+<script>
+(function() {
+  /* ── Auth ─────────────────────────────────────────────────────────── */
+  const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+  const user  = (() => { try { return JSON.parse(localStorage.getItem('betproUser') || localStorage.getItem('user') || 'null'); } catch { return null; } })();
+
+  if (!token || !user) { window.location.replace('login.html'); return; }
+
+  document.getElementById('topbarName').textContent  = user.name || user.email || 'User';
+  document.getElementById('topbarAvatar').textContent = (user.name || user.email || '?')[0].toUpperCase();
+  document.getElementById('topbarEmail').textContent  = user.email || '';
+
+  const bal = parseFloat(localStorage.getItem('balance') || '0');
+  document.getElementById('topbarBalance').textContent = '₦' + bal.toLocaleString('en-NG', { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+  /* ── Logout ──────────────────────────────────────────────────────── */
+  document.getElementById('sidebarLogout').addEventListener('click', () => {
+    localStorage.clear();
+    window.location.replace('login.html');
+  });
+
+  /* ── Menu toggle ─────────────────────────────────────────────────── */
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    document.querySelector('.sidebar').classList.toggle('mobile-open');
+  });
+
+  /* ── Popular teams quick-add ─────────────────────────────────────── */
+  const POPULAR_TEAMS = [
+    { type:'team', item_id:'mci', item_name:'Manchester City',  item_sport:'football', color:'#6CABDD', icon:'🔵' },
+    { type:'team', item_id:'ars', item_name:'Arsenal',          item_sport:'football', color:'#EF0107', icon:'🔴' },
+    { type:'team', item_id:'lfc', item_name:'Liverpool',        item_sport:'football', color:'#C8102E', icon:'🔴' },
+    { type:'team', item_id:'rma', item_name:'Real Madrid',      item_sport:'football', color:'#FEBE10', icon:'⬜' },
+    { type:'team', item_id:'bar', item_name:'Barcelona',        item_sport:'football', color:'#A50044', icon:'🔴🔵' },
+    { type:'team', item_id:'bay', item_name:'Bayern Munich',    item_sport:'football', color:'#DC052D', icon:'🔴' },
+    { type:'team', item_id:'lak', item_name:'LA Lakers',        item_sport:'basketball',color:'#552583',icon:'🟣' },
+  ];
+
+  const POPULAR_LEAGUES = [
+    { type:'league', item_id:'pl',  item_name:'Premier League',    item_sport:'football',   flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+    { type:'league', item_id:'ucl', item_name:'Champions League',  item_sport:'football',   flag:'🏆' },
+    { type:'league', item_id:'ll',  item_name:'La Liga',           item_sport:'football',   flag:'🇪🇸' },
+    { type:'league', item_id:'nba', item_name:'NBA',               item_sport:'basketball', flag:'🏀' },
+    { type:'league', item_id:'atp', item_name:'ATP Tour',          item_sport:'tennis',     flag:'🎾' },
+  ];
+
+  const POPULAR_PLAYERS = [
+    { type:'player', item_id:'haa', item_name:'Erling Haaland',  item_sport:'football',   team:'Man City' },
+    { type:'player', item_id:'sal', item_name:'Mohamed Salah',   item_sport:'football',   team:'Liverpool' },
+    { type:'player', item_id:'mba', item_name:'Kylian Mbappé',   item_sport:'football',   team:'Real Madrid' },
+    { type:'player', item_id:'djk', item_name:'Novak Djokovic',  item_sport:'tennis',     team:'' },
+    { type:'player', item_id:'lbj', item_name:'LeBron James',    item_sport:'basketball', team:'LA Lakers' },
+    { type:'player', item_id:'ver', item_name:'Max Verstappen',  item_sport:'f1',         team:'Red Bull' },
+  ];
+
+  /* Render quick-add scroll */
+  const popScroll = document.getElementById('popularTeamsScroll');
+  popScroll.style.display = 'flex'; popScroll.style.gap = '8px';
+  POPULAR_TEAMS.forEach(t => {
+    const btn = document.createElement('button');
+    const isFav = Personalization.isFav(t.item_id);
+    btn.style.cssText = `display:flex;align-items:center;gap:7px;padding:8px 14px;background:${isFav?'rgba(184,243,29,.12)':'rgba(255,255,255,.04)'};border:1px solid ${isFav?'rgba(184,243,29,.35)':'rgba(255,255,255,.1)'};border-radius:20px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:700;color:#e8edf4;transition:all .2s;flex-shrink:0`;
+    btn.innerHTML = `<span>${t.icon}</span>${t.item_name} ${isFav?'❤️':'🤍'}`;
+    btn.addEventListener('click', () => {
+      Personalization.toggleFav(t);
+      renderAll();
+    });
+    popScroll.appendChild(btn);
+  });
+
+  /* ── Tab switching ───────────────────────────────────────────────── */
+  document.getElementById('favTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.fav-tab');
+    if (!tab) return;
+    document.querySelectorAll('.fav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.fav-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.panel).classList.add('active');
+  });
+
+  /* ── Render favorites ────────────────────────────────────────────── */
+  const SPORT_COLORS = { football:'#b8f31d', basketball:'#63b3ed', tennis:'#a78bfa', cricket:'#4ade80', ufc:'#ff5b70', f1:'#ffbd45', esports:'#22d3ee' };
+  const SPORT_ICONS  = { football:'⚽', basketball:'🏀', tennis:'🎾', cricket:'🏏', ufc:'🥊', f1:'🏎', esports:'🎮' };
+
+  function renderFavCard(fav) {
+    const color = SPORT_COLORS[fav.item_sport] || '#b8f31d';
+    const icon  = SPORT_ICONS[fav.item_sport]  || '⭐';
+    return `
+      <div class="fav-card" id="fav-${fav.id}">
+        <div class="fav-card-top">
+          <div class="fav-crest" style="background:${color}20;font-size:20px">${icon}</div>
+          <button class="fav-remove-btn" data-item="${fav.item_id}" title="Remove favorite">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="fav-card-name">${fav.item_name}</div>
+        <div class="fav-card-meta">${fav.type.charAt(0).toUpperCase()+fav.type.slice(1)} · ${fav.item_sport}</div>
+        <div class="fav-notif-row">
+          <span>Get alerts</span>
+          <label class="fav-toggle">
+            <input type="checkbox" ${fav.notify ? 'checked' : ''} data-item="${fav.item_id}" class="notif-toggle">
+            <span class="fav-toggle-slider"></span>
+          </label>
+        </div>
+      </div>`;
+  }
+
+  function renderEmpty(type) {
+    const LABELS = { team:'Teams', league:'Leagues', player:'Players', competition:'Competitions' };
+    return `<div class="fav-empty" style="grid-column:1/-1">
+      <div class="fav-empty-icon">${type==='team'?'👕':type==='league'?'🏆':type==='player'?'👤':'🎯'}</div>
+      <div class="fav-empty-title">No ${LABELS[type]||'items'} followed</div>
+      <div class="fav-empty-sub">Follow ${LABELS[type]||'items'} to see them here and receive alerts.</div>
+      <a href="sports.html" class="button" style="margin-top:12px;font-size:11px;padding:8px 16px">Browse Sports</a>
+    </div>`;
+  }
+
+  function renderAll() {
+    const favs = Personalization.getFavs();
+    const byType = { team:[], league:[], player:[], competition:[] };
+    favs.forEach(f => { if (byType[f.type]) byType[f.type].push(f); });
+
+    document.getElementById('cntTeams').textContent   = byType.team.length;
+    document.getElementById('cntLeagues').textContent = byType.league.length;
+    document.getElementById('cntPlayers').textContent = byType.player.length;
+    document.getElementById('cntComps').textContent   = byType.competition.length;
+
+    document.getElementById('teamsGrid').innerHTML   = byType.team.length   ? byType.team.map(renderFavCard).join('')   : renderEmpty('team');
+    document.getElementById('leaguesGrid').innerHTML = byType.league.length ? byType.league.map(renderFavCard).join('') : renderEmpty('league');
+    document.getElementById('playersGrid').innerHTML = byType.player.length ? byType.player.map(renderFavCard).join('') : renderEmpty('player');
+    document.getElementById('compsGrid').innerHTML   = byType.competition.length ? byType.competition.map(renderFavCard).join('') : renderEmpty('competition');
+
+    /* Bind remove buttons */
+    document.querySelectorAll('.fav-remove-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Personalization.removeFav(btn.dataset.item);
+        renderAll();
+      });
+    });
+
+    /* Bind notification toggles */
+    document.querySelectorAll('.notif-toggle').forEach(tog => {
+      tog.addEventListener('change', () => {
+        const favList = Personalization.getFavs();
+        const fav = favList.find(f => f.item_id === tog.dataset.item);
+        if (fav) { fav.notify = tog.checked; }
+      });
+    });
+  }
+
+  /* ── Add popular leagues & players via hidden buttons ────────────── */
+  function _addQuickFavs() {
+    /* Add buttons in leagues/players panels if they have items to add */
+    const leaguesEl = document.getElementById('leaguesGrid');
+    const playersEl = document.getElementById('playersGrid');
+
+    if (!Personalization.getFavs().filter(f=>f.type==='league').length) {
+      leaguesEl.innerHTML += `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:8px">
+        <div style="width:100%;font-size:12px;font-weight:700;color:var(--muted,#8d9aab);margin-bottom:6px">Quick Add Popular Leagues:</div>
+        ${POPULAR_LEAGUES.map(l => `<button onclick="Personalization.addFav(${JSON.stringify(l).replace(/"/g,'&quot;')});renderAll()" style="padding:6px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;font-size:11px;font-weight:700;color:#e8edf4;cursor:pointer">${l.flag} ${l.item_name}</button>`).join('')}
+      </div>`;
+    }
+    if (!Personalization.getFavs().filter(f=>f.type==='player').length) {
+      playersEl.innerHTML += `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:8px">
+        <div style="width:100%;font-size:12px;font-weight:700;color:var(--muted,#8d9aab);margin-bottom:6px">Quick Add Popular Players:</div>
+        ${POPULAR_PLAYERS.map(p => `<button onclick="Personalization.addFav(${JSON.stringify(p).replace(/"/g,'&quot;')});renderAll()" style="padding:6px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;font-size:11px;font-weight:700;color:#e8edf4;cursor:pointer">${SPORT_ICONS[p.item_sport]||''} ${p.item_name}</button>`).join('')}
+      </div>`;
+    }
+  }
+
+  /* ── Notifications permission ────────────────────────────────────── */
+  document.getElementById('requestNotifBtn').addEventListener('click', async () => {
+    if (!('Notification' in window)) {
+      Personalization.notify('Not Supported', 'Your browser does not support notifications.', '❌');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      Personalization.notify('Alerts Enabled', 'You\'ll receive alerts for your favorite teams.', '🔔', 'goal');
+    } else {
+      Personalization.notify('Alerts Blocked', 'Enable notifications in your browser settings.', '🔕');
+    }
+  });
+
+  /* ── Init ────────────────────────────────────────────────────────── */
+  Personalization.on('favs:loaded',  renderAll);
+  Personalization.on('favs:updated', renderAll);
+  renderAll();
+  _addQuickFavs();
+  // Make renderAll globally accessible for quick-add buttons
+  window.renderAll = renderAll;
+
+})();
+</script>
+
+</body>
+</html>

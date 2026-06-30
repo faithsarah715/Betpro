@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Create Account · BETPRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/auth.css">
+  <link rel="stylesheet" href="assets/css/register.css">
+</head>
+
+<body data-auth="register">
+
+  <!-- ══ LEFT VISUAL PANEL ══════════════════════════════════════ -->
+  <section class="auth-visual">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark">B</span>
+      <span>BET<span>PRO</span></span>
+    </a>
+
+    <div class="visual-copy">
+      <small>Join BETPRO today</small>
+      <h1>One account.<br>Every market.</h1>
+      <p>Register in under a minute and unlock football, basketball, tennis, cricket and more — all in one sharp, fast interface.</p>
+    </div>
+
+    <div class="trust-grid">
+      <div class="trust-item">
+        <strong>18+ only</strong>
+        <span>Responsible play matters</span>
+      </div>
+      <div class="trust-item">
+        <strong>Secure wallet</strong>
+        <span>Protected transactions</span>
+      </div>
+      <div class="trust-item">
+        <strong>Fast setup</strong>
+        <span>Ready in under a minute</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══ RIGHT FORM PANEL ═══════════════════════════════════════ -->
+  <main class="auth-panel">
+    <form class="auth-form" id="registerForm" novalidate autocomplete="off">
+
+      <h2>Create account</h2>
+      <p>All fields are required. Already have an account? <a class="link" href="login.html">Sign in</a></p>
+
+      <!-- ── Success banner ─────────────────────────────────── -->
+      <div class="success-banner" id="successBanner" role="status" aria-live="polite">
+        <div class="success-top">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="8.25" stroke="#b8f31d" stroke-width="1.5"/>
+            <path d="M5.5 9l2.5 2.5 4.5-5" stroke="#b8f31d" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="successText">Registration successful!</span>
+        </div>
+        <div class="redirect-note" id="redirectNote">Redirecting to login…</div>
+        <div class="redirect-bar">
+          <div class="redirect-bar-fill" id="redirectBarFill"></div>
+        </div>
+      </div>
+
+      <!-- ── Full Name ──────────────────────────────────────── -->
+      <div class="field">
+        <label for="full_name">FULL NAME</label>
+        <input
+          id="full_name"
+          name="full_name"
+          type="text"
+          autocomplete="name"
+          placeholder="e.g. John Okafor"
+          required
+          minlength="2"
+        >
+        <div class="field-hint" id="fullNameHint"></div>
+      </div>
+
+      <!-- ── Email ──────────────────────────────────────────── -->
+      <div class="field">
+        <label for="email">EMAIL ADDRESS</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          required
+        >
+        <div class="field-hint" id="emailHint"></div>
+      </div>
+
+      <!-- ── Password ───────────────────────────────────────── -->
+      <div class="field field-pw">
+        <label for="password">PASSWORD</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Minimum 6 characters"
+          required
+          minlength="6"
+        >
+        <button type="button" class="pw-toggle" id="pwToggle1" aria-label="Show password">
+          <svg id="iconShow1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg id="iconHide1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+        <div class="strength-wrap">
+          <div class="strength-bar" id="strengthBar" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="strength-label" id="strengthLabel"></div>
+        </div>
+      </div>
+
+      <!-- ── Confirm Password ───────────────────────────────── -->
+      <div class="field field-pw">
+        <label for="confirm_password">CONFIRM PASSWORD</label>
+        <input
+          id="confirm_password"
+          name="confirm_password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Repeat your password"
+          required
+          minlength="6"
+        >
+        <button type="button" class="pw-toggle" id="pwToggle2" aria-label="Show password">
+          <svg id="iconShow2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg id="iconHide2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+        <div class="field-hint" id="confirmHint"></div>
+      </div>
+
+      <!-- ── Terms ──────────────────────────────────────────── -->
+      <label class="terms-row">
+        <input type="checkbox" id="termsCheck" name="terms">
+        I confirm I am 18+ and agree to the
+        <a href="#" tabindex="-1">Terms &amp; Conditions</a>
+        and <a href="#" tabindex="-1">Privacy Policy</a>.
+      </label>
+
+      <!-- ── Error ──────────────────────────────────────────── -->
+      <div class="error" id="errorMsg" role="alert" aria-live="assertive"></div>
+
+      <!-- ── Submit ─────────────────────────────────────────── -->
+      <button class="auth-button" id="submitBtn" type="submit">Create account</button>
+
+      <p class="switch">
+        Already registered?
+        <a class="link" href="login.html">Sign in</a>
+      </p>
+
+    </form>
+  </main>
+
+  <script src="assets/js/register.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#070b12"><title>Darts markets · BETPRO</title><link rel="stylesheet" href="assets/css/app.css"></head><body data-page="darts"><div id="historyContainer"></div><div id="fixtures"></div><div class="match-card">
+	Arsenal vs Chelsea
+</div>
+
+<div class="match-card">
+	Liverpool vs Man City
+</div>
+
+<div class="match-card">
+	Barcelona vs Real Madrid
+</div><h3>Latest Results</h3>
+
+<div class="search-box">
+	🔍
+	<input
+		type="text"
+		id="searchInput"
+		placeholder="Search teams..."
+	>
+</div>
+
+<div id="resultsContainer"></div><a href="bet-history.html">Bet History</a><a href="wallet.html">Wallet</a><a href="transactions.html">Transactions</a><a href="profile.html">Profile</a><a href="virtual.html">Virtual Football</a><h2>Virtual Football</h2>
+
+<div class="stats-grid">
+
+	<div class="stat-card">
+		<h3>Balance</h3>
+		<p id="balanceStat"></p>
+	</div>
+
+	<div class="stat-card">
+		<h3>Total Bets</h3>
+		<p id="totalBetsStat"></p>
+	</div>
+
+	<div class="stat-card">
+		<h3>Won Bets</h3>
+		<p id="wonBetsStat"></p>
+	</div>
+
+	<div class="stat-card">
+		<h3>Lost Bets</h3>
+		<p id="lostBetsStat"></p>
+	</div>
+
+</div>
+
+<div class="profile-card">
+
+	<h2>Demo User</h2>
+
+	<p id="profileBalance"></p>
+
+	<p id="totalBets"></p>
+
+	<p id="wonBets"></p>
+
+	<p id="lostBets"></p>
+
+</div>
+
+<div id="timer">
+	04:00
+</div><div class="wallet-card">
+	<h2>Available Balance</h2>
+	<h1 id="walletBalance">₦0.00</h1>
+</div><div class="notification-bell">
+    🔔
+    <span id="notificationCount">0</span>
+</div><div id="notificationPanel">
+
+</div><input type="number" id="depositAmount" placeholder="Enter amount" /><button onclick="deposit()">Deposit</button><input type="number" id="withdrawAmount" placeholder="Enter amount" /><button onclick="withdrawMoney()">Withdraw</button><script src="assets/js/app.js"></script><script>const teams = [
+	"Arsenal",
+	"Chelsea",
+	"Liverpool",
+	"Man City",
+	"Barcelona",
+	"Real Madrid",
+	"PSG",
+	"Bayern Munich"
+];
+
+let fixtures = [];
+let results = [];
+
+function addNotification(message){
+
+	const notifications =
+	JSON.parse(
+		localStorage.getItem(
+			"notifications"
+		)
+	) || [];
+
+	notifications.unshift({
+		message,
+		date:
+		new Date()
+		.toLocaleString()
+	});
+
+	localStorage.setItem(
+		"notifications",
+		JSON.stringify(
+			notifications
+		)
+	);
+
+}
+
+function generateFixtures(){
+
+	fixtures = [];
+	results = [];
+	document.getElementById("fixtures").innerHTML = "";
+
+	for(let i = 0; i < 4; i++){
+
+		const team1 =
+		teams[Math.floor(Math.random()*teams.length)];
+
+		const team2 =
+		teams[Math.floor(Math.random()*teams.length)];
+
+		fixtures.push({ home: team1, away: team2 });
+
+		document.getElementById(
+			"fixtures"
+		).innerHTML += `
+			<div class="match">
+				${team1} vs ${team2}
+			</div>
+		`;
+	}
+
+	fixtures.forEach(match => {
+
+		let winner;
+
+		const homeGoals = randomGoals();
+		const awayGoals = randomGoals();
+
+		if(
+		   homeGoals >
+		   awayGoals
+		){
+		   winner = match.home;
+		}
+		else if(
+		   awayGoals >
+		   homeGoals
+		){
+		   winner = match.away;
+		}
+		else{
+		   winner = "Draw";
+		}
+
+		results.push({
+			home: match.home,
+			away: match.away,
+			homeGoals,
+			awayGoals,
+			winner
+		});
+
+	});
+
+	const history = JSON.parse(localStorage.getItem("betHistory")) || [];
+
+	results.forEach(result => {
+		const winner = result.winner;
+
+		history.forEach(bet => {
+			if (bet.status !== "Pending") return;
+			if (bet.team !== result.home && bet.team !== result.away) return;
+
+			if(
+			   bet.team === winner
+			){
+			   bet.status = "Won";
+			   addNotification(
+			      "Bet Won"
+			   );
+			}
+			else{
+			   bet.status = "Lost";
+			   addNotification(
+			      "Bet Lost"
+			   );
+			}
+		});
+	});
+
+	localStorage.setItem(
+	   "betHistory",
+	   JSON.stringify(history)
+	);
+
+	localStorage.setItem(
+		"virtualResults",
+		JSON.stringify(results)
+	);
+	renderResults();
+}
+
+function renderResults(){
+	const results =
+	JSON.parse(
+	localStorage.getItem(
+		"virtualResults"
+	)
+	) || [];
+
+	const container =
+	document.getElementById(
+		"resultsContainer"
+	);
+
+	container.innerHTML = "";
+
+	results.forEach(result => {
+
+		container.innerHTML += `
+			<div class="result-card">
+
+				${result.home}
+				${result.homeGoals}
+
+				-
+
+				${result.awayGoals}
+				${result.away}
+
+				${result.winner}
+
+			</div>
+		`;
+
+	});
+}
+
+const balance =
+Number(
+localStorage.getItem("balance")
+) || 0;
+
+document.getElementById(
+"balanceStat"
+).textContent =
+"₦" + balance.toLocaleString();
+
+document.getElementById(
+	"profileBalance"
+).innerText =
+"Balance: ₦" +
+balance.toLocaleString();
+
+const history =
+JSON.parse(
+	localStorage.getItem("betHistory")
+) || [];
+
+document.getElementById(
+	"totalBets"
+).innerText =
+"Total Bets: " + history.length;
+
+const wins =
+history.filter(
+	bet => bet.status === "Won"
+).length;
+
+document.getElementById(
+	"wonBets"
+).innerText =
+"Won Bets: " + wins;
+
+const losses =
+history.filter(
+	bet => bet.status === "Lost"
+).length;
+
+document.getElementById(
+	"lostBets"
+).innerText =
+"Lost Bets: " + losses;
+
+const searchInput =
+document.getElementById(
+	"searchInput"
+);
+
+searchInput.addEventListener(
+	"keyup",
+	function(){
+
+		const value =
+		this.value.toLowerCase();
+
+		const matches =
+		document.querySelectorAll(
+			".match-card"
+		);
+
+		matches.forEach(match => {
+
+			const text =
+			match.textContent
+			.toLowerCase();
+
+			if(text.includes(value)){
+				match.style.display =
+				"block";
+			} else {
+				match.style.display =
+				"none";
+			}
+
+		});
+
+	}
+);
+
+const notifications =
+JSON.parse(
+	localStorage.getItem(
+		"notifications"
+	)
+) || [];
+
+const panel =
+document.getElementById(
+	"notificationPanel"
+);
+
+notifications.forEach(n => {
+
+	panel.innerHTML += `
+		<div class="notification">
+
+			${n.message}
+
+			<br>
+
+			<small>
+				${n.date}
+			</small>
+
+		</div>
+	`;
+
+});
+
+generateFixtures();
+renderResults();
+
+let seconds=240;setInterval(()=>{let mins=Math.floor(seconds/60);let secs=seconds%60;document.getElementById("timer").innerText=`${mins}:${secs.toString().padStart(2,"0")}`;seconds--;if(seconds<0){generateFixtures();renderResults();seconds=240;}},1000);</script></body></html>

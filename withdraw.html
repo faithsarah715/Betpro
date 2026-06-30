@@ -1,0 +1,595 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Withdraw · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    /* Balance summary strip */
+    .bal-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bal-cell {
+      padding: 20px 24px;
+      border-right: 1px solid var(--line);
+    }
+    .bal-cell:last-child { border-right: 0; background: rgba(184,243,29,.04); }
+    .bal-cell small {
+      display: block; font-size: 10px; font-weight: 800;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+      margin-bottom: 7px;
+    }
+    .bal-cell strong { display: block; font-size: 20px; font-weight: 900; letter-spacing: -.8px; }
+    .bal-cell p { margin: 3px 0 0; font-size: 10px; color: var(--muted); }
+
+    /* Loading shimmer for balance */
+    @keyframes shimmer {
+      0% { background-position: -600px 0; }
+      100%{ background-position:  600px 0; }
+    }
+    .loading-val {
+      display: inline-block; width: 100px; height: 20px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    /* Layout */
+    .wd-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 18px;
+      max-width: 860px;
+    }
+
+    /* Form card */
+    .wd-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .wd-card-head {
+      padding: 20px 24px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wd-card-head h2 { margin: 0 0 3px; font-size: 17px; }
+    .wd-card-head p  { margin: 0; color: var(--muted); font-size: 12px; }
+    .wd-card-body { padding: 24px; }
+
+    /* Form elements */
+    .form-label {
+      display: block; font-size: 10px; font-weight: 800;
+      color: var(--muted); letter-spacing: 1.2px;
+      text-transform: uppercase; margin-bottom: 9px;
+    }
+    .form-section { margin-bottom: 20px; }
+    .form-input {
+      width: 100%; padding: 13px 16px;
+      background: rgba(255,255,255,.04);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      color: #fff; font-size: 14px;
+      outline: none; transition: border-color .2s;
+      box-sizing: border-box;
+    }
+    .form-input:focus { border-color: var(--brand); }
+    .form-input::placeholder { color: rgba(255,255,255,.2); }
+
+    /* Amount input */
+    .amount-wrap { position: relative; }
+    .amount-symbol {
+      position: absolute; left: 15px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px; font-weight: 900; color: var(--brand);
+      pointer-events: none;
+    }
+    .amount-input {
+      width: 100%; padding: 15px 16px 15px 38px;
+      background: rgba(255,255,255,.04);
+      border: 1.5px solid var(--line);
+      border-radius: 12px; color: #fff;
+      font-size: 26px; font-weight: 800;
+      outline: none; transition: border-color .2s;
+      box-sizing: border-box; letter-spacing: -1px;
+    }
+    .amount-input:focus { border-color: var(--brand); }
+    .amount-input::placeholder { color: rgba(255,255,255,.15); font-size: 22px; }
+    .amount-hint {
+      margin-top: 7px;
+      font-size: 11px; color: var(--muted);
+    }
+    .amount-hint strong { color: var(--brand); }
+
+    /* Quick fill */
+    .quick-fill {
+      display: flex; gap: 7px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .qf-btn {
+      padding: 6px 12px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line); border-radius: 9px;
+      color: var(--muted); font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: .15s;
+    }
+    .qf-btn:hover { border-color: rgba(184,243,29,.35); color: var(--brand); }
+    .qf-btn.active { border-color: var(--brand); background: rgba(184,243,29,.08); color: var(--brand); }
+    .qf-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+    /* Section divider */
+    .section-divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 22px 0 18px;
+    }
+    .section-divider span { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+    .section-divider::before, .section-divider::after { content:''; flex:1; height:1px; background: var(--line); }
+
+    /* Error */
+    .form-error {
+      display: none; padding: 12px 15px;
+      background: rgba(255,91,112,.06);
+      border: 1px solid rgba(255,91,112,.2);
+      border-radius: 10px; color: #ff8b99;
+      font-size: 12px; margin-bottom: 16px;
+    }
+    .form-error.show { display: block; }
+
+    /* Submit */
+    .submit-btn { width: 100%; padding: 15px; font-size: 14px; font-weight: 800; }
+
+    /* Success */
+    .success-state {
+      display: none; flex-direction: column;
+      align-items: center; text-align: center;
+      padding: 40px 24px; gap: 14px;
+    }
+    .success-state.show { display: flex; }
+    .success-circle {
+      width: 76px; height: 76px;
+      display: grid; place-items: center;
+      background: rgba(74,222,128,.1);
+      border: 2px solid rgba(74,222,128,.3);
+      border-radius: 24px;
+    }
+    .success-state h3 { margin: 0; font-size: 20px; }
+    .success-state p { margin: 0; color: var(--muted); font-size: 13px; max-width: 300px; line-height: 1.6; }
+    .success-links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+
+    /* Info panel */
+    .info-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; overflow: hidden;
+    }
+    .info-card-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--line);
+      font-size: 11px; font-weight: 800;
+      color: rgba(184,243,29,.7);
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .info-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 15px 20px; border-bottom: 1px solid var(--line);
+    }
+    .info-item:last-child { border-bottom: 0; }
+    .info-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      flex-shrink: 0; margin-top: 4px;
+    }
+    .info-item strong { display: block; font-size: 12px; margin-bottom: 2px; }
+    .info-item span { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .notice-box {
+      margin: 14px 20px 16px;
+      padding: 12px 14px;
+      background: rgba(255,193,7,.05);
+      border: 1px solid rgba(255,193,7,.12);
+      border-radius: 10px;
+      font-size: 11px; color: rgba(255,193,7,.8);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 820px) {
+      .wd-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .bal-strip { grid-template-columns: 1fr; }
+      .bal-cell { border-right: 0; border-bottom: 1px solid var(--line); }
+      .bal-cell:last-child { border-bottom: 0; }
+    }
+  </style>
+</head>
+
+<body data-page="withdraw">
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">B</span>
+      <span>BET<span>PRO</span></span>
+    </a>
+    <nav>
+      <div class="nav-list">
+        <a class="nav-item" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" href="deposit.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg>
+          <span class="nav-label">Deposit</span>
+        </a>
+        <a class="nav-item active" href="withdraw.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9M8 13l4-4 4 4M4 5h16"/></svg>
+          <span class="nav-label">Withdraw</span>
+        </a>
+        <a class="nav-item" href="my-deposits.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span class="nav-label">My Deposits</span>
+        </a>
+        <a class="nav-item" href="my-withdrawals.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14l-4-4 4-4M5 10h11a4 4 0 0 1 0 8h-1"/></svg>
+          <span class="nav-label">My Withdrawals</span>
+        </a>
+        <a class="nav-item" href="history.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+          <span class="nav-label">Bet History</span>
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span class="nav-label" style="color:#ff6b7d">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button" id="menuToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div>
+          <div class="page-kicker">Wallet</div>
+          <div class="page-name">Withdraw Funds</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="balance">
+          <small>Balance</small>
+          <strong id="topbarBalance">₦0.00</strong>
+        </div>
+        <div class="profile-chip">
+          <div class="avatar" id="topbarAvatar">?</div>
+          <div class="profile-meta">
+            <strong id="topbarName">—</strong>
+            <small id="topbarEmail">—</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Balance strip -->
+      <div class="bal-strip" id="balStrip">
+        <div class="bal-cell">
+          <small>Current Balance</small>
+          <strong id="curBalDisplay"><span class="loading-val"></span></strong>
+        </div>
+        <div class="bal-cell">
+          <small>Pending Withdrawals</small>
+          <strong id="pendBalDisplay" style="color:#fbbf24"><span class="loading-val"></span></strong>
+          <p id="pendCountDisplay"></p>
+        </div>
+        <div class="bal-cell">
+          <small>Available to Withdraw</small>
+          <strong id="availDisplay" style="color:var(--brand)"><span class="loading-val"></span></strong>
+          <p>max amount you can request</p>
+        </div>
+      </div>
+
+      <div class="wd-layout">
+        <!-- Form -->
+        <div class="wd-card">
+          <div class="wd-card-head">
+            <h2>Request a Withdrawal</h2>
+            <p>Funds are released to your account after admin approval.</p>
+          </div>
+
+          <!-- Success state -->
+          <div class="success-state" id="successState">
+            <div class="success-circle">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h3>Request Submitted!</h3>
+            <p>Your withdrawal is under review. Funds will be sent to your bank after admin approval.</p>
+            <div class="success-links">
+              <a href="my-withdrawals.html" class="button">My Withdrawals</a>
+              <a href="dashboard.html" class="button secondary">Dashboard</a>
+            </div>
+          </div>
+
+          <!-- Form body -->
+          <div class="wd-card-body" id="formBody">
+            <div class="form-error" id="formError"></div>
+
+            <!-- Amount -->
+            <div class="form-section">
+              <label class="form-label">Amount (₦)</label>
+              <div class="quick-fill" id="quickFill"></div>
+              <div class="amount-wrap">
+                <span class="amount-symbol">₦</span>
+                <input type="number" class="amount-input" id="amountInput" placeholder="0" min="1" step="any">
+              </div>
+              <div class="amount-hint">Max: <strong id="amountHintVal">calculating…</strong></div>
+            </div>
+
+            <div class="section-divider"><span>Bank Details</span></div>
+
+            <!-- Bank Name -->
+            <div class="form-section">
+              <label class="form-label">Bank Name</label>
+              <input type="text" class="form-input" id="bankNameInput" placeholder="e.g. First Bank, GTBank, Access Bank, UBA">
+            </div>
+
+            <!-- Account Number -->
+            <div class="form-section">
+              <label class="form-label">Account Number</label>
+              <input type="text" class="form-input" id="accountNumberInput"
+                placeholder="10-digit account number"
+                inputmode="numeric" maxlength="20">
+            </div>
+
+            <!-- Account Name -->
+            <div class="form-section" style="margin-bottom:24px">
+              <label class="form-label">Account Name</label>
+              <input type="text" class="form-input" id="accountNameInput"
+                placeholder="Name as it appears on your bank account">
+            </div>
+
+            <button class="button submit-btn" id="submitBtn">Submit Withdrawal Request</button>
+          </div>
+        </div>
+
+        <!-- Info panel -->
+        <div>
+          <div class="info-card">
+            <div class="info-card-head">Processing Info</div>
+            <div class="info-item">
+              <div class="info-dot" style="background:#60a5fa"></div>
+              <div>
+                <strong>Processing Time</strong>
+                <span>Withdrawals are typically processed within 1–3 business days after approval.</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-dot" style="background:#fbbf24"></div>
+              <div>
+                <strong>Balance Hold</strong>
+                <span>Your balance is not deducted when you submit. It's only deducted when the admin approves.</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-dot" style="background:#4ade80"></div>
+              <div>
+                <strong>Account Details</strong>
+                <span>Double-check your account number and name. BETPRO is not responsible for transfers to wrong accounts.</span>
+              </div>
+            </div>
+            <div class="notice-box">
+              ⚠ Your available balance includes deductions for all pending withdrawal requests. You cannot request more than the available amount.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mobile-nav">
+  <a href="dashboard.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+    Home
+  </a>
+  <a href="deposit.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg>
+    Deposit
+  </a>
+  <a href="withdraw.html" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V9M8 13l4-4 4 4M4 5h16"/></svg>
+    Withdraw
+  </a>
+  <a href="my-withdrawals.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14l-4-4 4-4M5 10h11a4 4 0 0 1 0 8h-1"/></svg>
+    History
+  </a>
+  <a href="profile.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    Profile
+  </a>
+</nav>
+
+<script>
+(function () {
+  const API = 'http://127.0.0.1:3000/api';
+
+  function getUser() {
+    try {
+      const raw = localStorage.getItem('betproUser') || sessionStorage.getItem('betproUser');
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  const user = getUser();
+  if (!user || !user.id) { window.location.href = 'login.html'; }
+
+  function money(v) {
+    return new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0);
+  }
+  function initials(n) {
+    return String(n || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+
+  // Topbar
+  document.getElementById('topbarAvatar').textContent = initials(user.full_name);
+  document.getElementById('topbarName').textContent   = user.full_name;
+  document.getElementById('topbarEmail').textContent  = user.email;
+
+  // ── Balance data ──────────────────────────────────────────
+  let availableBalance = 0;
+  let loadedBalance    = 0;
+
+  const PRESETS = [500, 1000, 5000, 10000, 20000];
+
+  function renderPresets(available) {
+    const qf = document.getElementById('quickFill');
+    qf.innerHTML = PRESETS.map(p =>
+      `<button type="button" class="qf-btn" data-amount="${p}" ${p > available ? 'disabled title="Exceeds available balance"' : ''}>
+        ₦${new Intl.NumberFormat('en-NG').format(p)}
+       </button>`
+    ).join('');
+    qf.addEventListener('click', e => {
+      const btn = e.target.closest('.qf-btn');
+      if (!btn || btn.disabled) return;
+      document.getElementById('amountInput').value = btn.dataset.amount;
+      document.querySelectorAll('.qf-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  }
+
+  async function loadBalances() {
+    try {
+      const [uRes, wRes] = await Promise.all([
+        fetch(`${API}/user/${user.id}`),
+        fetch(`${API}/withdrawals/user/${user.id}`),
+      ]);
+      const uData = await uRes.json();
+      const wData = await wRes.json();
+
+      loadedBalance = Number(uData.user?.balance || 0);
+      const pendingWds = (wData.withdrawals || []).filter(w => w.status === 'pending');
+      const pendingTotal = pendingWds.reduce((s, w) => s + Number(w.amount), 0);
+      availableBalance = loadedBalance - pendingTotal;
+
+      // Update topbar
+      document.getElementById('topbarBalance').textContent = '₦' + money(loadedBalance);
+
+      // Update balance strip
+      document.getElementById('curBalDisplay').textContent   = '₦' + money(loadedBalance);
+      document.getElementById('pendBalDisplay').textContent  = '₦' + money(pendingTotal);
+      document.getElementById('pendCountDisplay').textContent = pendingWds.length
+        ? `${pendingWds.length} pending request${pendingWds.length > 1 ? 's' : ''}`
+        : 'no pending requests';
+      document.getElementById('availDisplay').textContent    = '₦' + money(availableBalance);
+      document.getElementById('amountHintVal').textContent   = '₦' + money(availableBalance);
+
+      renderPresets(availableBalance);
+    } catch {
+      document.getElementById('curBalDisplay').textContent  = '—';
+      document.getElementById('pendBalDisplay').textContent = '—';
+      document.getElementById('availDisplay').textContent   = '—';
+      document.getElementById('amountHintVal').textContent  = 'unavailable';
+    }
+  }
+
+  loadBalances();
+
+  // ── Form inputs ───────────────────────────────────────────
+  const amountInput    = document.getElementById('amountInput');
+  const bankNameInput  = document.getElementById('bankNameInput');
+  const acctNumInput   = document.getElementById('accountNumberInput');
+  const acctNameInput  = document.getElementById('accountNameInput');
+  const submitBtn      = document.getElementById('submitBtn');
+  const formError      = document.getElementById('formError');
+  const successState   = document.getElementById('successState');
+  const formBody       = document.getElementById('formBody');
+
+  amountInput.addEventListener('input', () => {
+    document.querySelectorAll('.qf-btn').forEach(b => b.classList.remove('active'));
+  });
+
+  function showError(msg) {
+    formError.textContent = msg;
+    formError.classList.add('show');
+    formError.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function hideError() { formError.classList.remove('show'); }
+
+  // ── Submit ────────────────────────────────────────────────
+  submitBtn.addEventListener('click', async () => {
+    hideError();
+    const amount     = parseFloat(amountInput.value);
+    const bankName   = bankNameInput.value.trim();
+    const acctNum    = acctNumInput.value.trim();
+    const acctName   = acctNameInput.value.trim();
+
+    if (!amount || amount <= 0) {
+      showError('Please enter a valid amount greater than ₦0.');
+      amountInput.focus(); return;
+    }
+    if (amount > availableBalance && availableBalance > 0) {
+      showError(`Amount exceeds available balance. Maximum: ₦${money(availableBalance)}`);
+      amountInput.focus(); return;
+    }
+    if (!bankName) { showError('Please enter your bank name.'); bankNameInput.focus(); return; }
+    if (!acctNum)  { showError('Please enter your account number.'); acctNumInput.focus(); return; }
+    if (!acctName) { showError('Please enter your account name.'); acctNameInput.focus(); return; }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    try {
+      const res  = await fetch(`${API}/withdrawals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id:        user.id,
+          amount,
+          bank_name:      bankName,
+          account_number: acctNum,
+          account_name:   acctName,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.success) {
+        formBody.style.display = 'none';
+        successState.classList.add('show');
+        loadBalances(); // refresh strip
+      } else {
+        showError(data.message || 'Something went wrong. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Withdrawal Request';
+      }
+    } catch {
+      showError('Cannot reach server. Make sure the backend is running on port 3000.');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Withdrawal Request';
+    }
+  });
+
+  // ── Logout ────────────────────────────────────────────────
+  document.getElementById('sidebarLogout').addEventListener('click', () => {
+    ['betproUser','betproLoggedIn','loggedIn','username','balance'].forEach(k => {
+      localStorage.removeItem(k); sessionStorage.removeItem(k);
+    });
+    window.location.href = 'login.html';
+  });
+
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    const s = document.querySelector('.sidebar');
+    s.style.display = s.style.display === 'flex' ? '' : 'flex';
+  });
+})();
+</script>
+</body>
+</html>

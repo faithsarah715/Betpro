@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affiliates · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .aff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+    .aff-stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+    .aff-stat .s-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+    .aff-stat .s-value{font-size:24px;font-weight:800;color:var(--text)}
+    .aff-stat .s-value.brand{color:var(--brand)}
+    .aff-stat .s-value.warn{color:var(--warn)}
+    .aff-stat .s-value.success{color:var(--success)}
+
+    .settings-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:24px}
+    .settings-card h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 16px}
+    .settings-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-items:flex-end}
+    .settings-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+    .settings-field input{background:#0a111b;border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--text);font-size:14px;width:100%;box-sizing:border-box}
+    .settings-field input:focus{outline:none;border-color:var(--brand)}
+    .btn-save{background:var(--brand);color:#000;border:none;border-radius:8px;padding:10px 20px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+    .btn-save:hover{opacity:.85}
+    .settings-msg{font-size:12px;margin-top:8px;min-height:16px}
+    .settings-msg.ok{color:var(--success)}
+    .settings-msg.err{color:var(--danger)}
+
+    .tabs{display:flex;gap:4px;margin-bottom:16px;background:rgba(255,255,255,.04);border-radius:10px;padding:4px;width:fit-content}
+    .tab-btn{background:transparent;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+    .tab-btn.active{background:var(--surface);color:var(--text)}
+
+    .status-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:30px;padding:3px 10px}
+    .status-chip.active{background:rgba(74,222,128,.12);color:var(--success)}
+    .status-chip.suspended{background:rgba(255,91,112,.12);color:var(--danger)}
+    .status-chip.pending{background:rgba(255,189,69,.12);color:var(--warn)}
+    .status-chip.approved{background:rgba(74,222,128,.12);color:var(--success)}
+    .status-chip.rejected{background:rgba(255,91,112,.12);color:var(--danger)}
+    .status-chip::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+
+    .action-btn{font-size:12px;font-weight:600;border-radius:8px;padding:5px 12px;cursor:pointer;border:1px solid}
+    .btn-suspend{background:rgba(255,91,112,.08);color:var(--danger);border-color:rgba(255,91,112,.3)}
+    .btn-suspend:hover{background:rgba(255,91,112,.15)}
+    .btn-reinstate{background:rgba(74,222,128,.08);color:var(--success);border-color:rgba(74,222,128,.3)}
+    .btn-reinstate:hover{background:rgba(74,222,128,.15)}
+    .btn-approve-wd{background:rgba(74,222,128,.08);color:var(--success);border-color:rgba(74,222,128,.3)}
+    .btn-approve-wd:hover{background:rgba(74,222,128,.15)}
+    .btn-reject-wd{background:rgba(255,91,112,.08);color:var(--danger);border-color:rgba(255,91,112,.3)}
+    .btn-reject-wd:hover{background:rgba(255,91,112,.15)}
+
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+  </style>
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html"><div class="admin-brand-mark">B</div><div class="admin-brand-text">BET<span>PRO</span></div><span class="admin-brand-badge">Admin</span></a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Matches &amp; Odds</a>
+      <a href="bets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>Bets</a>
+      <a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement History</a>
+      <a href="affiliates.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a>
+      <a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC Verification</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deposits</a>
+      <a href="withdrawals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Withdrawals</a>
+      <a href="transactions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>Transactions</a>
+      <a href="payments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Gateway Payments</a>
+      <span class="nav-section">System</span>
+      <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>System Health</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div><div class="topbar-kicker">BETPRO Admin</div><div class="topbar-title">Affiliate Management</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-chip"><div class="admin-avatar" id="adminAv">A</div><span class="admin-chip-name" id="adminName">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- Stats -->
+      <div class="aff-grid">
+        <div class="aff-stat"><div class="s-label">Total Affiliates</div><div class="s-value" id="statTotal">—</div></div>
+        <div class="aff-stat"><div class="s-label">Active Affiliates</div><div class="s-value brand" id="statActive">—</div></div>
+        <div class="aff-stat"><div class="s-label">Total Commission</div><div class="s-value success" id="statComm">—</div></div>
+        <div class="aff-stat"><div class="s-label">Pending Payouts</div><div class="s-value warn" id="statPending">—</div></div>
+      </div>
+
+      <!-- Settings card -->
+      <div class="settings-card">
+        <h3>Commission Settings</h3>
+        <div class="settings-row">
+          <div class="settings-field">
+            <label>Commission Rate (%)</label>
+            <input type="number" id="commRate" min="0" max="50" step="0.1" placeholder="5.00">
+          </div>
+          <div class="settings-field">
+            <label>Min. Qualifying Deposit (₦)</label>
+            <input type="number" id="minDeposit" min="0" step="1" placeholder="500">
+          </div>
+          <div class="settings-field">
+            <label>Min. Withdrawal (₦)</label>
+            <input type="number" id="minWithdrawal" min="0" step="1" placeholder="1000">
+          </div>
+          <div class="settings-field">
+            <button class="btn-save" id="saveSettingsBtn">Save Settings</button>
+          </div>
+        </div>
+        <div class="settings-msg" id="settingsMsg"></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="affiliates">Affiliates</button>
+        <button class="tab-btn" data-tab="withdrawals">Withdrawal Requests</button>
+      </div>
+
+      <!-- Affiliates tab -->
+      <div class="tab-content active" id="tab-affiliates">
+        <div class="filter-bar" style="margin-bottom:14px">
+          <div class="search-wrap">
+            <span class="search-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></span>
+            <input class="search-input" id="affSearch" placeholder="Search affiliate name, email, or code…">
+          </div>
+        </div>
+        <div class="table-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Affiliate</th>
+                <th>Code</th>
+                <th>Referrals</th>
+                <th>Active</th>
+                <th>Total Commission</th>
+                <th>Available</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="affBody">
+              <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="affPagination" style="margin-top:12px"></div>
+      </div>
+
+      <!-- Withdrawals tab -->
+      <div class="tab-content" id="tab-withdrawals">
+        <div class="filter-bar" style="margin-bottom:14px">
+          <div class="filter-chips">
+            <button class="chip active" data-wstatus="all">All</button>
+            <button class="chip" data-wstatus="pending">Pending</button>
+            <button class="chip" data-wstatus="approved">Approved</button>
+            <button class="chip" data-wstatus="rejected">Rejected</button>
+          </div>
+        </div>
+        <div class="table-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Affiliate</th>
+                <th>Amount</th>
+                <th>Requested</th>
+                <th>Processed</th>
+                <th>Status</th>
+                <th>Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="wdBody">
+              <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+(function () {
+  const API_AFF  = 'http://127.0.0.1:3000/api/affiliate-admin';
+  const naira    = v => '₦' + Number(v).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function adminHeaders() {
+    const k = localStorage.getItem('adminToken') || '';
+    return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k };
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function fmtDate(d) {
+    return d ? new Date(d).toLocaleDateString('en-NG', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+  }
+
+  let affPage   = 1;
+  let wdStatus  = 'all';
+  let affSearch = '';
+  let affTimer;
+
+  /* ── Stats ──────────────────────────────────────────────── */
+  async function loadStats() {
+    try {
+      const r = await fetch(`${API_AFF}/stats`, { headers: adminHeaders() });
+      if (!r.ok) return;
+      const { stats: s } = await r.json();
+      document.getElementById('statTotal').textContent   = s.total_affiliates    ?? '—';
+      document.getElementById('statActive').textContent  = s.active_affiliates   ?? '—';
+      document.getElementById('statComm').textContent    = naira(s.total_commission || 0);
+      document.getElementById('statPending').textContent = naira(s.pending_withdrawals || 0) + ` (${s.pending_withdrawal_count || 0})`;
+    } catch (_) {}
+  }
+
+  /* ── Settings ───────────────────────────────────────────── */
+  async function loadSettings() {
+    try {
+      const r = await fetch(`${API_AFF}/settings`, { headers: adminHeaders() });
+      if (!r.ok) return;
+      const { settings: s } = await r.json();
+      if (s.commission_rate)  document.getElementById('commRate').value      = s.commission_rate;
+      if (s.min_deposit)      document.getElementById('minDeposit').value    = s.min_deposit;
+      if (s.min_withdrawal)   document.getElementById('minWithdrawal').value = s.min_withdrawal;
+    } catch (_) {}
+  }
+
+  document.getElementById('saveSettingsBtn')?.addEventListener('click', async function () {
+    const msgEl = document.getElementById('settingsMsg');
+    this.disabled = true;
+    try {
+      const r = await fetch(`${API_AFF}/settings`, {
+        method: 'PATCH',
+        headers: adminHeaders(),
+        body: JSON.stringify({
+          commission_rate:  parseFloat(document.getElementById('commRate').value),
+          min_deposit:      parseFloat(document.getElementById('minDeposit').value),
+          min_withdrawal:   parseFloat(document.getElementById('minWithdrawal').value),
+        }),
+      });
+      const data = await r.json().catch(() => ({}));
+      msgEl.className = r.ok ? 'settings-msg ok' : 'settings-msg err';
+      msgEl.textContent = data.message || (r.ok ? 'Saved!' : 'Failed.');
+    } catch (_) {
+      msgEl.className = 'settings-msg err';
+      msgEl.textContent = 'Server error.';
+    }
+    this.disabled = false;
+    setTimeout(() => msgEl.textContent = '', 4000);
+  });
+
+  /* ── Affiliates table ───────────────────────────────────── */
+  async function loadAffiliates(page = 1) {
+    affPage = page;
+    const url = `${API_AFF}/affiliates?page=${page}&limit=25${affSearch ? '&search=' + encodeURIComponent(affSearch) : ''}`;
+    try {
+      const r = await fetch(url, { headers: adminHeaders() });
+      if (!r.ok) throw new Error();
+      const data = await r.json();
+      renderAffTable(data.affiliates || []);
+      renderAffPagination(data.total, page, 25);
+    } catch (_) {
+      document.getElementById('affBody').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--danger)">Failed to load.</td></tr>';
+    }
+  }
+
+  function renderAffTable(rows) {
+    const tbody = document.getElementById('affBody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">No affiliates found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(a => `
+      <tr>
+        <td>
+          <div style="font-weight:700">${esc(a.full_name)}</div>
+          <div style="font-size:11px;color:var(--muted)">${esc(a.email)}</div>
+        </td>
+        <td><code style="background:rgba(184,243,29,.08);color:var(--brand);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700">${esc(a.referral_code)}</code></td>
+        <td>${a.total_referrals}</td>
+        <td>${a.active_referrals}</td>
+        <td style="font-weight:600">${naira(a.total_commission)}</td>
+        <td style="color:var(--brand)">${naira(a.available_commission)}</td>
+        <td><span class="status-chip ${a.affiliate_suspended ? 'suspended' : 'active'}">${a.affiliate_suspended ? 'Suspended' : 'Active'}</span></td>
+        <td>
+          <button class="action-btn ${a.affiliate_suspended ? 'btn-reinstate' : 'btn-suspend'}" data-id="${a.id}" data-action="suspend">
+            ${a.affiliate_suspended ? 'Reinstate' : 'Suspend'}
+          </button>
+        </td>
+      </tr>`).join('');
+
+    tbody.querySelectorAll('[data-action=suspend]').forEach(btn => {
+      btn.addEventListener('click', async function () {
+        this.disabled = true;
+        try {
+          const r = await fetch(`${API_AFF}/affiliates/${this.dataset.id}/suspend`, {
+            method: 'PATCH', headers: adminHeaders(),
+          });
+          if (r.ok) { loadAffiliates(affPage); loadStats(); }
+        } catch (_) {}
+        this.disabled = false;
+      });
+    });
+  }
+
+  function renderAffPagination(total, page, limit) {
+    const pages = Math.ceil(total / limit);
+    const el    = document.getElementById('affPagination');
+    if (pages <= 1) { el.innerHTML = ''; return; }
+    let html = '';
+    for (let i = 1; i <= Math.min(pages, 10); i++) {
+      html += `<button class="page-btn${i===page?' active':''}" data-p="${i}">${i}</button>`;
+    }
+    el.innerHTML = html;
+    el.querySelectorAll('.page-btn').forEach(b => b.addEventListener('click', () => loadAffiliates(+b.dataset.p)));
+  }
+
+  /* ── Withdrawals table ──────────────────────────────────── */
+  async function loadWithdrawals() {
+    const url = `${API_AFF}/withdrawals?status=${wdStatus}`;
+    try {
+      const r = await fetch(url, { headers: adminHeaders() });
+      if (!r.ok) throw new Error();
+      const { withdrawals } = await r.json();
+      renderWdTable(withdrawals || []);
+    } catch (_) {
+      document.getElementById('wdBody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--danger)">Failed to load.</td></tr>';
+    }
+  }
+
+  function renderWdTable(rows) {
+    const tbody = document.getElementById('wdBody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">No withdrawal requests.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(w => `
+      <tr>
+        <td>
+          <div style="font-weight:700">${esc(w.full_name)}</div>
+          <div style="font-size:11px;color:var(--muted)">${esc(w.email)}</div>
+        </td>
+        <td style="font-weight:700">${naira(w.amount)}</td>
+        <td style="font-size:12px;color:var(--muted)">${fmtDate(w.created_at)}</td>
+        <td style="font-size:12px;color:var(--muted)">${fmtDate(w.processed_at)}</td>
+        <td><span class="status-chip ${w.status}">${w.status}</span></td>
+        <td style="font-size:12px;color:var(--muted);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.note || '—')}</td>
+        <td>
+          ${w.status === 'pending' ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="action-btn btn-approve-wd" data-wid="${w.id}" data-wact="approve">Approve</button>
+              <button class="action-btn btn-reject-wd"  data-wid="${w.id}" data-wact="reject">Reject</button>
+            </div>` : '—'}
+        </td>
+      </tr>`).join('');
+
+    tbody.querySelectorAll('[data-wact]').forEach(btn => {
+      btn.addEventListener('click', async function () {
+        const act = this.dataset.wact;
+        let note  = '';
+        if (act === 'reject') {
+          note = window.prompt('Enter rejection reason (optional):') || '';
+        }
+        this.disabled = true;
+        try {
+          const r = await fetch(`${API_AFF}/withdrawals/${this.dataset.wid}`, {
+            method: 'PATCH',
+            headers: adminHeaders(),
+            body: JSON.stringify({ action: act, note }),
+          });
+          if (r.ok) { loadWithdrawals(); loadStats(); }
+          else {
+            const d = await r.json().catch(() => ({}));
+            alert(d.message || 'Action failed.');
+          }
+        } catch (_) {}
+        this.disabled = false;
+      });
+    });
+  }
+
+  /* ── Tab switching ──────────────────────────────────────── */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById('tab-' + this.dataset.tab)?.classList.add('active');
+      if (this.dataset.tab === 'withdrawals') loadWithdrawals();
+    });
+  });
+
+  document.querySelectorAll('[data-wstatus]').forEach(btn => {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('[data-wstatus]').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      wdStatus = this.dataset.wstatus;
+      loadWithdrawals();
+    });
+  });
+
+  document.getElementById('affSearch')?.addEventListener('input', function () {
+    clearTimeout(affTimer);
+    affSearch = this.value.trim();
+    affTimer = setTimeout(() => loadAffiliates(1), 350);
+  });
+
+  /* ── Init ────────────────────────────────────────────────── */
+  loadStats();
+  loadSettings();
+  loadAffiliates(1);
+})();
+</script>
+</body>
+</html>

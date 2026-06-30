@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Logs · Admin · BETPRO</title>
+<link rel="stylesheet" href="assets/css/admin-phase6.css">
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">BET<span style="color:#fff">PRO</span></div>
+    <div class="gate-sub">Admin Access Required</div>
+    <input class="gate-input" id="gateInput" type="password" placeholder="Admin key…" autocomplete="off">
+    <button class="gate-btn" id="gateBtn">Unlock Panel</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+</div>
+
+<div id="adminApp" style="display:none;width:100%;display:none">
+  <aside class="a6-sidebar">
+    <div class="a6-sidebar-logo">BET<span>PRO</span> <span style="font-size:11px;color:var(--muted);font-weight:500">Admin</span></div>
+    <div class="a6-sidebar-section">Core</div>
+    <a href="admin.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a>
+    <a href="users.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Users</span></a>
+    <a href="admin-deposits.html"    class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>Deposits</span></a>
+    <a href="admin-withdrawals.html" class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Withdrawals</span></a>
+    <div class="a6-sidebar-section">Production</div>
+    <a href="admin-health.html"      class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>System Health</span></a>
+    <a href="admin-audit.html"       class="a6-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Audit Logs</span></a>
+    <a href="admin-fraud.html"       class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Fraud Detection</span></a>
+    <a href="admin-errors.html"      class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Error Reports</span></a>
+    <a href="admin-reports.html"     class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Reports</span></a>
+    <button class="a6-sidebar-logout" id="logoutBtn">🔒 Lock Panel</button>
+  </aside>
+
+  <div class="a6-main">
+    <div class="a6-topbar">
+      <div>
+        <div class="a6-page-title">Audit Logs</div>
+        <div class="a6-page-sub">Track every important system action</div>
+      </div>
+      <div class="a6-topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="exportBtn">⬇ Export CSV</button>
+        <span id="totalCount" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="a6-filters">
+      <input class="a6-filter-input" id="fSearch"  placeholder="Search email, IP, action…" style="min-width:220px">
+      <select class="a6-filter-select" id="fAction"><option value="">All Actions</option></select>
+      <select class="a6-filter-select" id="fSuccess">
+        <option value="">All Results</option>
+        <option value="true">Success</option>
+        <option value="false">Failed</option>
+      </select>
+      <input class="a6-filter-input" id="fFrom" type="date" style="min-width:130px">
+      <input class="a6-filter-input" id="fTo"   type="date" style="min-width:130px">
+      <button class="a6-filter-btn" id="searchBtn">Search</button>
+      <button class="a6-filter-btn-ghost" id="clearBtn">Clear</button>
+    </div>
+
+    <div class="a6-card" style="margin:16px;border-radius:var(--radius)">
+      <div class="a6-table-wrap">
+        <table class="a6-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Action</th>
+              <th>User</th>
+              <th>Entity</th>
+              <th>IP Address</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="a6-pagination" id="pagination"></div>
+    </div>
+
+    <!-- Detail modal -->
+    <div id="detailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;display:none">
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:600px;width:90%;padding:24px;max-height:80vh;overflow-y:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div style="font-size:15px;font-weight:800">Log Detail</div>
+          <button onclick="document.getElementById('detailModal').style.display='none'" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer">✕</button>
+        </div>
+        <pre id="detailPre" style="background:rgba(0,0,0,.3);border-radius:10px;padding:16px;font-size:11px;color:var(--text);overflow:auto;white-space:pre-wrap;word-break:break-all"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="a6Toast"></div>
+
+<script>
+const API    = 'http://127.0.0.1:3000/api';
+const SS_KEY = 'bp_admin_key';
+let adminKey = sessionStorage.getItem(SS_KEY) || '';
+let curPage  = 1;
+
+const gate = document.getElementById('gate');
+const app  = document.getElementById('adminApp');
+
+function unlock(k) {
+  adminKey = k; sessionStorage.setItem(SS_KEY, k);
+  gate.classList.add('hidden'); app.style.display = 'flex';
+  loadActions(); loadLogs();
+}
+
+document.getElementById('gateBtn').addEventListener('click', async () => {
+  const k = document.getElementById('gateInput').value.trim();
+  if (!k) return;
+  const err = document.getElementById('gateError');
+  err.textContent = '';
+  try {
+    const r = await fetch(`${API}/admin/health`, { headers: { 'x-admin-key': k } });
+    if (r.status === 403) { err.textContent = 'Wrong admin key.'; return; }
+    unlock(k);
+  } catch { err.textContent = 'Cannot reach server.'; }
+});
+document.getElementById('gateInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gateBtn').click(); });
+if (adminKey) unlock(adminKey);
+document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(SS_KEY); adminKey = ''; gate.classList.remove('hidden'); app.style.display = 'none'; });
+
+async function loadActions() {
+  try {
+    const r = await fetch(`${API}/admin/audit/actions`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) return;
+    const sel = document.getElementById('fAction');
+    j.data.forEach(a => { const opt = document.createElement('option'); opt.value = a; opt.textContent = a; sel.appendChild(opt); });
+  } catch {}
+}
+
+function buildParams(pg = 1) {
+  const p = new URLSearchParams({ page: pg, limit: 50 });
+  const q = document.getElementById('fSearch').value.trim();
+  const a = document.getElementById('fAction').value;
+  const s = document.getElementById('fSuccess').value;
+  const f = document.getElementById('fFrom').value;
+  const t = document.getElementById('fTo').value;
+  if (q) p.set('q', q);
+  if (a) p.set('action', a);
+  if (s !== '') p.set('success', s);
+  if (f) p.set('from', f);
+  if (t) p.set('to', t);
+  return p;
+}
+
+async function loadLogs(pg = 1) {
+  curPage = pg;
+  const body = document.getElementById('auditBody');
+  body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Loading…</td></tr>';
+  try {
+    const r = await fetch(`${API}/admin/audit?${buildParams(pg)}`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) return;
+    renderLogs(j.data);
+  } catch { toast('Load failed', 'err'); }
+}
+
+function renderLogs({ logs, total, page, pages }) {
+  document.getElementById('totalCount').textContent = `${total.toLocaleString()} records`;
+  const body = document.getElementById('auditBody');
+  if (!logs.length) {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">No logs found</td></tr>';
+  } else {
+    body.innerHTML = logs.map(l => `
+      <tr style="cursor:pointer" onclick="showDetail(${JSON.stringify(JSON.stringify(l))})">
+        <td class="mono">${_time(l.created_at)}</td>
+        <td><span class="a6-log-action ${l.success?'':'fail'}">${l.action}</span></td>
+        <td>
+          <div style="font-size:11.5px;font-weight:600">${l.full_name || l.admin_email || '–'}</div>
+          <div style="font-size:10px;color:var(--muted)">${l.email || ''}</div>
+        </td>
+        <td><span style="color:var(--muted)">${l.entity||'–'}</span>${l.entity_id?`<span style="color:var(--muted);font-size:10px"> #${l.entity_id}</span>`:''}</td>
+        <td class="mono">${l.ip_address||'–'}</td>
+        <td>${l.success
+          ? '<span class="badge badge-success badge-dot">OK</span>'
+          : '<span class="badge badge-danger badge-dot">Fail</span>'}</td>
+      </tr>`).join('');
+  }
+
+  /* Pagination */
+  const pg = document.getElementById('pagination');
+  if (pages <= 1) { pg.innerHTML = ''; return; }
+  pg.innerHTML = `
+    <button class="a6-pg-btn" onclick="loadLogs(${page-1})" ${page<=1?'disabled':''}>← Prev</button>
+    <span class="a6-pg-info">Page ${page} of ${pages}</span>
+    <button class="a6-pg-btn" onclick="loadLogs(${page+1})" ${page>=pages?'disabled':''}>Next →</button>
+  `;
+}
+
+function showDetail(jsonStr) {
+  const l = JSON.parse(jsonStr);
+  const modal = document.getElementById('detailModal');
+  document.getElementById('detailPre').textContent = JSON.stringify(l, null, 2);
+  modal.style.display = 'flex';
+}
+
+document.getElementById('searchBtn').addEventListener('click', () => loadLogs(1));
+document.getElementById('clearBtn').addEventListener('click', () => {
+  ['fSearch','fAction','fSuccess','fFrom','fTo'].forEach(id => {
+    const el = document.getElementById(id);
+    el.tagName === 'SELECT' ? (el.selectedIndex = 0) : (el.value = '');
+  });
+  loadLogs(1);
+});
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const p = buildParams();
+  p.delete('page'); p.delete('limit');
+  window.open(`${API}/admin/audit/export?${p}&_key=${encodeURIComponent(adminKey)}`);
+});
+
+function _time(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = `a6-toast ${type}`; el.textContent = msg;
+  document.getElementById('a6Toast').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+</script>
+</body>
+</html>

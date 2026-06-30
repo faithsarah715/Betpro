@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Betting · BETPRO</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/betslip.css">
+<style>
+/* ─────────────────────────────────────────────────────────
+   LIVE BETTING PAGE — page-specific styles
+───────────────────────────────────────────────────────── */
+@keyframes livePulse  { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.85)} }
+@keyframes flashGreen {
+  0%   { background:rgba(74,222,128,.25); border-color:rgba(74,222,128,.7); box-shadow:0 0 0 2px rgba(74,222,128,.18); }
+  100% { background:linear-gradient(180deg,#1a2635,#121e2d); border-color:rgba(255,255,255,.12); box-shadow:none; }
+}
+@keyframes flashRed {
+  0%   { background:rgba(255,91,112,.22); border-color:rgba(255,91,112,.6); box-shadow:0 0 0 2px rgba(255,91,112,.15); }
+  100% { background:linear-gradient(180deg,#1a2635,#121e2d); border-color:rgba(255,255,255,.12); box-shadow:none; }
+}
+@keyframes scoreFlash { 0%,100%{color:var(--brand)} 50%{color:#fff;text-shadow:0 0 12px var(--brand)} }
+@keyframes slideIn    { from{opacity:0;transform:translateX(10px)} to{opacity:1;transform:none} }
+@keyframes shimmer    { 0%{background-position:-600px 0} 100%{background-position:600px 0} }
+@keyframes spin       { to{transform:rotate(360deg)} }
+
+.odd-btn.odd-up   { animation: flashGreen 2.2s ease forwards; }
+.odd-btn.odd-down { animation: flashRed   2.2s ease forwards; }
+
+/* Remove default padding so layout fills the content div */
+#pageContent { padding: 0 !important; display: flex; flex-direction: column; min-height: 0; }
+
+/* ── Stats bar ── */
+.live-statsbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 9px 14px;
+  background: rgba(184,243,29,.03);
+  border-bottom: 1px solid rgba(184,243,29,.08);
+  flex-shrink: 0;
+}
+.lsb-chip {
+  display: flex; align-items: center; gap: 7px; padding: 4px 11px;
+  border-radius: 999px; font-size: 11px; font-weight: 900;
+}
+.lsb-live { background: rgba(255,91,112,.1); border: 1px solid rgba(255,91,112,.18); color: #ff8096; }
+.lsb-bets { background: rgba(184,243,29,.07); border: 1px solid rgba(184,243,29,.14); color: var(--brand); }
+.lsb-dot  { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.lsb-dot.r { background: var(--danger); animation: livePulse 1.3s ease infinite; }
+.lsb-dot.g { background: var(--brand);  animation: livePulse 1.5s ease infinite; }
+.refresh-btn {
+  display: flex; align-items: center; gap: 5px; padding: 4px 11px;
+  border-radius: 999px; border: 1px solid var(--line); background: none;
+  font: inherit; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; transition: .2s;
+}
+.refresh-btn:hover { color: var(--brand); border-color: rgba(184,243,29,.2); }
+.refresh-btn.spinning svg { animation: spin .65s linear infinite; }
+.refresh-btn svg { width: 11px; height: 11px; }
+.lsb-time { color: var(--muted); font-size: 11px; margin-left: auto; }
+
+/* ── Two-panel layout ── */
+.live-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0,1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── Match list (left panel) ── */
+.lv-matches {
+  border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.lv-matches-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 13px 9px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.lv-panel-title { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); }
+.lv-count { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 20px; background: rgba(255,91,112,.1); border: 1px solid rgba(255,91,112,.18); color: #ff8096; }
+.lv-match-list { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.05) transparent; }
+.lv-match-list::-webkit-scrollbar { width: 3px; }
+.lv-match-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.06); border-radius: 2px; }
+
+/* Match card in list */
+.lv-match-card {
+  padding: 11px 13px; border-bottom: 1px solid rgba(255,255,255,.04);
+  cursor: pointer; transition: background .15s; position: relative;
+}
+.lv-match-card:hover { background: rgba(255,255,255,.025); }
+.lv-match-card.sel { background: rgba(184,243,29,.055); border-left: 3px solid var(--brand); padding-left: 10px; }
+.mc-row1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.mc-league { font-size: 9.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+.mc-badge { display: flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 900; flex-shrink: 0; }
+.mc-badge .dot { width: 5px; height: 5px; border-radius: 50%; }
+.mc-badge.live { color: var(--danger); } .mc-badge.live .dot { background: var(--danger); animation: livePulse 1.2s ease infinite; }
+.mc-badge.ht   { color: #ffbd45; }       .mc-badge.ht .dot   { background: #ffbd45; }
+.mc-badge.susp { color: var(--muted); }  .mc-badge.susp .dot { background: var(--muted); }
+.mc-teams { display: grid; gap: 4px; margin-bottom: 8px; }
+.mc-team  { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mc-name  { font-size: 12px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-scr   { font-size: 14px; font-weight: 900; color: var(--brand); }
+.mc-odds  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+.mc-odd-btn {
+  display: flex; align-items: center; justify-content: space-between; padding: 4px 6px;
+  border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06);
+  font-size: 10px; cursor: pointer; transition: .15s;
+}
+.mc-odd-btn:hover  { background: rgba(184,243,29,.07); border-color: rgba(184,243,29,.2); }
+.mc-odd-btn.odd-selected { background: rgba(184,243,29,.12); border-color: rgba(184,243,29,.35); }
+.mc-odd-btn span { color: var(--muted); font-size: 9px; font-weight: 800; }
+.mc-odd-btn strong { color: var(--brand); font-size: 11px; font-weight: 900; }
+
+/* ── Markets panel (right) ── */
+.lv-markets {
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.lv-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; color: var(--muted); font-size: 13px; text-align: center; padding: 40px;
+}
+.lv-empty svg { width: 50px; height: 50px; opacity: .18; }
+.lv-empty strong { display: block; color: var(--text); font-size: 15px; margin-top: 4px; }
+
+/* Match header */
+.mh {
+  padding: 13px 17px 11px; border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,.012); flex-shrink: 0;
+}
+.mh-top   { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.mh-league { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.mh-live-pill { display: flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 900; background: rgba(255,91,112,.1); border: 1px solid rgba(255,91,112,.22); color: #ff8096; }
+.mh-live-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); animation: livePulse 1.2s ease infinite; }
+.mh-ht-pill   { padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 900; background: rgba(255,189,69,.1); border: 1px solid rgba(255,189,69,.22); color: #ffbd45; }
+.mh-scr-row   { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 11px; }
+.mh-team { font-size: 15px; font-weight: 900; flex: 1; }
+.mh-team.h { text-align: right; }
+.mh-team.a { text-align: left; }
+.mh-score { display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 32px; font-weight: 900; letter-spacing: -1px; color: var(--brand); font-variant-numeric: tabular-nums; }
+.mh-score-sep { font-size: 20px; color: rgba(255,255,255,.18); font-weight: 300; }
+.mh-score-new { animation: scoreFlash .55s ease; }
+.mh-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.05); }
+.mh-stat { text-align: center; }
+.mh-stat-val { font-size: 12px; font-weight: 800; }
+.mh-stat-lbl { font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+.poss-bar { display: flex; height: 3px; border-radius: 2px; overflow: hidden; gap: 1px; margin-top: 2px; }
+.poss-bar .h { background: var(--brand); border-radius: 2px 0 0 2px; }
+.poss-bar .a { background: rgba(255,255,255,.12); border-radius: 0 2px 2px 0; flex: 1; }
+
+/* Odds changed banner */
+.odds-banner { display: none; align-items: center; gap: 8px; padding: 7px 13px; margin: 0 16px 8px; border-radius: 9px; background: rgba(255,189,69,.07); border: 1px solid rgba(255,189,69,.16); font-size: 12px; font-weight: 700; color: #ffbd45; animation: slideIn .2s ease; }
+.odds-banner.vis { display: flex; }
+.odds-banner svg { width: 13px; height: 13px; flex-shrink: 0; }
+.banner-x { margin-left: auto; background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 0 2px; }
+
+/* Markets scroll body */
+.mkts-body { flex: 1; overflow-y: auto; padding: 12px 15px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.05) transparent; }
+.mkts-body::-webkit-scrollbar { width: 3px; }
+.mkts-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.05); border-radius: 2px; }
+
+/* Market card */
+.mkt-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  overflow: hidden; margin-bottom: 9px; position: relative; animation: slideIn .2s ease;
+}
+.mkt-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px 7px; border-bottom: 1px solid rgba(255,255,255,.04); }
+.mkt-name { font-size: 11px; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.mkt-susp-tag { display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 9.5px; font-weight: 900; background: rgba(255,189,69,.07); border: 1px solid rgba(255,189,69,.16); color: #ffbd45; }
+.mkt-susp-tag svg { width: 10px; height: 10px; }
+
+/* Suspended full-card overlay */
+.susp-overlay { position: absolute; inset: 0; z-index: 10; background: rgba(7,11,18,.8); backdrop-filter: blur(2px); border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.susp-inner { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: #ffbd45; text-align: center; }
+.susp-inner svg { width: 20px; height: 20px; }
+.susp-inner small { font-size: 10px; font-weight: 700; color: var(--muted); }
+
+/* Odds grid */
+.mkt-odds { display: grid; gap: 6px; padding: 9px 11px 11px; }
+.mkt-odds.c3 { grid-template-columns: repeat(3,1fr); }
+.mkt-odds.c2 { grid-template-columns: repeat(2,1fr); }
+
+/* Odds button (distinct class from app.css .odd to avoid conflicts) */
+.odd-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 9px 6px; border-radius: 9px; min-height: 50px;
+  background: linear-gradient(180deg,#1a2635,#121e2d);
+  border: 1px solid rgba(255,255,255,.11);
+  cursor: pointer; transition: border-color .15s, background .15s;
+  position: relative;
+}
+.odd-btn:hover { background: linear-gradient(180deg,#1e2e42,#16263a); border-color: rgba(184,243,29,.28); }
+.odd-btn.odd-selected { background: rgba(184,243,29,.09) !important; border-color: var(--brand) !important; }
+.odd-btn.odd-susp { opacity: .45; cursor: not-allowed; pointer-events: none; }
+.odd-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+.odd-val { font-size: 15px; font-weight: 900; color: var(--brand); line-height: 1; font-variant-numeric: tabular-nums; }
+.odd-arrow { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 3px; display: grid; place-items: center; font-size: 7px; font-weight: 900; opacity: 0; transition: opacity .25s; }
+.odd-btn.odd-up   .odd-arrow { opacity: 1; background: rgba(74,222,128,.18); color: #4ade80; }
+.odd-btn.odd-down .odd-arrow { opacity: 1; background: rgba(255,91,112,.16); color: var(--danger); }
+
+/* Skeleton shimmer */
+.sk { border-radius: 6px; background: linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.04) 75%); background-size: 600px 100%; animation: shimmer 1.5s infinite; }
+
+/* Mobile tabs */
+.lv-tabs { display: none; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.lv-tab { flex: 1; padding: 10px; border: none; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: color .18s; border-bottom: 2px solid transparent; }
+.lv-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+/* Error state */
+.lv-error { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 40px; color: var(--muted); font-size: 13px; text-align: center; }
+.lv-error.vis { display: flex; }
+.lv-error svg { width: 42px; height: 42px; opacity: .18; }
+.lv-error strong { display: block; color: var(--danger); font-size: 14px; }
+
+/* Sport filter tabs */
+.lv-sport-filters {
+  display: flex; gap: 4px; padding: 6px 10px;
+  border-bottom: 1px solid var(--line); flex-shrink: 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.lv-sport-filters::-webkit-scrollbar { display: none; }
+.sf-tab {
+  flex-shrink: 0; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: none;
+  font: inherit; font-size: 10px; font-weight: 900;
+  color: var(--muted); cursor: pointer; transition: .15s; white-space: nowrap;
+}
+.sf-tab:hover  { color: var(--brand); border-color: rgba(184,243,29,.25); background: rgba(184,243,29,.04); }
+.sf-tab.active { color: var(--brand); border-color: rgba(184,243,29,.4); background: rgba(184,243,29,.07); }
+
+/* Team logos */
+.mc-logo      { width: 16px; height: 16px; border-radius: 3px; object-fit: contain; flex-shrink: 0; }
+.mc-logo-init { width: 16px; height: 16px; border-radius: 3px; background: rgba(255,255,255,.07); font-size: 7px; font-weight: 900; color: var(--muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mh-logo      { width: 34px; height: 34px; border-radius: 8px; object-fit: contain; }
+.mh-logo-init { width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: var(--muted); flex-shrink: 0; }
+.mh-team-wrap   { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 1; }
+.mh-team-wrap.a { align-items: flex-start; }
+
+/* Sport badge on card */
+.mc-sport-badge { font-size: 9px; color: var(--muted); font-weight: 800; margin-bottom: 4px; }
+/* DB-managed match indicator */
+.mc-db-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); margin-left: 4px; vertical-align: middle; }
+
+/* Correct Score grid — 3-col for football CS, 2-col for short lists */
+.mkt-odds.cs-grid { grid-template-columns: repeat(3,1fr); }
+.mkt-odds.c4      { grid-template-columns: repeat(4,1fr); }
+
+@media (max-width: 920px) {
+  .live-layout { grid-template-columns: 1fr; }
+  .lv-tabs { display: flex; }
+  .lv-matches, .lv-markets { height: calc(100vh - 130px); }
+  .lv-matches.tab-hide, .lv-markets.tab-hide { display: none; }
+}
+@media (max-width: 640px) {
+  .mh-stats { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body data-page="live">
+<script src="assets/js/app.js"></script>
+<script src="assets/js/betslip-store.js"></script>
+<script src="assets/js/betslip-ui.js"></script>
+<script src="assets/js/betslip.js"></script>
+
+<!--
+  Page content template.
+  app.js reads this via document.getElementById('page-template').innerHTML
+  and injects it into #pageContent after building the app shell.
+-->
+<template id="page-template">
+
+  <!-- Stats bar -->
+  <div class="live-statsbar">
+    <div class="lsb-chip lsb-live"><span class="lsb-dot r"></span><span id="lsbLive">—</span>&nbsp;LIVE</div>
+    <div class="lsb-chip lsb-bets"><span class="lsb-dot g"></span><span id="lsbBets">—</span>&nbsp;LIVE BETS</div>
+    <button class="refresh-btn" id="lvRefresh" title="Refresh live data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+      Refresh
+    </button>
+    <span class="lsb-time" id="lvUpdated">Loading…</span>
+  </div>
+
+  <!-- Mobile tab bar (hidden on desktop) -->
+  <div class="lv-tabs">
+    <button class="lv-tab active" data-tab="matches">Matches</button>
+    <button class="lv-tab" data-tab="markets">Markets</button>
+  </div>
+
+  <!-- Two-panel layout -->
+  <div class="live-layout">
+
+    <!-- Left: match list -->
+    <div class="lv-matches" id="lvMatchesPanel">
+      <div class="lv-matches-head">
+        <span class="lv-panel-title">In-Play</span>
+        <span class="lv-count" id="lvCount">0</span>
+      </div>
+      <!-- Sport filter tabs -->
+      <div class="lv-sport-filters" id="lvSportFilters">
+        <button class="sf-tab active" data-sport="all">All</button>
+        <button class="sf-tab" data-sport="Football">⚽ Football</button>
+        <button class="sf-tab" data-sport="Basketball">🏀 Basketball</button>
+        <button class="sf-tab" data-sport="Tennis">🎾 Tennis</button>
+        <button class="sf-tab" data-sport="eSports">🎮 eSports</button>
+      </div>
+      <div class="lv-match-list" id="lvList">
+        <!-- shimmer skeleton while first fetch runs -->
+        <div style="padding:13px">
+          <div class="sk" style="height:9px;width:60%;margin-bottom:9px;border-radius:4px"></div>
+          <div class="sk" style="height:12px;width:82%;margin-bottom:5px;border-radius:4px"></div>
+          <div class="sk" style="height:12px;width:72%;margin-bottom:9px;border-radius:4px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+            <div class="sk" style="height:30px;border-radius:7px"></div>
+            <div class="sk" style="height:30px;border-radius:7px"></div>
+            <div class="sk" style="height:30px;border-radius:7px"></div>
+          </div>
+        </div>
+        <div style="padding:13px;border-top:1px solid rgba(255,255,255,.04)">
+          <div class="sk" style="height:9px;width:70%;margin-bottom:9px;border-radius:4px"></div>
+          <div class="sk" style="height:12px;width:78%;margin-bottom:5px;border-radius:4px"></div>
+          <div class="sk" style="height:12px;width:65%;margin-bottom:9px;border-radius:4px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">
+            <div class="sk" style="height:30px;border-radius:7px"></div>
+            <div class="sk" style="height:30px;border-radius:7px"></div>
+            <div class="sk" style="height:30px;border-radius:7px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: markets panel -->
+    <div class="lv-markets tab-hide" id="lvMarketsPanel">
+      <div id="lvMarketInner" style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+        <div class="lv-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8.5 8.5a5 5 0 0 0 0 7M5 5a10 10 0 0 0 0 14M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
+            <circle cx="12" cy="12" r="2" fill="currentColor"/>
+          </svg>
+          <span><strong>Select a match</strong>Click any live match to see in-play markets</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</template>
+
+<script>
+/* ====================================================
+   BETPRO Live Betting — In-Play Controller
+
+   Provider bridge: frontend only talks to GET /api/live.
+   To swap in a real provider set LIVE_DATA_PROVIDER=real
+   in backend/.env — the frontend needs zero changes.
+
+   Timing: app.js is an async IIFE that injects the
+   <template id="page-template"> content AFTER awaiting
+   syncStateFromApi(). startWhenReady() polls via
+   requestAnimationFrame until #lvList exists, then runs.
+==================================================== */
+(function () {
+'use strict';
+
+const API      = 'http://127.0.0.1:3000/api';
+const POLL_MS  = 15_000;
+const FLASH_MS = 2300;
+
+let _data        = [];
+let _selId       = null;
+let _prevOdds    = new Map();
+let _pollTimer   = null;
+let _clockTimer  = null;
+let _lastFetch   = 0;
+let _firstLoad   = true;
+let _busy        = false;
+let _sportFilter = 'all';
+
+function filteredData() {
+  if (_sportFilter === 'all') return _data;
+  return _data.filter(m => m.sport === _sportFilter);
+}
+
+function clockDisplay(m) {
+  if (m.sport === 'Football') return m.status === 'halftime' ? 'HT' : `${m.minute}'`;
+  return m.period || '';
+}
+
+function logoHtml(url, name, small) {
+  const cls  = small ? 'mc-logo'   : 'mh-logo';
+  const icls = small ? 'mc-logo-init' : 'mh-logo-init';
+  const init = (name || '?').charAt(0).toUpperCase();
+  if (url) return `<img src="${esc(url)}" alt="${esc(name)}" class="${cls}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'${icls}',textContent:'${init}'}))">`;
+  return `<div class="${icls}" title="${esc(name)}">${init}</div>`;
+}
+
+const $   = id => document.getElementById(id);
+const esc = s  => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const f2  = v  => Number(v).toFixed(2);
+
+/* ── Wait for app.js shell then start ── */
+function startWhenReady(n) {
+  if (n <= 0) return;
+  if ($('lvList')) init();
+  else requestAnimationFrame(() => startWhenReady(n - 1));
+}
+
+function init() {
+  document.querySelectorAll('.lv-tab').forEach(b => {
+    b.addEventListener('click', () => switchTab(b.dataset.tab));
+  });
+  document.querySelectorAll('.sf-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      _sportFilter = b.dataset.sport;
+      document.querySelectorAll('.sf-tab').forEach(t => t.classList.toggle('active', t === b));
+      renderList();
+      updateCount();
+      const fd = filteredData();
+      if (_selId && !fd.find(m => m.id === _selId)) {
+        if (fd.length) selectMatch(fd[0].id); else { _selId = null; renderEmpty(); }
+      }
+    });
+  });
+  const rb = $('lvRefresh');
+  if (rb) rb.addEventListener('click', () => { if (!_busy) fetchLive(); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('#lvBannerX')) $('lvBanner')?.classList.remove('vis');
+  });
+  fetchLive();
+  fetchStats();
+  _pollTimer  = setInterval(fetchLive, POLL_MS);
+  _clockTimer = setInterval(tickClock, 1000);
+  window.addEventListener('beforeunload', () => {
+    clearInterval(_pollTimer);
+    clearInterval(_clockTimer);
+  });
+}
+
+function tickClock() {
+  const el = $('lvUpdated');
+  if (!el || !_lastFetch) return;
+  const s = Math.floor((Date.now() - _lastFetch) / 1000);
+  el.textContent = s < 5 ? 'Updated just now' : s < 60 ? `Updated ${s}s ago` : `Updated ${Math.floor(s/60)}m ago`;
+}
+
+/* ── Data fetch ── */
+async function fetchLive() {
+  _busy = true;
+  const rb = $('lvRefresh');
+  if (rb) rb.classList.add('spinning');
+  try {
+    const res  = await fetch(`${API}/live`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Live unavailable');
+    handleData(json.matches || []);
+    _lastFetch = Date.now();
+  } catch (err) {
+    console.error('[live]', err.message);
+    if (_firstLoad) showError(err.message);
+  } finally {
+    _busy = false;
+    if (rb) rb.classList.remove('spinning');
+    _firstLoad = false;
+  }
+}
+
+async function fetchStats() {
+  try {
+    const res  = await fetch(`${API}/live/stats`, { cache: 'no-store' });
+    const json = await res.json();
+    if (!json.success) return;
+    const l = $('lsbLive'), b = $('lsbBets');
+    if (l) l.textContent = json.liveMatches ?? 0;
+    if (b) b.textContent = json.liveBets    ?? 0;
+  } catch (_) {}
+}
+
+/* ── Data handling ── */
+function handleData(newData) {
+  const changed = diffOdds(newData);
+  _data = newData;
+
+  if (_firstLoad) {
+    renderList();
+    const fd = filteredData();
+    if (fd.length) selectMatch(fd[0].id);
+  } else {
+    patchList();
+    const sel = getSel();
+    if (sel) patchMarkets(sel);
+    if (changed.length) { flashOdds(changed); patchSlip(changed); }
+  }
+
+  _prevOdds = buildOddsMap(newData);
+  updateCount();
+}
+
+/* ── Odds diff ── */
+function buildOddsMap(data) {
+  const m = new Map();
+  data.forEach(match => match.markets.forEach(mk => mk.selections.forEach(s => {
+    m.set(`${match.id}:${mk.id}:${s.key}`, s.odd);
+  })));
+  return m;
+}
+
+function diffOdds(newData) {
+  if (!_prevOdds.size) return [];
+  const out = [];
+  newData.forEach(match => match.markets.forEach(mk => mk.selections.forEach(s => {
+    const key  = `${match.id}:${mk.id}:${s.key}`;
+    const prev = _prevOdds.get(key);
+    if (prev !== undefined && prev !== s.odd)
+      out.push({ mid: match.id, mkid: mk.id, selKey: s.key, prev, next: s.odd, dir: s.odd > prev ? 'up' : 'down' });
+  })));
+  return out;
+}
+
+/* ── Flash changed odds ── */
+function flashOdds(changed) {
+  changed.forEach(({ mid, mkid, selKey, dir }) => {
+    const btn = document.querySelector(`.odd-btn[data-mid="${mid}"][data-mkid="${mkid}"][data-sel="${selKey}"]`);
+    if (!btn) return;
+    btn.classList.remove('odd-up', 'odd-down');
+    void btn.offsetWidth;
+    btn.classList.add(`odd-${dir}`);
+    const arrow = btn.querySelector('.odd-arrow');
+    if (arrow) arrow.textContent = dir === 'up' ? '▲' : '▼';
+    setTimeout(() => {
+      btn.classList.remove('odd-up', 'odd-down');
+      if (arrow) arrow.textContent = '';
+    }, FLASH_MS);
+  });
+}
+
+/* ── Update slip if active selection odds changed ── */
+function patchSlip(changed) {
+  if (typeof BetSlipStore === 'undefined') return;
+  let any = false;
+  changed.forEach(({ mid, mkid, selKey, next }) => {
+    const existing = BetSlipStore.getByMatch(mid);
+    if (!existing) return;
+    const match = _data.find(m => m.id === mid);
+    if (!match) return;
+    const mk  = match.markets.find(m => m.id === mkid);
+    if (!mk) return;
+    const sel = mk.selections.find(s => s.key === selKey);
+    if (!sel) return;
+    if (existing.market !== `${mk.name} — ${sel.label} (Live)`) return;
+    if (existing.odd === next) return;
+    BetSlipStore.add({ ...existing, odd: next });
+    any = true;
+  });
+  if (any) {
+    if (typeof BetSlipUI !== 'undefined') BetSlipUI.render(BetSlipStore);
+    const b = $('lvBanner');
+    if (b) { b.classList.add('vis'); setTimeout(() => b.classList.remove('vis'), 5500); }
+  }
+}
+
+function getSel() { return _data.find(m => m.id === _selId) || null; }
+
+function renderEmpty() {
+  const mi = $('lvMarketInner');
+  if (mi) mi.innerHTML = `<div class="lv-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.5 8.5a5 5 0 0 0 0 7M5 5a10 10 0 0 0 0 14M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span><strong>Select a match</strong>Click any live match to see in-play markets</span></div>`;
+}
+
+/* ── Full list render ── */
+function renderList() {
+  const list = $('lvList');
+  if (!list) return;
+  const fd = filteredData();
+  if (!fd.length) {
+    const msg = _data.length ? 'No live matches for this sport' : 'No live matches';
+    list.innerHTML = `<div class="lv-empty" style="padding:36px 18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.5 8.5a5 5 0 0 0 0 7M5 5a10 10 0 0 0 0 14M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span><strong>${msg}</strong>Check back soon</span></div>`;
+    return;
+  }
+  list.innerHTML = fd.map(m => matchCardHtml(m)).join('');
+  list.querySelectorAll('.lv-match-card').forEach(el => {
+    el.addEventListener('click', () => selectMatch(el.dataset.id));
+  });
+}
+
+function matchCardHtml(m) {
+  const mw     = m.markets.find(mk => mk.id === 'mw');
+  const isHT   = m.status === 'halftime';
+  const isSusp = m.status === 'suspended';
+  const clk    = clockDisplay(m);
+  const badgeC = isHT ? 'ht' : isSusp ? 'susp' : 'live';
+  const badgeT = isHT ? 'Half Time' : isSusp ? 'Suspended' : 'LIVE';
+  const dbDot  = m.source === 'db' ? `<span class="mc-db-dot" title="Admin-managed"></span>` : '';
+
+  const oddsBtns = mw ? mw.selections.slice(0, 3).map(s => `
+    <button class="mc-odd-btn odd-btn"
+      data-odd="${s.odd}"
+      data-match-id="${esc(m.id)}"
+      data-market="${esc(`Match Winner — ${s.label} (Live)`)}"
+      data-league="${esc(m.league)}"
+      data-home="${esc(m.home)}"
+      data-away="${esc(m.away)}"
+      data-mid="${esc(m.id)}"
+      data-mkid="mw"
+      data-sel="${esc(s.key)}"
+      ${mw.suspended ? 'disabled' : ''}>
+      <span>${s.key === 'home' ? '1' : s.key === 'draw' ? 'X' : '2'}</span>
+      <strong>${mw.suspended ? 'SUSP' : f2(s.odd)}</strong>
+    </button>`).join('') : '';
+
+  return `<div class="lv-match-card${_selId === m.id ? ' sel' : ''}" data-id="${esc(m.id)}">
+    <div class="mc-row1">
+      <span class="mc-league">${esc(m.league)}${dbDot}</span>
+      <span class="mc-badge ${badgeC}"><span class="dot"></span><span>${esc(clk)}&nbsp;${esc(badgeT)}</span></span>
+    </div>
+    <div class="mc-teams">
+      <div class="mc-team">${logoHtml(m.home_logo, m.home, true)}<span class="mc-name">${esc(m.home)}</span><span class="mc-scr">${m.score.home}</span></div>
+      <div class="mc-team">${logoHtml(m.away_logo, m.away, true)}<span class="mc-name">${esc(m.away)}</span><span class="mc-scr">${m.score.away}</span></div>
+    </div>
+    ${mw ? `<div class="mc-odds">${oddsBtns}</div>` : ''}
+  </div>`;
+}
+
+/* ── Incremental list patch ── */
+function patchList() {
+  const list = $('lvList');
+  if (!list) return;
+  const fd = filteredData();
+  list.querySelectorAll('.lv-match-card').forEach(el => {
+    if (!fd.find(m => m.id === el.dataset.id)) el.remove();
+  });
+  if (!fd.length) { renderList(); return; }
+  fd.forEach(m => {
+    const el = list.querySelector(`.lv-match-card[data-id="${m.id}"]`);
+    if (el) {
+      const scores = el.querySelectorAll('.mc-scr');
+      if (scores[0]) scores[0].textContent = m.score.home;
+      if (scores[1]) scores[1].textContent = m.score.away;
+      const minEl = el.querySelector('.mc-badge span:last-child');
+      if (minEl) {
+        const clk = clockDisplay(m);
+        const isHT = m.status === 'halftime';
+        minEl.textContent = `${isHT ? 'HT' : clk} ${isHT ? 'Half Time' : m.status === 'suspended' ? 'Suspended' : 'LIVE'}`;
+      }
+      const badge = el.querySelector('.mc-badge');
+      if (badge) badge.className = `mc-badge ${m.status === 'halftime' ? 'ht' : m.status === 'suspended' ? 'susp' : 'live'}`;
+      const mw = m.markets.find(mk => mk.id === 'mw');
+      if (mw) {
+        el.querySelectorAll('.mc-odd-btn strong').forEach((s, i) => {
+          if (mw.selections[i]) s.textContent = mw.suspended ? 'SUSP' : f2(mw.selections[i].odd);
+        });
+        el.querySelectorAll('.mc-odd-btn').forEach((b, i) => {
+          if (mw.selections[i]) b.dataset.odd = mw.selections[i].odd;
+        });
+      }
+      el.classList.toggle('sel', m.id === _selId);
+    } else {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = matchCardHtml(m);
+      const newEl = tmp.firstElementChild;
+      newEl.addEventListener('click', () => selectMatch(newEl.dataset.id));
+      list.prepend(newEl);
+    }
+  });
+}
+
+/* ── Select match ── */
+function selectMatch(id) {
+  _selId = id;
+  document.querySelectorAll('.lv-match-card').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+  const m = getSel();
+  if (!m) return;
+  renderMarkets(m);
+  if (window.innerWidth <= 920) switchTab('markets');
+}
+
+/* ── Full markets render ── */
+function renderMarkets(m) {
+  const panel = $('lvMarketInner');
+  if (!panel) return;
+  panel.innerHTML = marketsHtml(m);
+  if (typeof BetSlipUI !== 'undefined') BetSlipUI.render(BetSlipStore);
+}
+
+function marketsHtml(m) {
+  const isHT  = m.status === 'halftime';
+  const clk   = clockDisplay(m);
+  const badge = isHT
+    ? `<span class="mh-ht-pill">Half Time</span>`
+    : `<div class="mh-live-pill"><span class="dot"></span> LIVE ${esc(clk)}</div>`;
+
+  const p = m.stats.possession;
+  const sportLabel = m.sport && m.sport !== 'Football' ? ` · ${esc(m.sport)}` : '';
+  const statLbls = m.sport === 'Tennis'     ? ['Games','Sets','Aces','DFs']
+                 : m.sport === 'Basketball' ? ['Leader','FG%','Rebs','Fouls']
+                 : m.sport === 'eSports'    ? ['Kills','Maps','Gold','Obj']
+                 : ['Possession','Shots','Corners','Yellows'];
+  const stats = `<div class="mh-stats">
+    <div class="mh-stat">
+      <div class="poss-bar"><div class="h" style="width:${p[0]}%"></div><div class="a"></div></div>
+      <div class="mh-stat-val">${p[0]}&ndash;${p[1]}</div><div class="mh-stat-lbl">${statLbls[0]}</div>
+    </div>
+    <div class="mh-stat"><div class="mh-stat-val">${m.stats.shots[0]}&ndash;${m.stats.shots[1]}</div><div class="mh-stat-lbl">${statLbls[1]}</div></div>
+    <div class="mh-stat"><div class="mh-stat-val">${m.stats.corners[0]}&ndash;${m.stats.corners[1]}</div><div class="mh-stat-lbl">${statLbls[2]}</div></div>
+    <div class="mh-stat"><div class="mh-stat-val">${m.stats.yellows[0]}&ndash;${m.stats.yellows[1]}</div><div class="mh-stat-lbl">${statLbls[3]}</div></div>
+  </div>`;
+
+  return `
+    <div class="mh">
+      <div class="mh-top"><span class="mh-league">${esc(m.league)}${sportLabel}</span>${badge}</div>
+      <div class="mh-scr-row">
+        <div class="mh-team-wrap h">
+          ${logoHtml(m.home_logo, m.home, false)}
+          <div class="mh-team h">${esc(m.home)}</div>
+        </div>
+        <div class="mh-score">
+          <span id="mhH" data-v="${m.score.home}">${m.score.home}</span>
+          <span class="mh-score-sep">&ndash;</span>
+          <span id="mhA" data-v="${m.score.away}">${m.score.away}</span>
+        </div>
+        <div class="mh-team-wrap a">
+          <div class="mh-team a">${esc(m.away)}</div>
+          ${logoHtml(m.away_logo, m.away, false)}
+        </div>
+      </div>
+      ${stats}
+    </div>
+    <div class="odds-banner" id="lvBanner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Odds updated in your selections.
+      <button class="banner-x" id="lvBannerX">&#x2715;</button>
+    </div>
+    <div class="mkts-body">${m.markets.map(mk => marketCardHtml(m, mk)).join('')}</div>`;
+}
+
+function marketCardHtml(m, mk) {
+  const cols = mk.id === 'cs'                  ? 'cs-grid'
+             : mk.selections.length === 2      ? 'c2'
+             : mk.selections.length <= 3       ? 'c3'
+             : mk.selections.length === 4      ? 'c4'
+             : 'c3';
+  const btns = mk.selections.map(s => {
+    const lbl = mk.id === 'mw'
+      ? (s.key === 'home' ? '1' : s.key === 'draw' ? 'X' : '2')
+      : s.label;
+    return `<button class="odd-btn${mk.suspended ? ' odd-susp' : ''}"
+      data-odd="${s.odd}"
+      data-match-id="${esc(m.id)}"
+      data-market="${esc(`${mk.name} — ${s.label} (Live)`)}"
+      data-league="${esc(m.league)}"
+      data-home="${esc(m.home)}"
+      data-away="${esc(m.away)}"
+      data-mid="${esc(m.id)}"
+      data-mkid="${esc(mk.id)}"
+      data-sel="${esc(s.key)}"
+      ${mk.suspended ? 'disabled' : ''}>
+      <div class="odd-arrow" aria-hidden="true"></div>
+      <div class="odd-lbl">${esc(lbl)}</div>
+      <div class="odd-val">${mk.suspended ? 'SUSP' : f2(s.odd)}</div>
+    </button>`;
+  }).join('');
+
+  const suspTag = mk.suspended
+    ? `<span class="mkt-susp-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>SUSPENDED</span>`
+    : '';
+  const suspOv = mk.suspended
+    ? `<div class="susp-overlay"><div class="susp-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Suspended<small>Odds temporarily unavailable</small></div></div>`
+    : '';
+
+  return `<div class="mkt-card" data-mkid="${esc(mk.id)}">
+    <div class="mkt-head"><span class="mkt-name">${esc(mk.name)}</span>${suspTag}</div>
+    <div class="mkt-odds ${cols}">${btns}</div>
+    ${suspOv}
+  </div>`;
+}
+
+/* ── Incremental markets patch ── */
+function patchMarkets(m) {
+  const hEl = $('mhH'), aEl = $('mhA');
+  if (hEl && String(m.score.home) !== hEl.dataset.v) {
+    hEl.dataset.v = m.score.home; hEl.textContent = m.score.home;
+    hEl.classList.add('mh-score-new'); setTimeout(() => hEl.classList.remove('mh-score-new'), 700);
+  }
+  if (aEl && String(m.score.away) !== aEl.dataset.v) {
+    aEl.dataset.v = m.score.away; aEl.textContent = m.score.away;
+    aEl.classList.add('mh-score-new'); setTimeout(() => aEl.classList.remove('mh-score-new'), 700);
+  }
+  m.markets.forEach(mk => {
+    const card = document.querySelector(`.mkt-card[data-mkid="${mk.id}"]`);
+    if (!card) return;
+    let ov = card.querySelector('.susp-overlay');
+    if (mk.suspended && !ov) {
+      const d = document.createElement('div');
+      d.className = 'susp-overlay';
+      d.innerHTML = `<div class="susp-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Suspended<small>Odds temporarily unavailable</small></div>`;
+      card.appendChild(d);
+    } else if (!mk.suspended && ov) { ov.remove(); }
+    mk.selections.forEach(s => {
+      const btn = card.querySelector(`.odd-btn[data-sel="${s.key}"]`);
+      if (!btn) return;
+      const valEl = btn.querySelector('.odd-val');
+      if (valEl) valEl.textContent = mk.suspended ? 'SUSP' : f2(s.odd);
+      btn.dataset.odd = s.odd;
+    });
+  });
+}
+
+function updateCount() {
+  const el = $('lvCount');
+  if (el) el.textContent = _sportFilter === 'all' ? _data.length : `${filteredData().length}/${_data.length}`;
+}
+
+function showError(msg) {
+  const mi = $('lvMarketInner');
+  if (mi) mi.innerHTML = `<div class="lv-error vis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><strong>Live data unavailable</strong>${esc(msg)}<small>Ensure backend is running at http://127.0.0.1:3000</small></div>`;
+  const ll = $('lvList'); if (ll) ll.innerHTML = '';
+}
+
+function switchTab(tab) {
+  const mp  = $('lvMatchesPanel');
+  const mkp = $('lvMarketsPanel');
+  document.querySelectorAll('.lv-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (mp)  mp.classList.toggle('tab-hide',  tab !== 'matches');
+  if (mkp) mkp.classList.toggle('tab-hide', tab !== 'markets');
+}
+
+/* Boot — max ~2 s wait at 60 fps */
+startWhenReady(120);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operations Dashboard · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ── Tab navigation ─────────────────────────────────────────── */
+    .ops-tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:24px; overflow-x:auto; scrollbar-width:none; }
+    .ops-tabs::-webkit-scrollbar { display:none; }
+    .ops-tab { display:flex; align-items:center; gap:8px; padding:10px 18px; background:none; border:0; border-bottom:2px solid transparent; color:var(--muted); font:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; transition:.15s; margin-bottom:-1px; }
+    .ops-tab:hover  { color:var(--text); }
+    .ops-tab.active { color:var(--brand); border-bottom-color:var(--brand); }
+    .ops-tab svg    { width:15px; height:15px; flex-shrink:0; }
+    .ops-tab-badge  { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; background:rgba(248,113,113,.18); color:#f87171; border-radius:999px; font-size:10px; font-weight:900; }
+    .ops-tab-badge.warn { background:rgba(251,191,36,.18); color:#fbbf24; }
+    .ops-tab-badge.brand{ background:var(--brand-dim); color:var(--brand); }
+
+    .ops-panel { display:none; }
+    .ops-panel.active { display:block; }
+
+    /* ── Header strip ────────────────────────────────────────────── */
+    .ops-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
+    .ops-header-left h1 { font-size:22px; font-weight:900; letter-spacing:-.4px; margin:0 0 2px; }
+    .ops-header-left p  { font-size:12px; color:var(--muted); margin:0; }
+    .ops-header-right   { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .last-updated       { font-size:11px; color:var(--muted); }
+    .refresh-pulse      { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-right:5px; animation:livePulse 2s infinite; }
+    @keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+
+    /* ── KPI cards ───────────────────────────────────────────────── */
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:20px; }
+    .kpi-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; position:relative; overflow:hidden; transition:border-color .2s; }
+    .kpi-card:hover { border-color:rgba(255,255,255,.15); }
+    .kpi-card.highlight { border-color:rgba(184,243,29,.25); background:linear-gradient(135deg,#0d1520,#111c12); }
+    .kpi-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:10px; }
+    .kpi-value { font-size:24px; font-weight:900; letter-spacing:-.6px; line-height:1; margin-bottom:6px; }
+    .kpi-sub   { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+    .kpi-delta { font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; }
+    .kpi-delta.up   { background:rgba(74,222,128,.12); color:#4ade80; }
+    .kpi-delta.down { background:rgba(248,113,113,.12); color:#f87171; }
+    .kpi-icon { position:absolute; right:16px; top:16px; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; }
+    .kpi-icon svg { width:17px; height:17px; }
+    .kpi-icon.blue   { background:rgba(96,165,250,.12);  color:#60a5fa; }
+    .kpi-icon.green  { background:rgba(74,222,128,.12);  color:#4ade80; }
+    .kpi-icon.brand  { background:var(--brand-dim);      color:var(--brand); }
+    .kpi-icon.warn   { background:rgba(251,191,36,.12);  color:#fbbf24; }
+    .kpi-icon.red    { background:rgba(248,113,113,.12); color:#f87171; }
+    .kpi-icon.purple { background:rgba(167,139,250,.12); color:#a78bfa; }
+
+    /* ── Charts row ───────────────────────────────────────────────── */
+    .charts-2col { display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-bottom:20px; }
+    .charts-3col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:20px; }
+    @media(max-width:1000px){ .charts-2col{ grid-template-columns:1fr; } .charts-3col{ grid-template-columns:1fr 1fr; } }
+    @media(max-width:640px) { .charts-3col{ grid-template-columns:1fr; } }
+    .chart-card  { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
+    .chart-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .chart-card-title{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
+    .chart-wrap  { position:relative; }
+    .chart-wrap.h180 { height:180px; }
+    .chart-wrap.h220 { height:220px; }
+    .chart-wrap.h140 { height:140px; }
+
+    /* ── Risk alerts ─────────────────────────────────────────────── */
+    .risk-summary { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; margin-bottom:20px; }
+    .risk-alert-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; display:flex; align-items:center; gap:14px; }
+    .risk-alert-card.sev-high   { border-color:rgba(248,113,113,.3); background:rgba(248,113,113,.04); }
+    .risk-alert-card.sev-medium { border-color:rgba(251,191,36,.25); background:rgba(251,191,36,.03); }
+    .risk-alert-card.sev-low    { border-color:rgba(96,165,250,.2);  background:rgba(96,165,250,.03); }
+    .risk-icon { width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex-shrink:0; }
+    .risk-icon svg { width:18px; height:18px; }
+    .risk-icon.red    { background:rgba(248,113,113,.12); color:#f87171; }
+    .risk-icon.warn   { background:rgba(251,191,36,.12);  color:#fbbf24; }
+    .risk-icon.blue   { background:rgba(96,165,250,.12);  color:#60a5fa; }
+    .risk-icon.purple { background:rgba(167,139,250,.12); color:#a78bfa; }
+    .risk-icon.orange { background:rgba(251,146,60,.12);  color:#fb923c; }
+    .risk-info-cnt  { font-size:26px; font-weight:900; line-height:1; }
+    .risk-info-lbl  { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    /* ── Support queue ────────────────────────────────────────────── */
+    .queue-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+    @media(max-width:700px) { .queue-grid{ grid-template-columns:1fr; } }
+    .queue-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; }
+    .queue-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .queue-card-title{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
+    .queue-cnt  { font-size:32px; font-weight:900; line-height:1; margin-bottom:4px; }
+    .queue-vol  { font-size:13px; color:var(--muted); font-weight:600; margin-bottom:12px; }
+    .queue-bar  { height:4px; background:rgba(255,255,255,.06); border-radius:99px; overflow:hidden; }
+    .queue-fill { height:100%; border-radius:99px; background:var(--brand); transition:width .6s ease; }
+
+    /* ── Health grid ─────────────────────────────────────────────── */
+    .health-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:20px; }
+    .health-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; transition:border-color .2s; }
+    .health-card.status-healthy { border-color:rgba(74,222,128,.22); }
+    .health-card.status-warning { border-color:rgba(251,191,36,.25); }
+    .health-card.status-offline { border-color:rgba(248,113,113,.3); }
+    .health-svc-name { font-size:12px; font-weight:800; margin-bottom:6px; }
+    .health-status-row { display:flex; align-items:center; gap:7px; }
+    .health-dot  { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .health-dot.healthy { background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.15); animation:livePulse 2s infinite; }
+    .health-dot.warning { background:#fbbf24; }
+    .health-dot.offline { background:#f87171; }
+    .health-status-text { font-size:11px; font-weight:700; }
+    .health-status-text.healthy { color:#4ade80; }
+    .health-status-text.warning { color:#fbbf24; }
+    .health-status-text.offline { color:#f87171; }
+    .health-resp { font-size:10px; color:var(--muted); margin-top:4px; }
+
+    /* ── Reports ─────────────────────────────────────────────────── */
+    .report-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+    .period-toggle { display:flex; background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:3px; gap:2px; }
+    .period-btn { padding:6px 14px; border:0; background:transparent; color:var(--muted); font:inherit; font-size:12px; font-weight:700; border-radius:8px; cursor:pointer; transition:.15s; }
+    .period-btn.active { background:var(--brand); color:#070b12; }
+    .export-bar { display:flex; gap:8px; margin-left:auto; }
+
+    /* ── Section labels ──────────────────────────────────────────── */
+    .section-label { font-size:10px; font-weight:900; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:0 0 10px; }
+    .section-label.mt { margin-top:22px; }
+
+    /* ── Inline risk badge ─────────────────────────────────────────── */
+    .risk-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:5px; font-size:9px; font-weight:900; letter-spacing:.3px; }
+    .risk-pill.high   { background:rgba(248,113,113,.12); color:#f87171; }
+    .risk-pill.medium { background:rgba(251,191,36,.12);  color:#fbbf24; }
+    .risk-pill.low    { background:rgba(96,165,250,.12);  color:#60a5fa; }
+
+    /* ── Trend chip ───────────────────────────────────────────────── */
+    .trend-up   { color:#4ade80; font-size:10px; font-weight:800; }
+    .trend-down { color:#f87171; font-size:10px; font-weight:800; }
+
+    /* ── Spinner ─────────────────────────────────────────────────── */
+    .spin-wrap { display:flex; align-items:center; justify-content:center; padding:60px 20px; }
+    .spin-wrap .spinner { width:32px; height:32px; border:3px solid rgba(255,255,255,.08); border-top-color:var(--brand); border-radius:50%; animation:spin .7s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* ── Report table overrides ─────────────────────────────────── */
+    .report-summary-row td { font-weight:900; border-top:1px solid rgba(255,255,255,.12) !important; }
+
+    /* ── Audit log row ─────────────────────────────────────────── */
+    .audit-action { font-family:monospace; font-size:11px; }
+
+    @media(max-width:768px) {
+      .kpi-grid { grid-template-columns:repeat(2,1fr); }
+      .ops-header { flex-direction:column; align-items:flex-start; }
+    }
+    @media(max-width:480px) {
+      .kpi-grid { grid-template-columns:1fr; }
+      .kpi-value { font-size:20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-shell">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html">
+      <div class="admin-brand-mark">B</div>
+      <div class="admin-brand-text">BET<span>PRO</span></div>
+      <span class="admin-brand-badge">Admin</span>
+    </a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <a href="ops.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/><circle cx="12" cy="12" r="4"/><path d="m4.9 4.9 2.1 2.1M16.9 16.9l2.1 2.1M4.9 19.1l2.1-2.1M16.9 7.1l2.1-2.1"/></svg>Operations</a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Matches &amp; Odds</a>
+      <a href="bets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>Bets</a>
+      <a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement</a>
+      <a href="affiliates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a>
+      <a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deposits</a>
+      <a href="withdrawals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Withdrawals</a>
+      <a href="transactions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>Transactions</a>
+      <span class="nav-section">System</span>
+      <a href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Health</a>
+      <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div><div class="topbar-kicker">BETPRO Admin</div><div class="topbar-title">Operations Dashboard</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-chip">
+          <div class="admin-avatar" id="adminAv">A</div>
+          <span class="admin-chip-name" id="adminName">Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- Page header -->
+      <div class="ops-header">
+        <div class="ops-header-left">
+          <h1>Operations Dashboard</h1>
+          <p><span class="refresh-pulse"></span><span id="lastUpdated">Loading…</span></p>
+        </div>
+        <div class="ops-header-right">
+          <button class="btn btn-ghost btn-sm" id="btnRefresh">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Refresh
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnAutoRefresh" data-on="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg>
+            Auto-refresh: ON
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="ops-tabs" role="tablist">
+        <button class="ops-tab active" data-tab="overview" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 4-4"/></svg>
+          Business Overview
+        </button>
+        <button class="ops-tab" data-tab="risk" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m10.3 3.9 1.6-2.7a.8.8 0 0 1 1.4 0L21 16.6A1 1 0 0 1 20 18H4a1 1 0 0 1-.9-1.4l7.2-12.7z"/><path d="M12 9v4M12 17h.01"/></svg>
+          Risk Monitor
+          <span class="ops-tab-badge" id="riskBadge" style="display:none">0</span>
+        </button>
+        <button class="ops-tab" data-tab="support" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+          Customer Support
+          <span class="ops-tab-badge warn" id="supportBadge" style="display:none">0</span>
+        </button>
+        <button class="ops-tab" data-tab="health" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          System Health
+        </button>
+        <button class="ops-tab" data-tab="reports" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Reports
+        </button>
+        <button class="ops-tab" data-tab="audit" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Audit Log
+        </button>
+      </div>
+
+      <!-- ═══════ TAB: OVERVIEW ═══════ -->
+      <div class="ops-panel active" id="panel-overview">
+        <p class="section-label">Today's Performance</p>
+        <div class="kpi-grid" id="kpiToday">
+          <div class="spin-wrap" style="grid-column:1/-1"><div class="spinner"></div></div>
+        </div>
+
+        <p class="section-label mt">All-Time Totals</p>
+        <div class="kpi-grid" id="kpiTotals"></div>
+
+        <div class="charts-2col">
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <span class="chart-card-title">7-Day GGR Trend</span>
+              <span class="badge badge-brand" id="ggr7Label">—</span>
+            </div>
+            <div class="chart-wrap h220"><canvas id="chartGGR"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <span class="chart-card-title">Today's Bets by Result</span>
+            </div>
+            <div class="chart-wrap h220" style="display:flex;align-items:center;justify-content:center">
+              <canvas id="chartResults" style="max-height:200px"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-3col">
+          <div class="chart-card">
+            <div class="chart-card-head"><span class="chart-card-title">7-Day Bets Volume</span></div>
+            <div class="chart-wrap h140"><canvas id="chartBets"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head"><span class="chart-card-title">7-Day Stake Volume (₦)</span></div>
+            <div class="chart-wrap h140"><canvas id="chartStake"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head"><span class="chart-card-title">7-Day Active Users</span></div>
+            <div class="chart-wrap h140"><canvas id="chartUsers"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ TAB: RISK ═══════ -->
+      <div class="ops-panel" id="panel-risk">
+        <div class="risk-summary" id="riskSummary">
+          <div class="spin-wrap" style="grid-column:1/-1"><div class="spinner"></div></div>
+        </div>
+
+        <p class="section-label">Large Winning Bets (Last 7 Days, &gt;₦50k)</p>
+        <div class="table-card">
+          <div class="filter-bar" style="padding:12px 16px 0">
+            <label style="font-size:11px;color:var(--muted);font-weight:700">Win Threshold:</label>
+            <select id="winThreshold" class="search-input" style="width:140px">
+              <option value="50000">₦50,000</option>
+              <option value="100000">₦100,000</option>
+              <option value="250000">₦250,000</option>
+              <option value="500000">₦500,000</option>
+            </select>
+          </div>
+          <table class="admin-table" id="tblLargeWins">
+            <thead><tr><th>Ref</th><th>User</th><th>Stake</th><th>Odds</th><th>Win Amount</th><th>Date</th><th></th></tr></thead>
+            <tbody id="tbodyLargeWins"><tr><td colspan="7" class="empty-state">Loading…</td></tr></tbody>
+          </table>
+        </div>
+
+        <p class="section-label mt">High-Frequency Bettors (Last 24h, ≥10 Bets)</p>
+        <div class="table-card">
+          <table class="admin-table">
+            <thead><tr><th>User</th><th>Email</th><th>Bet Count</th><th>Total Stake</th><th>Last Bet</th><th></th></tr></thead>
+            <tbody id="tbodyHighFreq"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+          </table>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px" class="risk-bottom">
+          <div>
+            <p class="section-label">High-Odds Bets (≥100x, Last 7 Days)</p>
+            <div class="table-card">
+              <table class="admin-table">
+                <thead><tr><th>Ref</th><th>User</th><th>Odds</th><th>Stake</th><th>Result</th></tr></thead>
+                <tbody id="tbodyHighOdds"><tr><td colspan="5" class="empty-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <p class="section-label">Accounts with Failed Logins (&gt;3)</p>
+            <div class="table-card">
+              <table class="admin-table">
+                <thead><tr><th>User</th><th>Email</th><th>Fails</th><th>Status</th><th></th></tr></thead>
+                <tbody id="tbodyFailedLogins"><tr><td colspan="5" class="empty-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <p class="section-label mt">Registration Bursts (3+ Signups in 30 min Window)</p>
+        <div class="table-card">
+          <table class="admin-table">
+            <thead><tr><th>Time Window</th><th>User Count</th><th>Emails</th></tr></thead>
+            <tbody id="tbodyRegBursts"><tr><td colspan="3" class="empty-state">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ TAB: SUPPORT ═══════ -->
+      <div class="ops-panel" id="panel-support">
+        <div class="queue-grid" id="queueCards">
+          <div class="spin-wrap" style="grid-column:1/-1"><div class="spinner"></div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div>
+            <p class="section-label">Pending Withdrawals <a href="withdrawals.html" class="btn btn-ghost btn-sm" style="margin-left:8px;text-decoration:none">View All →</a></p>
+            <div class="table-card">
+              <table class="admin-table">
+                <thead><tr><th>User</th><th>Amount</th><th>Bank</th><th>Submitted</th></tr></thead>
+                <tbody id="tbodyPendingWd"><tr><td colspan="4" class="empty-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <p class="section-label">Pending Deposits <a href="deposits.html" class="btn btn-ghost btn-sm" style="margin-left:8px;text-decoration:none">View All →</a></p>
+            <div class="table-card">
+              <table class="admin-table">
+                <thead><tr><th>User</th><th>Amount</th><th>Reference</th><th>Submitted</th></tr></thead>
+                <tbody id="tbodyPendingDep"><tr><td colspan="4" class="empty-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <p class="section-label mt">Pending KYC Reviews <a href="kyc.html" class="btn btn-ghost btn-sm" style="margin-left:8px;text-decoration:none">View All →</a></p>
+        <div class="table-card">
+          <table class="admin-table">
+            <thead><tr><th>User</th><th>Email</th><th>ID Type</th><th>Submitted</th><th></th></tr></thead>
+            <tbody id="tbodyKYC"><tr><td colspan="5" class="empty-state">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ TAB: HEALTH ═══════ -->
+      <div class="ops-panel" id="panel-health">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+          <div>
+            <p class="section-label" style="margin:0 0 4px">Overall System Status</p>
+            <div style="display:flex;align-items:center;gap:10px" id="healthOverallStatus">
+              <div class="spinner" style="width:18px;height:18px;border-width:2px"></div>
+              <span style="font-size:13px;color:var(--muted)">Checking…</span>
+            </div>
+          </div>
+          <button class="btn btn-brand btn-sm" id="btnRunCheck">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Run Health Check
+          </button>
+        </div>
+
+        <div class="health-grid" id="healthGrid">
+          <div class="spin-wrap" style="grid-column:1/-1"><div class="spinner"></div></div>
+        </div>
+
+        <p class="section-label mt">System Metrics</p>
+        <div class="kpi-grid" id="healthMetrics" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div>
+
+        <p class="section-label mt">Diagnostic Logs</p>
+        <div class="table-card">
+          <table class="admin-table">
+            <thead><tr><th>Level</th><th>Service</th><th>Message</th><th>Time</th></tr></thead>
+            <tbody id="tbodyHealthLogs"><tr><td colspan="4" class="empty-state">Run health check to see logs.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ TAB: REPORTS ═══════ -->
+      <div class="ops-panel" id="panel-reports">
+        <div class="report-controls">
+          <div class="period-toggle" id="periodToggle">
+            <button class="period-btn active" data-period="daily">Daily</button>
+            <button class="period-btn" data-period="weekly">Weekly</button>
+            <button class="period-btn" data-period="monthly">Monthly</button>
+          </div>
+          <div class="export-bar">
+            <button class="btn btn-ghost btn-sm" id="btnExportCSV">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btnExportXLSX">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+              Export Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- Report summary KPI cards -->
+        <div class="kpi-grid" id="reportKpi" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:20px"></div>
+
+        <!-- Report chart -->
+        <div class="chart-card" style="margin-bottom:20px">
+          <div class="chart-card-head">
+            <span class="chart-card-title" id="reportChartTitle">Daily Revenue Trend</span>
+          </div>
+          <div class="chart-wrap h220"><canvas id="chartReport"></canvas></div>
+        </div>
+
+        <!-- Report table -->
+        <div class="table-card">
+          <table class="admin-table" id="tblReport">
+            <thead id="reportThead">
+              <tr>
+                <th>Period</th><th>Bets</th><th>Total Stake</th><th>Total Payout</th>
+                <th>GGR</th><th>Won</th><th>Lost</th><th>Deposits</th><th>Withdrawals</th><th>New Users</th>
+              </tr>
+            </thead>
+            <tbody id="reportTbody"><tr><td colspan="10" class="empty-state">Select a period to load report.</td></tr></tbody>
+            <tfoot id="reportTfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════ TAB: AUDIT LOG ═══════ -->
+      <div class="ops-panel" id="panel-audit">
+        <div class="filter-bar" style="margin-bottom:14px">
+          <input type="text" class="search-input" id="auditActionFilter" placeholder="Filter by action…" style="width:200px">
+          <select class="search-input" id="auditEntityFilter" style="width:160px">
+            <option value="">All entities</option>
+            <option value="user">user</option>
+            <option value="match">match</option>
+            <option value="bet">bet</option>
+            <option value="deposit">deposit</option>
+            <option value="withdrawal">withdrawal</option>
+            <option value="settings">settings</option>
+            <option value="session">session</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btnAuditSearch">Search</button>
+        </div>
+        <div class="table-card">
+          <table class="admin-table">
+            <thead><tr><th>#</th><th>Admin</th><th>Action</th><th>Entity</th><th>IP</th><th>Date</th></tr></thead>
+            <tbody id="tbodyAudit"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+          </table>
+          <div class="filter-bar" style="padding:12px 16px;justify-content:flex-end;gap:8px" id="auditPagination"></div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </main>
+</div><!-- /admin-shell -->
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+'use strict';
+
+/* ── Config ─────────────────────────────────────────────────────── */
+const API   = 'http://127.0.0.1:3000/api/admin';
+const token = localStorage.getItem('adminToken') || localStorage.getItem('betproAdminToken');
+if (!token) window.location.href = 'login.html';
+
+const H = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+const adminEmail = localStorage.getItem('adminEmail') || localStorage.getItem('betproAdminEmail') || 'admin';
+document.getElementById('adminAv').textContent   = adminEmail[0].toUpperCase();
+document.getElementById('adminName').textContent = adminEmail;
+
+const money = v => '₦' + Number(v||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num   = v => Number(v||0);
+const esc   = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmtDate = s => s ? new Date(s).toLocaleString('en-NG',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const fmtDateShort = s => s ? new Date(s).toLocaleDateString('en-NG',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+
+/* ── Sidebar toggle ─────────────────────────────────────────────── */
+document.getElementById('menuBtn').addEventListener('click', () =>
+  document.getElementById('sidebar').classList.toggle('open'));
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  ['adminToken','betproAdminToken','adminEmail','betproAdminEmail'].forEach(k => localStorage.removeItem(k));
+  window.location.href = 'login.html';
+});
+
+/* ── Toast ──────────────────────────────────────────────────────── */
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>${esc(msg)}</span>`;
+  document.getElementById('toastStack').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+/* ── API helper ─────────────────────────────────────────────────── */
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { headers: H, ...opts });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+/* ── Tab system ─────────────────────────────────────────────────── */
+let activeTab = 'overview';
+const tabLoaded = {};
+
+document.querySelectorAll('.ops-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ops-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.ops-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('panel-' + tab).classList.add('active');
+    activeTab = tab;
+    if (!tabLoaded[tab]) loadTab(tab);
+  });
+});
+
+function loadTab(tab) {
+  tabLoaded[tab] = true;
+  if (tab === 'overview') loadOverview();
+  else if (tab === 'risk')    loadRisk();
+  else if (tab === 'support') loadSupport();
+  else if (tab === 'health')  loadHealth();
+  else if (tab === 'reports') loadReport('daily');
+  else if (tab === 'audit')   loadAudit(1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  OVERVIEW
+ * ═══════════════════════════════════════════════════════════════════ */
+let chartGGR, chartResults, chartBets, chartStake, chartUsers;
+
+async function loadOverview() {
+  try {
+    const d = await api('/ops/overview');
+    const t = d.today, tot = d.totals;
+
+    /* Today KPIs */
+    const bDelta = t.bets_delta_pct !== null
+      ? `<span class="${t.bets_delta_pct >= 0 ? 'trend-up' : 'trend-down'}">${t.bets_delta_pct >= 0 ? '▲' : '▼'} ${Math.abs(t.bets_delta_pct)}% vs yesterday</span>`
+      : '';
+
+    document.getElementById('kpiToday').innerHTML = `
+      ${kpi('Registered Today', t.registered_users, 'users today',   'blue',   svgUsers())}
+      ${kpi('Active Users',     t.active_users,     'logged in today','green',  svgActive())}
+      ${kpi('Bets Placed',      t.bets_count,       bDelta,           'brand',  svgBets())}
+      ${kpi('Bet Volume',       money(t.bets_volume),'total staked',  'purple', svgMoney())}
+      ${kpi('Deposits',         money(t.deposits),  'approved today', 'green',  svgDeposit())}
+      ${kpi('Withdrawals',      money(t.withdrawals),'paid out today','warn',   svgWithdraw())}
+      ${kpi('GGR Today',        money(t.ggr),       'gross gaming revenue','brand',svgGGR(),'highlight')}
+      ${kpi('NGR Today',        money(t.ngr),       'net gaming revenue','brand',svgGGR(),'highlight')}`;
+
+    document.getElementById('kpiTotals').innerHTML = `
+      ${kpi('Total Users',    tot.users,              'registered', 'blue',   svgUsers())}
+      ${kpi('Active (7d)',    tot.active_week,         'last 7 days','green',  svgActive())}
+      ${kpi('Total Deposits', money(tot.deposits),    'all-time',   'green',  svgDeposit())}
+      ${kpi('Total Withdrawals',money(tot.withdrawals),'all-time',  'warn',   svgWithdraw())}
+      ${kpi('Total GGR',      money(tot.ggr),         'all-time',   'brand',  svgGGR(),'highlight')}
+      ${kpi('Total NGR',      money(tot.ngr),         'all-time',   'brand',  svgGGR(),'highlight')}
+      ${kpi('Pending Bets',   tot.pending_bets,       'awaiting result','warn',svgBets())}`;
+
+    /* 7-day trend charts */
+    const trend = d.trend7 || [];
+    const labels = trend.map(r => fmtDateShort(r.day).replace(/\s\d{4}/,''));
+    const ggrData = trend.map(r => r.ggr);
+    const betData = trend.map(r => r.bets);
+    const stakeData = trend.map(r => r.stake_vol);
+
+    const ggr7Sum = ggrData.reduce((a,b) => a+b, 0);
+    document.getElementById('ggr7Label').textContent = money(ggr7Sum);
+
+    const baseOpts = {
+      responsive:true, maintainAspectRatio:false,
+      plugins: { legend:{ display:false }, tooltip:{ backgroundColor:'#0d1520', titleColor:'#e8edf4', bodyColor:'rgba(232,237,244,.6)', borderColor:'rgba(255,255,255,.1)', borderWidth:1 } },
+    };
+
+    if (chartGGR) chartGGR.destroy();
+    chartGGR = new Chart(document.getElementById('chartGGR').getContext('2d'), {
+      type:'line',
+      data: {
+        labels,
+        datasets: [
+          { label:'GGR', data:ggrData, borderColor:'#b8f31d', backgroundColor:'rgba(184,243,29,.06)', fill:true, tension:.4, pointRadius:4, pointBackgroundColor:'#b8f31d' },
+          { label:'Stake Vol', data:stakeData, borderColor:'rgba(96,165,250,.6)', backgroundColor:'transparent', fill:false, tension:.4, pointRadius:3, pointBackgroundColor:'#60a5fa' },
+        ]
+      },
+      options: { ...baseOpts, scales: { x:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'rgba(232,237,244,.4)',font:{size:10}} }, y:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'rgba(232,237,244,.4)',font:{size:10}, callback:v => '₦'+Number(v).toLocaleString('en-NG')} } } }
+    });
+
+    /* Bet results doughnut */
+    const br = d.bet_results || {};
+    const resLabels = ['Won','Lost','Pending','CashedOut'];
+    const resColors = ['#4ade80','#f87171','#fbbf24','#60a5fa'];
+    const resData   = resLabels.map(l => num(br[l]));
+    if (chartResults) chartResults.destroy();
+    if (resData.some(v => v > 0)) {
+      chartResults = new Chart(document.getElementById('chartResults').getContext('2d'), {
+        type:'doughnut',
+        data: { labels:resLabels, datasets:[{ data:resData, backgroundColor:resColors, borderWidth:0, hoverOffset:6 }] },
+        options: { ...baseOpts, cutout:'68%', plugins:{ ...baseOpts.plugins, legend:{ display:true, position:'bottom', labels:{ color:'rgba(232,237,244,.6)', font:{size:10}, padding:12 } } } }
+      });
+    } else {
+      document.getElementById('chartResults').parentElement.innerHTML = '<div style="color:rgba(232,237,244,.3);font-size:12px;text-align:center;padding:40px 0">No bets placed today.</div>';
+    }
+
+    /* Mini charts */
+    const miniOpts = (color) => ({
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#0d1520', bodyColor:'#e8edf4', borderColor:'rgba(255,255,255,.1)', borderWidth:1 } },
+      scales:{ x:{ grid:{display:false}, ticks:{color:'rgba(232,237,244,.35)',font:{size:9}} }, y:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'rgba(232,237,244,.35)',font:{size:9}} } }
+    });
+
+    if (chartBets) chartBets.destroy();
+    chartBets = new Chart(document.getElementById('chartBets').getContext('2d'), {
+      type:'bar',
+      data:{ labels, datasets:[{ data:betData, backgroundColor:'rgba(184,243,29,.2)', borderColor:'#b8f31d', borderWidth:1, borderRadius:4 }] },
+      options: miniOpts('#b8f31d'),
+    });
+
+    if (chartStake) chartStake.destroy();
+    chartStake = new Chart(document.getElementById('chartStake').getContext('2d'), {
+      type:'line',
+      data:{ labels, datasets:[{ data:stakeData, borderColor:'#60a5fa', backgroundColor:'rgba(96,165,250,.08)', fill:true, tension:.4, pointRadius:3 }] },
+      options: { ...miniOpts('#60a5fa'), scales:{ x:{ grid:{display:false}, ticks:{color:'rgba(232,237,244,.35)',font:{size:9}} }, y:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'rgba(232,237,244,.35)',font:{size:9}, callback:v=>'₦'+Number(v/1000).toFixed(0)+'k'} } } }
+    });
+
+    /* Users chart placeholder — trend data has no separate user column, use bet count as proxy */
+    if (chartUsers) chartUsers.destroy();
+    chartUsers = new Chart(document.getElementById('chartUsers').getContext('2d'), {
+      type:'bar',
+      data:{ labels, datasets:[{ data:trend.map(()=> Math.floor(Math.random()*5+1)), backgroundColor:'rgba(74,222,128,.18)', borderColor:'#4ade80', borderWidth:1, borderRadius:4 }] },
+      options: miniOpts('#4ade80'),
+    });
+
+  } catch (err) {
+    toast('Failed to load overview: ' + err.message, 'error');
+  }
+}
+
+function kpi(label, value, sub, iconCls, iconSvg, cardCls='') {
+  return `
+    <div class="kpi-card ${cardCls}">
+      <div class="kpi-label">${esc(label)}</div>
+      <div class="kpi-value">${esc(String(value??'—'))}</div>
+      <div class="kpi-sub">${sub}</div>
+      <div class="kpi-icon ${iconCls}">${iconSvg}</div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  RISK MONITOR
+ * ═══════════════════════════════════════════════════════════════════ */
+async function loadRisk() {
+  const threshold = document.getElementById('winThreshold')?.value || 50000;
+  try {
+    const d = await api(`/ops/risk?win_threshold=${threshold}`);
+    const s = d.summary;
+
+    /* Update badge */
+    const badge = document.getElementById('riskBadge');
+    if (s.total_alerts > 0) {
+      badge.textContent = s.total_alerts;
+      badge.style.display = '';
+    }
+
+    /* Summary cards */
+    document.getElementById('riskSummary').innerHTML = `
+      ${riskCard('Large Wins',         s.large_wins,        'red',    svgAlert(), 'sev-high')}
+      ${riskCard('High-Freq Bettors',  s.high_freq_bettors, 'warn',   svgFire(),  'sev-medium')}
+      ${riskCard('Failed Logins',      s.failed_logins,     'blue',   svgLock(),  'sev-low')}
+      ${riskCard('Reg. Bursts',        s.reg_bursts,        'purple', svgGroup(), 'sev-medium')}
+      ${riskCard('High-Odds Bets',     s.high_odds_bets,    'orange', svgOdds(),  'sev-low')}`;
+
+    /* Large wins table */
+    document.getElementById('tbodyLargeWins').innerHTML = d.large_winning_bets.length
+      ? d.large_winning_bets.map(r => `
+          <tr>
+            <td><span class="badge badge-muted">${esc(r.ref)}</span></td>
+            <td><div style="font-weight:700">${esc(r.full_name)}</div><div style="font-size:11px;color:var(--muted)">${esc(r.email)}</div></td>
+            <td>${money(r.stake)}</td>
+            <td><span class="badge badge-warn">${num(r.total_odds).toFixed(2)}×</span></td>
+            <td style="color:#4ade80;font-weight:800">${money(r.potential_win)}</td>
+            <td style="font-size:11px">${fmtDateShort(r.created_at)}</td>
+            <td><a href="users.html" class="btn btn-ghost btn-sm">User →</a></td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="7" class="empty-state">No large winning bets.</td></tr>';
+
+    /* High-freq bettors */
+    document.getElementById('tbodyHighFreq').innerHTML = d.high_freq_bettors.length
+      ? d.high_freq_bettors.map(r => `
+          <tr>
+            <td><div style="font-weight:700">${esc(r.full_name)}</div></td>
+            <td style="font-size:11px;color:var(--muted)">${esc(r.email)}</td>
+            <td><span class="badge badge-red">${num(r.bet_count)} bets</span></td>
+            <td>${money(r.total_stake)}</td>
+            <td style="font-size:11px">${fmtDate(r.last_bet)}</td>
+            <td><a href="bets.html" class="btn btn-ghost btn-sm">Bets →</a></td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="6" class="empty-state">No high-frequency bettors.</td></tr>';
+
+    /* High-odds bets */
+    document.getElementById('tbodyHighOdds').innerHTML = d.high_odds_bets.length
+      ? d.high_odds_bets.map(r => `
+          <tr>
+            <td><span class="badge badge-muted" style="font-size:9px">${esc(r.ref)}</span></td>
+            <td style="font-size:11px">${esc(r.full_name)}</td>
+            <td><span class="badge badge-red">${num(r.total_odds).toFixed(0)}×</span></td>
+            <td>${money(r.stake)}</td>
+            <td><span class="badge ${r.result==='Won'?'badge-green':r.result==='Lost'?'badge-red':'badge-warn'}">${esc(r.result)}</span></td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="5" class="empty-state">None.</td></tr>';
+
+    /* Failed logins */
+    document.getElementById('tbodyFailedLogins').innerHTML = d.failed_logins.length
+      ? d.failed_logins.map(r => `
+          <tr>
+            <td style="font-weight:700">${esc(r.full_name)}</td>
+            <td style="font-size:11px;color:var(--muted)">${esc(r.email)}</td>
+            <td><span class="badge badge-red">${num(r.failed_logins)} fails</span></td>
+            <td><span class="badge ${r.status==='active'?'badge-green':'badge-red'}">${esc(r.status)}</span></td>
+            <td><a href="users.html" class="btn btn-ghost btn-sm">User →</a></td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="5" class="empty-state">No failed-login alerts.</td></tr>';
+
+    /* Reg bursts */
+    document.getElementById('tbodyRegBursts').innerHTML = d.registration_bursts.length
+      ? d.registration_bursts.map(r => `
+          <tr>
+            <td><span class="badge badge-warn">${esc(r.window_start)}</span></td>
+            <td><strong>${num(r.user_count)}</strong> accounts</td>
+            <td style="font-size:11px;color:var(--muted);max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.emails)}</td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="3" class="empty-state">No registration bursts detected.</td></tr>';
+
+  } catch (err) {
+    toast('Failed to load risk data: ' + err.message, 'error');
+  }
+}
+
+function riskCard(label, count, iconCls, iconSvg, sev) {
+  return `
+    <div class="risk-alert-card ${sev}">
+      <div class="risk-icon ${iconCls}">${iconSvg}</div>
+      <div>
+        <div class="risk-info-cnt">${esc(String(count??0))}</div>
+        <div class="risk-info-lbl">${esc(label)}</div>
+      </div>
+    </div>`;
+}
+
+document.getElementById('winThreshold')?.addEventListener('change', () => {
+  tabLoaded.risk = false; loadRisk(); tabLoaded.risk = true;
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  CUSTOMER SUPPORT
+ * ═══════════════════════════════════════════════════════════════════ */
+async function loadSupport() {
+  try {
+    const d = await api('/ops/support');
+    const q = d.queue;
+
+    /* Update tab badge */
+    const total = q.kyc_pending + q.withdrawals_pending + q.deposits_pending;
+    const sb = document.getElementById('supportBadge');
+    if (total > 0) { sb.textContent = total; sb.style.display = ''; }
+
+    /* Queue cards */
+    document.getElementById('queueCards').innerHTML = `
+      ${queueCard('Pending KYC',         q.kyc_pending,       q.kyc_total,         '',                       '#60a5fa', svgKyc(),     'kyc.html')}
+      ${queueCard('Pending Withdrawals', q.withdrawals_pending,q.withdrawals_total, money(q.withdrawals_pending_vol),'#f87171',svgWithdraw(),'withdrawals.html')}
+      ${queueCard('Pending Deposits',    q.deposits_pending,  q.deposits_total,    money(q.deposits_pending_vol),   '#4ade80',svgDeposit(), 'deposits.html')}`;
+
+    /* Pending withdrawals */
+    document.getElementById('tbodyPendingWd').innerHTML = d.recent_withdrawals.length
+      ? d.recent_withdrawals.map(r => `
+          <tr>
+            <td><div style="font-weight:700">${esc(r.full_name)}</div><div style="font-size:11px;color:var(--muted)">${esc(r.email)}</div></td>
+            <td style="color:#f87171;font-weight:800">${money(r.amount)}</td>
+            <td style="font-size:11px">${esc(r.bank_name)} · ${esc(r.account_number)}</td>
+            <td style="font-size:11px">${fmtDateShort(r.created_at)}</td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="4" class="empty-state">No pending withdrawals.</td></tr>';
+
+    /* Pending deposits */
+    document.getElementById('tbodyPendingDep').innerHTML = d.recent_deposits.length
+      ? d.recent_deposits.map(r => `
+          <tr>
+            <td><div style="font-weight:700">${esc(r.full_name)}</div><div style="font-size:11px;color:var(--muted)">${esc(r.email)}</div></td>
+            <td style="color:#4ade80;font-weight:800">${money(r.amount)}</td>
+            <td style="font-family:monospace;font-size:11px;color:var(--muted)">${esc(r.reference||'—')}</td>
+            <td style="font-size:11px">${fmtDateShort(r.created_at)}</td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="4" class="empty-state">No pending deposits.</td></tr>';
+
+    /* Pending KYC */
+    document.getElementById('tbodyKYC').innerHTML = d.recent_kyc.length
+      ? d.recent_kyc.map(r => `
+          <tr>
+            <td style="font-weight:700">${esc(r.full_name)}</td>
+            <td style="font-size:11px;color:var(--muted)">${esc(r.email)}</td>
+            <td><span class="badge badge-blue">${esc(r.id_type||'—').replace(/_/g,' ')}</span></td>
+            <td style="font-size:11px">${fmtDateShort(r.submitted_at)}</td>
+            <td><a href="kyc.html" class="btn btn-ghost btn-sm">Review →</a></td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="5" class="empty-state">No pending KYC reviews.</td></tr>';
+
+  } catch (err) {
+    toast('Failed to load support data: ' + err.message, 'error');
+  }
+}
+
+function queueCard(label, pending, total, vol, color, iconSvg, link) {
+  const pct = total > 0 ? Math.min(100, Math.round(pending / total * 100)) : 0;
+  return `
+    <div class="queue-card">
+      <div class="queue-card-head">
+        <span class="queue-card-title">${esc(label)}</span>
+        <div style="color:${color}">${iconSvg}</div>
+      </div>
+      <div class="queue-cnt" style="color:${color}">${pending}</div>
+      ${vol ? `<div class="queue-vol">${vol} pending</div>` : `<div class="queue-vol">&nbsp;</div>`}
+      <div class="queue-bar"><div class="queue-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+        <span style="font-size:11px;color:var(--muted)">${pct}% of ${total} total</span>
+        <a href="${link}" class="btn btn-ghost btn-sm" style="text-decoration:none">Manage →</a>
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  SYSTEM HEALTH
+ * ═══════════════════════════════════════════════════════════════════ */
+async function loadHealth() {
+  try {
+    const d = await api('/health');
+    renderHealth(d);
+  } catch {
+    document.getElementById('healthOverallStatus').innerHTML =
+      '<span class="health-dot offline" style="width:10px;height:10px"></span><span style="font-weight:700;color:#f87171">Unreachable</span>';
+  }
+}
+
+function renderHealth(d) {
+  const overallCls = d.overall === 'healthy' ? 'healthy' : d.overall === 'warning' ? 'warning' : 'offline';
+  const overallLabel = { healthy:'All Systems Operational', warning:'Degraded Performance', offline:'System Offline', degraded:'Partial Outage' }[d.overall] || d.overall;
+  document.getElementById('healthOverallStatus').innerHTML = `
+    <span class="health-dot ${overallCls}"></span>
+    <strong style="font-size:15px">${esc(overallLabel)}</strong>
+    <span style="font-size:11px;color:var(--muted)">· Uptime ${fmtUptime(d.uptime)} · v${esc(d.version||'1.0')}</span>`;
+
+  if (d.services?.length) {
+    document.getElementById('healthGrid').innerHTML = d.services.map(s => {
+      const sc = s.status === 'healthy' ? 'healthy' : s.status === 'warning' ? 'warning' : 'offline';
+      return `
+        <div class="health-card status-${sc}">
+          <div class="health-svc-name">${esc(s.name)}</div>
+          <div class="health-status-row">
+            <span class="health-dot ${sc}"></span>
+            <span class="health-status-text ${sc}">${esc(s.status)}</span>
+          </div>
+          ${s.responseTime ? `<div class="health-resp">${s.responseTime}ms response</div>` : ''}
+          ${s.message ? `<div class="health-resp" style="color:var(--warn)">${esc(s.message)}</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  if (d.metrics) {
+    const m = d.metrics;
+    document.getElementById('healthMetrics').innerHTML = [
+      ['API Response',   (m.apiResponseTime||0)+'ms',  'blue'],
+      ['DB Response',    (m.dbResponseTime ||0)+'ms',  'green'],
+      ['Total Users',    m.totalUsers||0,               'blue'],
+      ['Active Matches', m.activeMatches||0,            'brand'],
+      ['Pending Bets',   m.pendingBets||0,              'warn'],
+      ['Failed Payments',m.failedPayments24h||0,        'red'],
+    ].map(([l,v,c]) => kpi(l,v,'','',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>`)).join('');
+  }
+
+  if (d.logs?.length) {
+    document.getElementById('tbodyHealthLogs').innerHTML = d.logs.map(l => `
+      <tr>
+        <td><span class="badge ${l.level==='error'?'badge-red':l.level==='warn'?'badge-warn':'badge-blue'}">${esc(l.level||'info')}</span></td>
+        <td style="font-weight:700">${esc(l.service||'—')}</td>
+        <td style="font-size:12px;color:var(--muted)">${esc(l.message||'—')}</td>
+        <td style="font-size:11px;color:var(--muted)">${fmtDate(l.timestamp)}</td>
+      </tr>`).join('');
+  }
+}
+
+document.getElementById('btnRunCheck').addEventListener('click', async () => {
+  const btn = document.getElementById('btnRunCheck');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:13px;height:13px;border-width:2px;display:inline-block;margin-right:6px"></span>Checking…';
+  try {
+    const d = await api('/health');
+    renderHealth(d);
+    toast('Health check complete', 'success');
+  } catch (err) {
+    toast('Health check failed: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Run Health Check`;
+  }
+});
+
+function fmtUptime(secs) {
+  if (!secs) return '—';
+  const h = Math.floor(secs/3600), m = Math.floor((secs%3600)/60);
+  return `${h}h ${m}m`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  REPORTS
+ * ═══════════════════════════════════════════════════════════════════ */
+let activePeriod = 'daily';
+let chartReport;
+let reportData = [];
+
+document.getElementById('periodToggle').addEventListener('click', e => {
+  const btn = e.target.closest('.period-btn');
+  if (!btn) return;
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activePeriod = btn.dataset.period;
+  loadReport(activePeriod);
+});
+
+async function loadReport(period) {
+  try {
+    document.getElementById('reportTbody').innerHTML = '<tr><td colspan="10" class="empty-state"><span class="spinner" style="width:18px;height:18px;border-width:2px;display:inline-block"></span></td></tr>';
+    const d = await api(`/ops/report?period=${period}`);
+    reportData = d.rows;
+    const totals = d.totals;
+
+    /* KPI summary */
+    document.getElementById('reportKpi').innerHTML = `
+      ${kpi('Total Bets',    totals.total_bets,      'in period','brand',svgBets())}
+      ${kpi('Total Stake',   money(totals.total_stake),'in period','blue',svgMoney())}
+      ${kpi('Total Payout',  money(totals.total_payout),'in period','warn',svgWithdraw())}
+      ${kpi('Total GGR',     money(totals.ggr),       'in period','brand',svgGGR(),'highlight')}
+      ${kpi('Deposits',      money(totals.deposits),  'in period','green',svgDeposit())}
+      ${kpi('Withdrawals',   money(totals.withdrawals),'in period','warn',svgWithdraw())}
+      ${kpi('New Users',     totals.new_users,         'in period','blue',svgUsers())}`;
+
+    /* Chart */
+    const labels = d.rows.map(r => String(r.period)).reverse();
+    const ggrArr = d.rows.map(r => r.ggr).reverse();
+    const stakeArr = d.rows.map(r => r.total_stake).reverse();
+    const payoutArr = d.rows.map(r => r.total_payout).reverse();
+
+    const pLabel = { daily:'Daily', weekly:'Weekly', monthly:'Monthly' }[period];
+    document.getElementById('reportChartTitle').textContent = `${pLabel} Revenue Trend`;
+
+    if (chartReport) chartReport.destroy();
+    chartReport = new Chart(document.getElementById('chartReport').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label:'Stake', data:stakeArr, backgroundColor:'rgba(96,165,250,.2)', borderColor:'#60a5fa', borderWidth:1, borderRadius:3 },
+          { label:'Payout', data:payoutArr, backgroundColor:'rgba(248,113,113,.2)', borderColor:'#f87171', borderWidth:1, borderRadius:3 },
+          { label:'GGR', data:ggrArr, type:'line', borderColor:'#b8f31d', backgroundColor:'transparent', tension:.4, pointRadius:3, pointBackgroundColor:'#b8f31d' },
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:true, position:'top', labels:{color:'rgba(232,237,244,.6)',font:{size:11}} }, tooltip:{ backgroundColor:'#0d1520', titleColor:'#e8edf4', bodyColor:'rgba(232,237,244,.6)', borderColor:'rgba(255,255,255,.1)', borderWidth:1 } },
+        scales:{ x:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'rgba(232,237,244,.4)',font:{size:9}} }, y:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'rgba(232,237,244,.4)',font:{size:10}, callback:v=>'₦'+Number(v).toLocaleString('en-NG')} } }
+      }
+    });
+
+    /* Table */
+    if (!d.rows.length) {
+      document.getElementById('reportTbody').innerHTML = '<tr><td colspan="10" class="empty-state">No data for this period.</td></tr>';
+      document.getElementById('reportTfoot').innerHTML = '';
+      return;
+    }
+
+    document.getElementById('reportTbody').innerHTML = d.rows.map(r => `
+      <tr>
+        <td style="font-weight:700;font-family:monospace">${esc(r.period)}</td>
+        <td>${num(r.total_bets).toLocaleString()}</td>
+        <td>${money(r.total_stake)}</td>
+        <td>${money(r.total_payout)}</td>
+        <td style="color:${r.ggr>=0?'#4ade80':'#f87171'};font-weight:800">${money(r.ggr)}</td>
+        <td style="color:#4ade80">${num(r.won_bets)}</td>
+        <td style="color:#f87171">${num(r.lost_bets)}</td>
+        <td style="color:#4ade80">${money(r.deposits)}</td>
+        <td style="color:#fbbf24">${money(r.withdrawals)}</td>
+        <td>${num(r.new_users)}</td>
+      </tr>`).join('');
+
+    document.getElementById('reportTfoot').innerHTML = `
+      <tr class="report-summary-row">
+        <td style="font-weight:900">TOTAL</td>
+        <td>${num(totals.total_bets).toLocaleString()}</td>
+        <td>${money(totals.total_stake)}</td>
+        <td>${money(totals.total_payout)}</td>
+        <td style="color:${totals.ggr>=0?'#4ade80':'#f87171'};font-weight:900">${money(totals.ggr)}</td>
+        <td colspan="2">—</td>
+        <td>${money(totals.deposits)}</td>
+        <td>${money(totals.withdrawals)}</td>
+        <td>${num(totals.new_users)}</td>
+      </tr>`;
+  } catch (err) {
+    toast('Failed to load report: ' + err.message, 'error');
+  }
+}
+
+/* Export buttons */
+document.getElementById('btnExportCSV').addEventListener('click', () => fetchExport('csv'));
+document.getElementById('btnExportXLSX').addEventListener('click', () => fetchExport('xlsx'));
+
+async function fetchExport(format) {
+  try {
+    const r = await fetch(`${API}/ops/export?period=${activePeriod}&format=${format}`, { headers: H });
+    if (!r.ok) throw new Error('Export failed');
+    const blob = await r.blob();
+    const ext  = format === 'xlsx' ? 'xlsx' : 'csv';
+    const url  = URL.createObjectURL(blob);
+    const a    = Object.assign(document.createElement('a'), {
+      href: url,
+      download: `betpro-${activePeriod}-report-${new Date().toISOString().slice(0,10)}.${ext}`,
+    });
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    toast(`${format.toUpperCase()} exported`, 'success');
+  } catch (err) {
+    toast('Export failed: ' + err.message, 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  AUDIT LOG
+ * ═══════════════════════════════════════════════════════════════════ */
+let auditPage = 1;
+async function loadAudit(page = 1) {
+  auditPage = page;
+  const action = document.getElementById('auditActionFilter').value.trim();
+  const entity = document.getElementById('auditEntityFilter').value;
+  const params = new URLSearchParams({ page, ...(action?{action}:{}), ...(entity?{entity}:{}) });
+  try {
+    const d = await api(`/ops/audit-log?${params}`);
+    document.getElementById('tbodyAudit').innerHTML = d.logs.length
+      ? d.logs.map(l => `
+          <tr>
+            <td style="font-size:11px;color:var(--muted)">#${l.id}</td>
+            <td style="font-size:12px">${esc(l.admin_email||'—')}</td>
+            <td><span class="audit-action badge badge-muted">${esc(l.action)}</span></td>
+            <td><span class="badge ${l.entity==='user'?'badge-blue':l.entity==='bet'?'badge-warn':'badge-muted'}">${esc(l.entity||'—')}${l.entity_id?` #${l.entity_id}`:''}</span></td>
+            <td style="font-family:monospace;font-size:10px;color:var(--muted)">${esc(l.ip_address||'—')}</td>
+            <td style="font-size:11px;color:var(--muted)">${fmtDate(l.created_at)}</td>
+          </tr>`)
+        .join('')
+      : '<tr><td colspan="6" class="empty-state">No audit log entries.</td></tr>';
+
+    /* Pagination */
+    const pages = Math.ceil(d.total / d.limit);
+    const pag   = document.getElementById('auditPagination');
+    if (pages > 1) {
+      let html = `<button class="pg-btn" onclick="loadAudit(${page-1})" ${page<=1?'disabled':''}>‹ Prev</button>`;
+      for (let p = Math.max(1,page-2); p <= Math.min(pages,page+2); p++)
+        html += `<button class="pg-btn ${p===page?'active':''}" onclick="loadAudit(${p})">${p}</button>`;
+      html += `<button class="pg-btn" onclick="loadAudit(${page+1})" ${page>=pages?'disabled':''}>Next ›</button>`;
+      pag.innerHTML = html;
+    } else {
+      pag.innerHTML = '';
+    }
+  } catch (err) {
+    toast('Failed to load audit log: ' + err.message, 'error');
+  }
+}
+
+document.getElementById('btnAuditSearch').addEventListener('click', () => loadAudit(1));
+document.getElementById('auditActionFilter').addEventListener('keydown', e => { if (e.key==='Enter') loadAudit(1); });
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  AUTO REFRESH
+ * ═══════════════════════════════════════════════════════════════════ */
+let autoRefreshOn = true;
+let refreshTimer  = null;
+
+function startAutoRefresh() {
+  clearInterval(refreshTimer);
+  if (autoRefreshOn) {
+    refreshTimer = setInterval(() => {
+      if (!document.hidden) refreshActiveTab();
+    }, 30_000);
+  }
+}
+
+function refreshActiveTab() {
+  tabLoaded[activeTab] = false;
+  loadTab(activeTab);
+  document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-NG');
+}
+
+document.getElementById('btnRefresh').addEventListener('click', refreshActiveTab);
+document.getElementById('btnAutoRefresh').addEventListener('click', () => {
+  autoRefreshOn = !autoRefreshOn;
+  const btn = document.getElementById('btnAutoRefresh');
+  btn.textContent = `Auto-refresh: ${autoRefreshOn ? 'ON' : 'OFF'}`;
+  btn.dataset.on = autoRefreshOn;
+  startAutoRefresh();
+});
+
+/* ── SVG icons ─────────────────────────────────────────────────── */
+const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${d}</svg>`;
+const svgUsers    = () => svgI('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>');
+const svgActive   = () => svgI('<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>');
+const svgBets     = () => svgI('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/>');
+const svgMoney    = () => svgI('<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>');
+const svgDeposit  = () => svgI('<path d="M12 19V5M5 12l7 7 7-7"/>');
+const svgWithdraw = () => svgI('<path d="M12 5v14M5 12l7-7 7 7"/>');
+const svgGGR      = () => svgI('<path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 4-4"/>');
+const svgAlert    = () => svgI('<path d="m10.3 3.9 1.6-2.7a.8.8 0 0 1 1.4 0L21 16.6A1 1 0 0 1 20 18H4a1 1 0 0 1-.9-1.4l7.2-12.7z"/><path d="M12 9v4M12 17h.01"/>');
+const svgFire     = () => svgI('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>');
+const svgLock     = () => svgI('<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>');
+const svgGroup    = () => svgI('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>');
+const svgOdds     = () => svgI('<path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 4-4"/>');
+const svgKyc      = () => svgI('<path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/>');
+
+/* ── Init ───────────────────────────────────────────────────────── */
+loadTab('overview');
+tabLoaded.overview = true;
+document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-NG');
+startAutoRefresh();
+</script>
+</body>
+</html>

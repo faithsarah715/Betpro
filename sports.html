@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Sports Betting · BETPRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/sports.css">
+</head>
+
+<body data-page="sports">
+
+  <!-- Loading shield -->
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading sports…</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ══ SIDEBAR ════════════════════════════════════════════════ -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>
+              <path d="M9 21v-7h6v7"/>
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item active" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>
+            </svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item" href="betbuilder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+              <path d="M7 8h2M7 12h10M13 8h4"/>
+            </svg>
+            <span class="nav-label">Bet Builder</span>
+          </a>
+          <a class="nav-item" href="wallet.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+              <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+            </svg>
+            <span class="nav-label">Wallet</span>
+          </a>
+          <a class="nav-item" href="history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5M12 7v5l3 2"/>
+            </svg>
+            <span class="nav-label">Bet History</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/>
+            </svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="favorites.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="nav-label">Favorites</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21a8 8 0 0 1 16 0"/>
+            </svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout"
+                style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ══ MAIN ═══════════════════════════════════════════════════ -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">Sports Betting</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">₦0.00</strong>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">Loading…</strong>
+              <small id="topbarEmail">—</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- API error bar -->
+        <div class="api-error-bar" id="apiErrorBar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>
+          </svg>
+          <span id="apiErrorMsg">Could not load matches.</span>
+        </div>
+
+        <!-- ── 3-column layout ──────────────────────────────────── -->
+        <div class="sports-layout">
+
+          <!-- ── LEFT: Sport Nav ──────────────────────────────── -->
+          <aside class="sport-nav" id="sportNav">
+            <div class="sport-nav-head">Sports</div>
+            <!-- Populated by sports.js -->
+          </aside>
+
+          <!-- ── CENTER: Match listings ────────────────────────── -->
+          <section>
+
+            <!-- Match section header -->
+            <div class="matches-head">
+              <div class="matches-head-left">
+                <div class="matches-title">Matches</div>
+                <div class="matches-subtitle" id="matchCount">Loading matches…</div>
+              </div>
+              <button class="refresh-btn" id="refreshBtn">
+                <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>
+                </svg>
+                Refresh
+              </button>
+            </div>
+
+            <!-- Mobile sport strip (hidden on desktop, shown ≤1100px) -->
+            <div class="sport-strip-mobile" id="sportMobile" style="display:none"></div>
+
+            <!-- Live / Upcoming / All tabs -->
+            <div class="match-tabs">
+              <button class="match-tab active" data-tab="all">All</button>
+              <button class="match-tab" data-tab="live">
+                Live <span class="tab-badge" id="liveCount">0</span>
+              </button>
+              <button class="match-tab" data-tab="upcoming">
+                Upcoming <span class="tab-badge" id="upcomingCount">0</span>
+              </button>
+            </div>
+
+            <!-- Match cards -->
+            <div id="matchesContainer"></div>
+
+          </section>
+
+          <!-- ── RIGHT: Bet Slip ──────────────────────────────── -->
+          <aside class="betslip-col">
+
+            <!-- Header -->
+            <div class="slip-header">
+              <div class="slip-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                  <rect x="9" y="3" width="6" height="4" rx="2"/>
+                  <path d="M9 12h6M9 16h4"/>
+                </svg>
+                Bet Slip
+                <span class="slip-count" id="slipCount">0</span>
+              </div>
+
+              <!-- Single / Acca toggle -->
+              <div class="slip-mode-tabs" id="slipModeTabs">
+                <button class="slip-mode-tab active" data-mode="acca">Acca</button>
+                <button class="slip-mode-tab" data-mode="single">Single</button>
+              </div>
+
+              <button class="slip-clear-btn" id="slipClearBtn" hidden>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+                Clear
+              </button>
+            </div>
+
+            <!-- Selections -->
+            <div class="slip-selections" id="slipSelections"></div>
+
+            <!-- Footer (hidden when empty) -->
+            <div class="slip-footer" id="slipFooter" hidden>
+
+              <!-- Summary rows — always visible -->
+              <div class="slip-summary">
+                <div class="slip-sum-row">
+                  <span>Selections</span>
+                  <strong id="selCount">0</strong>
+                </div>
+                <!-- Acca-only: combined odds row -->
+                <div class="slip-sum-row" id="slipAccaOddsRow">
+                  <span>Total Odds</span>
+                  <strong class="slip-total-odds-val" id="totalOddsVal">1.00</strong>
+                </div>
+              </div>
+
+              <!-- ── ACCA MODE: single stake + presets + potential win ── -->
+              <div id="slipAccaSection">
+                <div class="slip-stake-group">
+                  <label class="slip-stake-label" for="stakeInput">Stake Amount</label>
+                  <div class="slip-stake-wrap">
+                    <span class="slip-stake-sym">₦</span>
+                    <input
+                      class="slip-stake-input"
+                      id="stakeInput"
+                      type="number"
+                      placeholder="0"
+                      min="100"
+                      step="100"
+                      autocomplete="off"
+                    >
+                  </div>
+                </div>
+                <div class="slip-presets">
+                  <button class="slip-preset" data-val="100">₦100</button>
+                  <button class="slip-preset" data-val="500">₦500</button>
+                  <button class="slip-preset" data-val="1000">₦1k</button>
+                  <button class="slip-preset" data-val="5000">₦5k</button>
+                </div>
+                <div class="slip-potential" style="margin-top:10px">
+                  <span>Potential Win</span>
+                  <span class="slip-potential-val" id="potentialWinVal">₦0.00</span>
+                </div>
+              </div>
+
+              <!-- ── SINGLE MODE: per-selection stakes in cards; totals here ── -->
+              <div id="slipSingleSection" hidden>
+                <div class="slip-single-totals">
+                  <div class="slip-sum-row">
+                    <span>Total Staked</span>
+                    <strong id="singleTotalStaked">₦0.00</strong>
+                  </div>
+                  <div class="slip-sum-row">
+                    <span>Total Potential Win</span>
+                    <strong class="slip-potential-val" id="singleTotalWin">₦0.00</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Error -->
+              <div class="slip-error" id="slipError"></div>
+
+              <!-- Buttons -->
+              <div class="slip-actions">
+                <button class="slip-btn-clear" id="slipBtnClear">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                  </svg>
+                  Clear All
+                </button>
+                <button class="slip-btn-place" id="placeBetBtn" disabled>
+                  Place Bet
+                </button>
+              </div>
+
+            </div>
+          </aside>
+
+        </div><!-- /.sports-layout -->
+      </div><!-- /.content -->
+    </main>
+  </div><!-- /.app-shell -->
+
+  <!-- ══ MOBILE BET SLIP TRIGGER ════════════════════════════════ -->
+  <button class="slip-trigger" id="slipTrigger" aria-label="Open bet slip">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+      <rect x="9" y="3" width="6" height="4" rx="2"/>
+      <path d="M9 12h6M9 16h4"/>
+    </svg>
+    Bet Slip
+    <span class="slip-trigger-count" id="slipTriggerCount">0</span>
+  </button>
+
+  <!-- ══ MOBILE DRAWER OVERLAY ══════════════════════════════════ -->
+  <div class="slip-drawer-overlay" id="slipDrawerOverlay"></div>
+
+  <!-- ══ MOBILE BET SLIP DRAWER ═════════════════════════════════ -->
+  <div class="slip-drawer" id="slipDrawer" role="dialog" aria-label="Bet slip">
+
+    <!-- Drawer header -->
+    <div class="slip-header">
+      <div class="slip-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="2"/>
+          <path d="M9 12h6M9 16h4"/>
+        </svg>
+        Bet Slip
+      </div>
+
+      <!-- Single / Acca toggle (drawer) -->
+      <div class="slip-mode-tabs" id="drawerModeTabs">
+        <button class="slip-mode-tab active" data-mode="acca">Acca</button>
+        <button class="slip-mode-tab" data-mode="single">Single</button>
+      </div>
+
+      <button class="slip-clear-btn" id="drawerClearBtn">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+        Clear
+      </button>
+    </div>
+
+    <!-- Drawer selections -->
+    <div class="slip-selections" id="drawerSelections" style="flex:1;overflow-y:auto;padding:10px"></div>
+
+    <!-- Drawer footer -->
+    <div class="slip-footer" id="drawerFooter" hidden style="padding:12px 14px 20px">
+
+      <!-- Summary -->
+      <div class="slip-summary">
+        <div class="slip-sum-row" id="drawerAccaOddsRow">
+          <span>Total Odds</span>
+          <strong class="slip-total-odds-val" id="drawerTotalOdds">1.00</strong>
+        </div>
+      </div>
+
+      <!-- ACCA section (drawer) -->
+      <div id="drawerAccaSection">
+        <div class="slip-stake-group">
+          <label class="slip-stake-label" for="drawerStake">Stake Amount</label>
+          <div class="slip-stake-wrap">
+            <span class="slip-stake-sym">₦</span>
+            <input
+              class="slip-stake-input"
+              id="drawerStake"
+              type="number"
+              placeholder="0"
+              min="100"
+              step="100"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+        <div class="slip-presets" style="margin-top:7px">
+          <button class="slip-preset" data-val="100">₦100</button>
+          <button class="slip-preset" data-val="500">₦500</button>
+          <button class="slip-preset" data-val="1000">₦1k</button>
+          <button class="slip-preset" data-val="5000">₦5k</button>
+        </div>
+        <div class="slip-potential" style="margin-top:10px">
+          <span>Potential Win</span>
+          <span class="slip-potential-val" id="drawerPotWin">₦0.00</span>
+        </div>
+      </div>
+
+      <!-- SINGLE section (drawer) -->
+      <div id="drawerSingleSection" hidden>
+        <div class="slip-single-totals">
+          <div class="slip-sum-row">
+            <span>Total Staked</span>
+            <strong id="drawerSingleTotalStaked">₦0.00</strong>
+          </div>
+          <div class="slip-sum-row">
+            <span>Total Potential Win</span>
+            <strong class="slip-potential-val" id="drawerSingleTotalWin">₦0.00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="slip-error" id="drawerError"></div>
+
+      <div class="slip-actions">
+        <button class="slip-btn-place" id="drawerPlaceBtn" style="width:100%" disabled>
+          Place Bet
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ MOBILE BOTTOM NAV ══════════════════════════════════════ -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>
+        <path d="M9 21v-7h6v7"/>
+      </svg>
+      Home
+    </a>
+    <a href="sports.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>
+      </svg>
+      Sports
+    </a>
+    <a href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+        <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+      </svg>
+      Wallet
+    </a>
+    <a href="history.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+        <path d="M3 3v5h5M12 7v5l3 2"/>
+      </svg>
+      Bets
+    </a>
+    <a href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21a8 8 0 0 1 16 0"/>
+      </svg>
+      Profile
+    </a>
+  </nav>
+
+  <script src="assets/js/sports.js"></script>
+  <script>
+  /* Navigate to match details when clicking the match card body (not odds/fav buttons) */
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.odd-btn') || e.target.closest('.mc-fav-btn')) return;
+    const card = e.target.closest('.match-card');
+    if (!card) return;
+    const firstOdd = card.querySelector('.odd-btn[data-match-id]');
+    if (!firstOdd) return;
+    const matchData = {
+      id:     firstOdd.dataset.matchId,
+      league: firstOdd.dataset.league,
+      home:   firstOdd.dataset.home,
+      away:   firstOdd.dataset.away,
+      live:   !!card.querySelector('.mc-live-badge'),
+      time:   (card.querySelector('.mc-time') || {}).textContent || '',
+    };
+    localStorage.setItem('betproCurrentMatch', JSON.stringify(matchData));
+    window.location.href = 'match.html?id=' + encodeURIComponent(matchData.id);
+  });
+  </script>
+
+  <!-- Personalization & Search -->
+  <link rel="stylesheet" href="assets/css/personalization.css">
+  <script src="assets/js/personalization.js"></script>
+  <script src="assets/js/global-search.js"></script>
+
+</body>
+</html>

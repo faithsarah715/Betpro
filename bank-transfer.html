@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Bank Transfer · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="transfer-page">
+  <main class="transfer-wrap">
+    <div class="transfer-eyebrow">Bank Transfer Payment</div>
+    <h1>Pay To This Account</h1>
+    <p class="transfer-note">Use your banking app to complete this transfer. Once payment is confirmed, your BETPRO wallet can be credited.</p>
+    <p class="transfer-amount" id="transferAmount">Amount: Any amount</p>
+
+    <section class="transfer-account-card" aria-label="Transfer account details">
+      <div class="transfer-line">
+        <span>Bank</span>
+        <strong>Opay</strong>
+      </div>
+      <div class="transfer-line">
+        <span>Account Number</span>
+        <strong id="transferAccountNumber">9042897831</strong>
+      </div>
+      <div class="transfer-line">
+        <span>Transfer Reference</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong id="transferReference">-</strong>
+          <button id="copyTransferRef" class="button small" style="min-width:60px;padding:0 8px;font-size:9px;">Copy</button>
+        </div>
+
+    <div class="transfer-actions">
+      <button class="button" id="copyTransferAccount">Copy Account Number</button>
+      <button class="button" id="confirmTransferPayment">Confirm Payment</button>
+      <a class="button secondary" href="wallet.html">Back to Wallet</a>
+    </div>
+    <p id="transferStatus" class="transfer-note" style="margin-top:12px;margin-bottom:0;"></p>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const amount = Number(params.get('amount'));
+      const ref = String(params.get('ref') || 'BP-' + Date.now().toString().slice(-6));
+      const amountEl = document.getElementById('transferAmount');
+      const refEl = document.getElementById('transferReference');
+      const statusEl = document.getElementById('transferStatus');
+      function formatMoney(value) {
+        return new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency: 'NGN',
+          minimumFractionDigits: 2
+        }).format(value);
+      }
+
+      if (refEl) refEl.textContent = ref;
+      if (amountEl && Number.isFinite(amount) && amount > 0) {
+        amountEl.textContent = 'Amount: ' + formatMoney(amount);
+      }
+
+      const copyRefBtn = document.getElementById('copyTransferRef');
+      if (copyRefBtn && refEl) {
+        copyRefBtn.addEventListener('click', function () {
+          navigator.clipboard.writeText(ref).then(function () {
+            copyRefBtn.textContent = 'Copied!';
+            setTimeout(function () {
+              copyRefBtn.textContent = 'Copy';
+            }, 1200);
+          });
+        });
+      }
+
+      const copyBtn = document.getElementById('copyTransferAccount');
+      const accountEl = document.getElementById('transferAccountNumber');
+      if (copyBtn && accountEl) {
+        copyBtn.addEventListener('click', function () {
+          const number = accountEl.textContent.trim();
+          navigator.clipboard.writeText(number).then(function () {
+            copyBtn.textContent = 'Copied: ' + number;
+            setTimeout(function () {
+              copyBtn.textContent = 'Copy Account Number';
+            }, 1500);
+          });
+        });
+      }
+
+      const confirmBtn = document.getElementById('confirmTransferPayment');
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', function () {
+          if (!Number.isFinite(amount) || amount <= 0) {
+            if (statusEl) statusEl.textContent = 'Invalid transfer amount. Go back and enter a valid amount.';
+            return;
+          }
+
+          const confirmed = JSON.parse(localStorage.getItem('confirmedTransfers') || '[]');
+          if (Array.isArray(confirmed) && confirmed.includes(ref)) {
+            if (statusEl) statusEl.textContent = 'This transfer has already been confirmed.';
+            return;
+          }
+
+          const currentBalance = JSON.parse(localStorage.getItem('balance') || '0');
+          const nextBalance = Number(currentBalance) + amount;
+          localStorage.setItem('balance', JSON.stringify(nextBalance));
+
+          const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+          transactions.unshift({
+            type: 'Deposit (Bank transfer)',
+            amount: amount,
+            date: new Date().toISOString(),
+            status: 'Completed',
+            ref: ref
+          });
+          localStorage.setItem('transactions', JSON.stringify(transactions));
+
+          const pendingTransfers = JSON.parse(localStorage.getItem('pendingTransfers') || '[]');
+          pendingTransfers.push({
+            ref: ref,
+            amount: amount,
+            date: new Date().toISOString(),
+            status: 'pending'
+          });
+          localStorage.setItem('pendingTransfers', JSON.stringify(pendingTransfers));
+
+          if (statusEl) statusEl.textContent = 'Payment submitted. Redirecting to pending confirmation...';
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = 'Submitted';
+
+          setTimeout(function () {
+            location.href = 'transfer-pending.html?ref=' + encodeURIComponent(ref);
+          }, 800);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Match Center · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    :root { --brand:#b8f31d; --bg:#070b12; --surface:#0d131d; --line:rgba(255,255,255,.07); --muted:rgba(255,255,255,.4); --danger:#ff5b70; --warn:#ffbd45; --success:#4ade80; }
+
+    /* Stats strip */
+    .mc-stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+    .mc-stat { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+    .mc-stat small { display:block; font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+    .mc-stat strong { display:block; font-size:24px; font-weight:900; letter-spacing:-1px; }
+
+    /* Toolbar */
+    .mc-toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+    .mc-toolbar input[type=search], .mc-toolbar select, .mc-toolbar input[type=date] {
+      background:var(--surface); border:1px solid var(--line); border-radius:10px;
+      color:#fff; padding:9px 13px; font-size:12px; outline:none; }
+    .mc-toolbar input[type=search] { width:220px; }
+    .mc-toolbar select { min-width:130px; }
+    .mc-toolbar .mc-tools { margin-left:auto; display:flex; gap:8px; }
+
+    /* Table */
+    .mc-table-wrap { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+    .mc-table { width:100%; border-collapse:collapse; font-size:12px; }
+    .mc-table thead th { padding:10px 14px; text-align:left; font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:1px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    .mc-table tbody tr { border-bottom:1px solid var(--line); transition:.12s; }
+    .mc-table tbody tr:last-child { border-bottom:0; }
+    .mc-table tbody tr:hover { background:rgba(255,255,255,.02); }
+    .mc-table td { padding:10px 14px; vertical-align:middle; }
+
+    /* Match cell */
+    .mc-match { display:flex; align-items:center; gap:10px; }
+    .mc-logos { display:flex; align-items:center; gap:4px; }
+    .mc-logo { width:28px; height:28px; border-radius:6px; object-fit:cover; background:rgba(255,255,255,.06); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; color:var(--muted); flex-shrink:0; overflow:hidden; }
+    .mc-logo img { width:100%; height:100%; object-fit:cover; }
+    .mc-vs { font-size:9px; color:var(--muted); font-weight:800; }
+    .mc-teams strong { display:block; font-size:13px; font-weight:700; }
+    .mc-teams span { font-size:10px; color:var(--muted); }
+
+    /* Badges */
+    .badge { display:inline-block; padding:2px 8px; border-radius:5px; font-size:10px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; }
+    .badge-upcoming   { background:rgba(96,165,250,.12); color:#60a5fa; }
+    .badge-live       { background:rgba(74,222,128,.12); color:#4ade80; animation:pulse-live 2s infinite; }
+    .badge-half_time  { background:rgba(251,191,36,.12); color:#fbbf24; }
+    .badge-finished   { background:rgba(255,255,255,.06); color:var(--muted); }
+    .badge-postponed  { background:rgba(255,189,69,.1); color:var(--warn); }
+    .badge-cancelled  { background:rgba(255,91,112,.1); color:var(--danger); }
+    @keyframes pulse-live { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+    .susp-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:5px; font-size:10px; font-weight:700; }
+    .susp-on  { background:rgba(255,91,112,.1); color:var(--danger); }
+    .susp-off { background:rgba(74,222,128,.08); color:var(--success); }
+
+    /* Odds mini display */
+    .odds-mini { display:flex; gap:4px; }
+    .odd-chip { background:rgba(184,243,29,.08); border:1px solid rgba(184,243,29,.15); border-radius:5px; padding:2px 7px; font-size:11px; font-weight:700; color:var(--brand); white-space:nowrap; }
+    .odd-chip small { font-size:9px; color:var(--muted); font-weight:600; margin-right:2px; }
+
+    /* Action buttons */
+    .act-btns { display:flex; gap:5px; }
+    .act-btn { width:28px; height:28px; border-radius:7px; border:1px solid var(--line); background:transparent; cursor:pointer; display:grid; place-items:center; transition:.15s; color:var(--muted); }
+    .act-btn:hover { border-color:var(--brand); color:var(--brand); background:rgba(184,243,29,.06); }
+    .act-btn.danger:hover { border-color:var(--danger); color:var(--danger); background:rgba(255,91,112,.06); }
+    .act-btn svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.8; }
+
+    /* Pagination */
+    .mc-pagination { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+    .mc-pg-btns { display:flex; gap:6px; }
+    .pg-btn { padding:5px 12px; background:transparent; border:1px solid var(--line); border-radius:7px; color:var(--muted); font-size:11px; cursor:pointer; transition:.15s; }
+    .pg-btn:hover:not(:disabled) { border-color:var(--brand); color:var(--brand); }
+    .pg-btn:disabled { opacity:.3; cursor:not-allowed; }
+    .pg-btn.active { background:rgba(184,243,29,.1); border-color:var(--brand); color:var(--brand); font-weight:700; }
+
+    /* ── Modals ── */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:1000; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:#0d131d; border:1px solid rgba(255,255,255,.1); border-radius:20px; width:100%; max-width:680px; max-height:90vh; overflow-y:auto; }
+    .modal-head { padding:20px 24px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
+    .modal-head h3 { margin:0; font-size:16px; }
+    .modal-close { width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; display:grid; place-items:center; font-size:16px; }
+    .modal-close:hover { color:#fff; border-color:rgba(255,255,255,.2); }
+    .modal-body { padding:24px; }
+    .modal-foot { padding:16px 24px; border-top:1px solid var(--line); display:flex; gap:10px; justify-content:flex-end; }
+
+    /* Form grid */
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .form-grid .full { grid-column:1/-1; }
+    .field label { display:block; font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:7px; }
+    .field input, .field select, .field textarea {
+      width:100%; padding:10px 13px; background:rgba(255,255,255,.04);
+      border:1.5px solid var(--line); border-radius:10px; color:#fff; font-size:13px;
+      outline:none; transition:.15s; box-sizing:border-box; }
+    .field input:focus, .field select:focus { border-color:var(--brand); }
+    .field input::placeholder { color:rgba(255,255,255,.2); }
+    .field select option { background:#0d131d; }
+
+    /* Odds grid 2x5 */
+    .odds-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .odds-section-title { font-size:10px; font-weight:800; color:rgba(184,243,29,.7); text-transform:uppercase; letter-spacing:1px; margin:16px 0 10px; grid-column:1/-1; }
+
+    /* Logo upload */
+    .logo-row { display:flex; gap:16px; }
+    .logo-slot { flex:1; }
+    .logo-slot label { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:7px; }
+    .logo-preview { width:60px; height:60px; border-radius:10px; background:rgba(255,255,255,.05); border:1.5px dashed var(--line); display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--muted); margin-bottom:8px; overflow:hidden; }
+    .logo-preview img { width:100%; height:100%; object-fit:cover; }
+
+    /* JSON editor */
+    .json-editor { width:100%; min-height:200px; font-family:'Courier New',monospace; font-size:12px; padding:12px; background:rgba(0,0,0,.3); border:1.5px solid var(--line); border-radius:10px; color:#b8f31d; resize:vertical; outline:none; box-sizing:border-box; }
+    .json-editor:focus { border-color:var(--brand); }
+
+    /* Toast */
+    #toast { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+    .toast-item { padding:12px 18px; border-radius:10px; font-size:13px; font-weight:600; animation:toastIn .25s ease; max-width:320px; }
+    .toast-success { background:#0d2b1a; border:1px solid rgba(74,222,128,.3); color:var(--success); }
+    .toast-error   { background:#2b0d11; border:1px solid rgba(255,91,112,.3); color:var(--danger); }
+    .toast-info    { background:#0d1a2b; border:1px solid rgba(96,165,250,.3); color:#60a5fa; }
+    @keyframes toastIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+    .empty-row td { text-align:center; padding:48px 24px; color:var(--muted); font-size:13px; }
+
+    /* Status selector dropdown */
+    .status-select { font-size:11px; padding:4px 8px; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:#fff; outline:none; cursor:pointer; }
+
+    @media(max-width:900px) { .mc-stats { grid-template-columns:repeat(3,1fr); } .form-grid { grid-template-columns:1fr; } .form-grid .full { grid-column:1; } }
+    @media(max-width:600px) { .mc-stats { grid-template-columns:1fr 1fr; } .mc-toolbar { flex-direction:column; align-items:stretch; } .mc-toolbar .mc-tools { margin-left:0; } }
+  </style>
+</head>
+<body>
+<div class="admin-shell">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html">
+      <div class="admin-brand-mark">B</div>
+      <div class="admin-brand-text">BET<span>PRO</span></div>
+      <span class="admin-brand-badge">Admin</span>
+    </a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Match Center</a>
+      <a href="bets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>Bets</a>
+      <a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement</a>
+      <a href="affiliates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a>
+      <a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deposits</a>
+      <a href="withdrawals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Withdrawals</a>
+      <a href="transactions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>Transactions</a>
+      <a href="payments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Gateway Payments</a>
+      <span class="nav-section">System</span>
+      <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>System Health</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px">Admin</div>
+          <div style="font-size:16px;font-weight:800">Match Center</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:12px;color:var(--muted)" id="topbarEmail"></span>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- Stats -->
+      <div class="mc-stats">
+        <div class="mc-stat"><small>Total</small><strong id="statTotal">—</strong></div>
+        <div class="mc-stat"><small>Live</small><strong id="statLive" style="color:var(--success)">—</strong></div>
+        <div class="mc-stat"><small>Upcoming</small><strong id="statUpcoming" style="color:#60a5fa">—</strong></div>
+        <div class="mc-stat"><small>Suspended</small><strong id="statSusp" style="color:var(--danger)">—</strong></div>
+        <div class="mc-stat"><small>Finished</small><strong id="statFinished" style="color:var(--muted)">—</strong></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="mc-toolbar">
+        <input type="search" id="searchInput" placeholder="Search teams, league…" autocomplete="off">
+        <select id="sportFilter">
+          <option value="all">All Sports</option>
+          <option value="football">Football</option>
+          <option value="basketball">Basketball</option>
+          <option value="tennis">Tennis</option>
+          <option value="baseball">Baseball</option>
+          <option value="cricket">Cricket</option>
+          <option value="rugby">Rugby</option>
+          <option value="volleyball">Volleyball</option>
+          <option value="ice_hockey">Ice Hockey</option>
+          <option value="darts">Darts</option>
+          <option value="esports">Esports</option>
+        </select>
+        <select id="statusFilter">
+          <option value="all">All Statuses</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="live">Live</option>
+          <option value="half_time">Half Time</option>
+          <option value="finished">Finished</option>
+          <option value="postponed">Postponed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <input type="date" id="dateFilter" title="Filter by date">
+        <div class="mc-tools">
+          <button class="admin-btn secondary" id="bulkOddsBtn" title="Bulk update odds">⚡ Bulk Odds</button>
+          <button class="admin-btn secondary" id="bulkImportBtn" title="Bulk import JSON">📥 Import</button>
+          <button class="admin-btn" id="createMatchBtn">+ Create Match</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="mc-table-wrap">
+        <table class="mc-table">
+          <thead>
+            <tr>
+              <th>Match</th>
+              <th>Sport / League</th>
+              <th>Date &amp; Time</th>
+              <th>Status</th>
+              <th>Betting</th>
+              <th>Cashout</th>
+              <th>H · D · A Odds</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="matchesBody">
+            <tr class="empty-row"><td colspan="7">Loading matches…</td></tr>
+          </tbody>
+        </table>
+        <div class="mc-pagination">
+          <span id="pgInfo">—</span>
+          <div class="mc-pg-btns" id="pgBtns"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════ CREATE / EDIT MODAL ════════════════════════ -->
+<div class="modal-overlay" id="matchModal">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-head">
+      <h3 id="matchModalTitle">Create Match</h3>
+      <button class="modal-close" data-close="matchModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editMatchId">
+
+      <div class="form-grid">
+        <!-- Sport -->
+        <div class="field">
+          <label>Sport</label>
+          <select id="mSport">
+            <option value="football">Football</option>
+            <option value="basketball">Basketball</option>
+            <option value="tennis">Tennis</option>
+            <option value="baseball">Baseball</option>
+            <option value="cricket">Cricket</option>
+            <option value="rugby">Rugby</option>
+            <option value="volleyball">Volleyball</option>
+            <option value="ice_hockey">Ice Hockey</option>
+            <option value="darts">Darts</option>
+            <option value="esports">Esports</option>
+          </select>
+        </div>
+        <!-- League -->
+        <div class="field">
+          <label>League / Competition</label>
+          <input type="text" id="mLeague" placeholder="Premier League, La Liga…">
+        </div>
+        <!-- Teams -->
+        <div class="field">
+          <label>Home Team</label>
+          <input type="text" id="mHome" placeholder="Manchester City">
+        </div>
+        <div class="field">
+          <label>Away Team</label>
+          <input type="text" id="mAway" placeholder="Arsenal">
+        </div>
+        <!-- Date & Venue -->
+        <div class="field">
+          <label>Match Date &amp; Time</label>
+          <input type="datetime-local" id="mDate">
+        </div>
+        <div class="field">
+          <label>Venue (optional)</label>
+          <input type="text" id="mVenue" placeholder="Wembley Stadium">
+        </div>
+        <!-- Status -->
+        <div class="field">
+          <label>Status</label>
+          <select id="mStatus">
+            <option value="upcoming">Upcoming</option>
+            <option value="live">Live</option>
+            <option value="half_time">Half Time</option>
+            <option value="finished">Finished</option>
+            <option value="postponed">Postponed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Logos -->
+      <div style="margin:20px 0 0">
+        <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Team Logos <span style="font-weight:400;font-size:9px">(upload after saving)</span></div>
+        <div class="logo-row">
+          <div class="logo-slot">
+            <label>Home Logo</label>
+            <div class="logo-preview" id="homeLogoPreview"><span>H</span></div>
+            <input type="file" id="homeLogoFile" accept="image/*" style="font-size:11px;color:var(--muted);">
+          </div>
+          <div class="logo-slot">
+            <label>Away Logo</label>
+            <div class="logo-preview" id="awayLogoPreview"><span>A</span></div>
+            <input type="file" id="awayLogoFile" accept="image/*" style="font-size:11px;color:var(--muted);">
+          </div>
+        </div>
+      </div>
+
+      <!-- Odds -->
+      <div style="margin-top:20px">
+        <div style="font-size:10px;font-weight:800;color:rgba(184,243,29,.7);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Match Odds</div>
+        <div class="odds-grid">
+          <div class="field"><label>Home Win (1)</label><input type="number" id="oHome" step="0.01" min="1.01" placeholder="2.00"></div>
+          <div class="field"><label>Draw (X)</label><input type="number" id="oDraw" step="0.01" min="1.01" placeholder="3.30"></div>
+          <div class="field"><label>Away Win (2)</label><input type="number" id="oAway" step="0.01" min="1.01" placeholder="3.75"></div>
+          <div></div>
+          <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;grid-column:1/-1;margin-top:4px">Double Chance</div>
+          <div class="field"><label>1X (Home or Draw)</label><input type="number" id="oDc1x" step="0.01" min="1.01" placeholder="1.35"></div>
+          <div class="field"><label>12 (Home or Away)</label><input type="number" id="oDc12" step="0.01" min="1.01" placeholder="1.20"></div>
+          <div class="field"><label>X2 (Draw or Away)</label><input type="number" id="oDcX2" step="0.01" min="1.01" placeholder="1.65"></div>
+          <div></div>
+          <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;grid-column:1/-1;margin-top:4px">Over / Under 2.5</div>
+          <div class="field"><label>Over 2.5</label><input type="number" id="oOver25" step="0.01" min="1.01" placeholder="1.85"></div>
+          <div class="field"><label>Under 2.5</label><input type="number" id="oUnder25" step="0.01" min="1.01" placeholder="1.95"></div>
+          <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;grid-column:1/-1;margin-top:4px">Both Teams to Score</div>
+          <div class="field"><label>BTTS Yes</label><input type="number" id="oBttsYes" step="0.01" min="1.01" placeholder="1.75"></div>
+          <div class="field"><label>BTTS No</label><input type="number" id="oBttsNo" step="0.01" min="1.01" placeholder="2.05"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="admin-btn secondary" data-close="matchModal">Cancel</button>
+      <button class="admin-btn" id="saveMatchBtn">Save Match</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DELETE CONFIRM MODAL ══════════════════════ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <h3>Delete Match</h3>
+      <button class="modal-close" data-close="deleteModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0">Delete <strong id="deleteMatchName" style="color:#fff"></strong>?<br>This action cannot be undone. All bets on this match must be settled first.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="admin-btn secondary" data-close="deleteModal">Cancel</button>
+      <button class="admin-btn" id="confirmDeleteBtn" style="background:var(--danger);color:#fff">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ODDS MODAL ════════════════════════════════ -->
+<div class="modal-overlay" id="oddsModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head">
+      <h3 id="oddsModalTitle">Manage Odds</h3>
+      <button class="modal-close" data-close="oddsModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="oddsMatchId">
+      <div class="odds-grid">
+        <div class="field"><label>Home Win</label><input type="number" id="ooHome" step="0.01" min="1.01"></div>
+        <div class="field"><label>Draw</label><input type="number" id="ooDraw" step="0.01" min="1.01"></div>
+        <div class="field"><label>Away Win</label><input type="number" id="ooAway" step="0.01" min="1.01"></div>
+        <div></div>
+        <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;grid-column:1/-1;margin-top:4px">Double Chance</div>
+        <div class="field"><label>1X</label><input type="number" id="ooDc1x" step="0.01" min="1.01"></div>
+        <div class="field"><label>12</label><input type="number" id="ooDc12" step="0.01" min="1.01"></div>
+        <div class="field"><label>X2</label><input type="number" id="ooDcX2" step="0.01" min="1.01"></div>
+        <div></div>
+        <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;grid-column:1/-1;margin-top:4px">Over / Under</div>
+        <div class="field"><label>Over 2.5</label><input type="number" id="ooOver25" step="0.01" min="1.01"></div>
+        <div class="field"><label>Under 2.5</label><input type="number" id="ooUnder25" step="0.01" min="1.01"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;grid-column:1/-1;margin-top:4px">BTTS</div>
+        <div class="field"><label>Yes</label><input type="number" id="ooBttsYes" step="0.01" min="1.01"></div>
+        <div class="field"><label>No</label><input type="number" id="ooBttsNo" step="0.01" min="1.01"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="admin-btn secondary" data-close="oddsModal">Cancel</button>
+      <button class="admin-btn" id="saveOddsBtn">Update Odds</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ BULK IMPORT MODAL ════════════════════════ -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head">
+      <h3>Bulk Import Matches (JSON)</h3>
+      <button class="modal-close" data-close="importModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:12px;margin:0 0 14px">Paste an array of match objects. Max 200 per import.</p>
+      <div style="background:rgba(184,243,29,.04);border:1px solid rgba(184,243,29,.1);border-radius:10px;padding:14px;margin-bottom:14px;font-size:11px;color:rgba(184,243,29,.7);font-family:monospace;white-space:pre">{ "matches": [
+  {
+    "sport": "football",
+    "league": "Premier League",
+    "home": "Man City",
+    "away": "Arsenal",
+    "match_date": "2026-07-05T15:00:00",
+    "status": "upcoming",
+    "venue": "Etihad Stadium",
+    "markets": { "home": 1.85, "draw": 3.40, "away": 4.20 }
+  }
+]}</div>
+      <textarea class="json-editor" id="importJson" rows="12" placeholder='{ "matches": [ ... ] }'></textarea>
+      <div id="importResult" style="margin-top:10px;font-size:12px;display:none"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="admin-btn secondary" data-close="importModal">Cancel</button>
+      <button class="admin-btn" id="runImportBtn">Import Matches</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ BULK ODDS MODAL ══════════════════════════ -->
+<div class="modal-overlay" id="bulkOddsModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head">
+      <h3>Bulk Update Odds (JSON)</h3>
+      <button class="modal-close" data-close="bulkOddsModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:12px;margin:0 0 14px">Paste an updates array. Each item needs <code style="color:var(--brand)">id</code> and <code style="color:var(--brand)">markets</code>.</p>
+      <div style="background:rgba(184,243,29,.04);border:1px solid rgba(184,243,29,.1);border-radius:10px;padding:14px;margin-bottom:14px;font-size:11px;color:rgba(184,243,29,.7);font-family:monospace;white-space:pre">{ "updates": [
+  { "id": 42, "markets": { "home": 1.90, "draw": 3.30, "away": 4.10 } },
+  { "id": 43, "markets": { "home": 2.10, "draw": 3.20, "away": 3.50 } }
+]}</div>
+      <textarea class="json-editor" id="bulkOddsJson" rows="10" placeholder='{ "updates": [ ... ] }'></textarea>
+      <div id="bulkOddsResult" style="margin-top:10px;font-size:12px;display:none"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="admin-btn secondary" data-close="bulkOddsModal">Cancel</button>
+      <button class="admin-btn" id="runBulkOddsBtn">Update Odds</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const API   = 'http://127.0.0.1:3000/api/admin';
+  const token = localStorage.getItem('adminToken') || localStorage.getItem('betproAdminToken');
+  if (!token) { window.location.href = 'login.html'; return; }
+
+  const H = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+  document.getElementById('topbarEmail').textContent = localStorage.getItem('betproAdminEmail') || '';
+
+  /* ── Toast ─────────────────────────────────────────────────── */
+  function toast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast-item toast-${type}`;
+    el.textContent = msg;
+    document.getElementById('toast').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  /* ── State ──────────────────────────────────────────────────── */
+  let currentPage = 1;
+  let allMatches  = [];
+  let statsData   = { total: 0, live: 0, upcoming: 0, susp: 0, finished: 0 };
+  let deleteTargetId = null;
+  let searchTimer    = null;
+
+  /* ── Fetch & render matches ─────────────────────────────────── */
+  async function loadMatches(page = 1) {
+    currentPage = page;
+    const sport  = document.getElementById('sportFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const date   = document.getElementById('dateFilter').value;
+    const search = document.getElementById('searchInput').value.trim();
+
+    const params = new URLSearchParams({ page });
+    if (sport  !== 'all') params.set('sport',  sport);
+    if (status !== 'all') params.set('status', status);
+    if (date)             params.set('date',   date);
+    if (search)           params.set('search', search);
+
+    try {
+      const r    = await fetch(`${API}/matches?${params}`, { headers: H });
+      const data = await r.json();
+      if (!data.success) { toast(data.message || 'Failed to load', 'error'); return; }
+
+      allMatches = data.matches || [];
+      renderTable(allMatches);
+      renderPagination(data.total, data.page, data.pages);
+      updateStats(allMatches);
+    } catch (e) {
+      toast('Cannot reach backend.', 'error');
+    }
+  }
+
+  function updateStats(matches) {
+    statsData.total    = matches.length;
+    statsData.live     = matches.filter(m => m.status === 'live').length;
+    statsData.upcoming = matches.filter(m => m.status === 'upcoming').length;
+    statsData.susp     = matches.filter(m => m.betting_suspended).length;
+    statsData.finished = matches.filter(m => m.status === 'finished').length;
+    document.getElementById('statTotal').textContent    = statsData.total;
+    document.getElementById('statLive').textContent     = statsData.live;
+    document.getElementById('statUpcoming').textContent = statsData.upcoming;
+    document.getElementById('statSusp').textContent     = statsData.susp;
+    document.getElementById('statFinished').textContent = statsData.finished;
+  }
+
+  const STATUS_LABELS = {
+    upcoming: 'Upcoming', live: 'Live', half_time: 'Half Time',
+    finished: 'Finished', postponed: 'Postponed', cancelled: 'Cancelled',
+  };
+
+  function parseOdds(raw) {
+    if (!raw) return [0, 0, 0];
+    try {
+      const p = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (Array.isArray(p)) return p.map(Number);
+      return [Number(p.home || 0), Number(p.draw || 0), Number(p.away || 0)];
+    } catch { return [0, 0, 0]; }
+  }
+
+  function parseMarkets(raw) {
+    if (!raw) return {};
+    try { return typeof raw === 'string' ? JSON.parse(raw) : raw; }
+    catch { return {}; }
+  }
+
+  function renderTable(matches) {
+    const tbody = document.getElementById('matchesBody');
+    if (!matches.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No matches found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = matches.map(m => {
+      const odds  = parseOdds(m.odds);
+      const mkt   = parseMarkets(m.markets);
+      const h     = (odds[0] || mkt.home || 0).toFixed(2);
+      const d     = (odds[1] || mkt.draw || 0).toFixed(2);
+      const a     = (odds[2] || mkt.away || 0).toFixed(2);
+      const st    = m.status || 'upcoming';
+      const susp  = m.betting_suspended ? 1 : 0;
+
+      const hLogo = m.home_logo
+        ? `<img src="http://127.0.0.1:3000${m.home_logo}" alt="${esc(m.home)}" onerror="this.style.display='none'">`
+        : esc((m.home||'')[0]||'?');
+      const aLogo = m.away_logo
+        ? `<img src="http://127.0.0.1:3000${m.away_logo}" alt="${esc(m.away)}" onerror="this.style.display='none'">`
+        : esc((m.away||'')[0]||'?');
+
+      return `<tr data-id="${m.id}">
+        <td>
+          <div class="mc-match">
+            <div class="mc-logos">
+              <div class="mc-logo">${hLogo}</div>
+              <span class="mc-vs">VS</span>
+              <div class="mc-logo">${aLogo}</div>
+            </div>
+            <div class="mc-teams">
+              <strong>${esc(m.home)} v ${esc(m.away)}</strong>
+              <span>${esc(m.venue || '')}</span>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div style="font-weight:700;text-transform:capitalize">${esc(m.sport||'')}</div>
+          <div style="color:var(--muted);font-size:11px">${esc(m.league||'')}</div>
+        </td>
+        <td>
+          <div style="font-weight:700">${esc(m.date_label||'')}</div>
+          <div style="color:var(--muted);font-size:11px">${esc(m.time_label||'')}</div>
+        </td>
+        <td>
+          <select class="status-select" data-id="${m.id}" onchange="changeStatus(${m.id},this.value)">
+            ${['upcoming','live','half_time','finished','postponed','cancelled'].map(s =>
+              `<option value="${s}"${s===st?' selected':''}>${STATUS_LABELS[s]}</option>`
+            ).join('')}
+          </select>
+        </td>
+        <td>
+          <span class="susp-badge ${susp ? 'susp-on' : 'susp-off'}" style="cursor:pointer" onclick="toggleSuspend(${m.id},${susp},this)">
+            ${susp ? '🔒 Suspended' : '✅ Active'}
+          </span>
+        </td>
+        <td>
+          ${(() => {
+            const coOn = m.cashout_enabled !== 0 && m.cashout_enabled !== false;
+            return `<span class="susp-badge ${coOn?'susp-off':'susp-on'}" style="cursor:pointer;background:${coOn?'rgba(74,222,128,.1)':'rgba(255,255,255,.05)'};color:${coOn?'#4ade80':'rgba(255,255,255,.35)'};" onclick="toggleMatchCashout(${m.id},${coOn?1:0},this)">${coOn?'💰 On':'⛔ Off'}</span>`;
+          })()}
+        </td>
+        <td>
+          <div class="odds-mini">
+            <span class="odd-chip"><small>H</small>${h}</span>
+            <span class="odd-chip"><small>D</small>${d}</span>
+            <span class="odd-chip"><small>A</small>${a}</span>
+          </div>
+        </td>
+        <td>
+          <div class="act-btns">
+            <button class="act-btn" title="Edit match" onclick="openEdit(${m.id})">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="act-btn" title="Manage odds" onclick="openOdds(${m.id})">
+              <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 4-4"/></svg>
+            </button>
+            <button class="act-btn danger" title="Delete match" onclick="openDelete(${m.id},'${esc(m.home)} v ${esc(m.away)}')">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderPagination(total, page, pages) {
+    document.getElementById('pgInfo').textContent = `${total} match${total !== 1 ? 'es' : ''}`;
+    const btns = document.getElementById('pgBtns');
+    if (!pages || pages <= 1) { btns.innerHTML = ''; return; }
+    let html = `<button class="pg-btn" onclick="loadMatches(${page-1})" ${page<=1?'disabled':''}>‹ Prev</button>`;
+    for (let p = Math.max(1,page-2); p <= Math.min(pages, page+2); p++) {
+      html += `<button class="pg-btn ${p===page?'active':''}" onclick="loadMatches(${p})">${p}</button>`;
+    }
+    html += `<button class="pg-btn" onclick="loadMatches(${page+1})" ${page>=pages?'disabled':''}>Next ›</button>`;
+    btns.innerHTML = html;
+  }
+
+  /* ── Status change inline ───────────────────────────────────── */
+  window.changeStatus = async (id, status) => {
+    try {
+      const r = await fetch(`${API}/matches/${id}/status`, { method:'PUT', headers:H, body:JSON.stringify({ status }) });
+      const d = await r.json();
+      if (d.success) { toast(`Status → ${status}`); loadMatches(currentPage); }
+      else toast(d.message||'Error', 'error');
+    } catch { toast('Server error','error'); }
+  };
+
+  /* ── Toggle suspend ─────────────────────────────────────────── */
+  window.toggleSuspend = async (id, currentSusp, el) => {
+    const suspended = !currentSusp;
+    try {
+      const r = await fetch(`${API}/matches/${id}/suspend`, { method:'PUT', headers:H, body:JSON.stringify({ suspended }) });
+      const d = await r.json();
+      if (d.success) {
+        el.className = `susp-badge ${suspended ? 'susp-on' : 'susp-off'}`;
+        el.innerHTML = suspended ? '🔒 Suspended' : '✅ Active';
+        el.setAttribute('onclick', `toggleSuspend(${id},${suspended?1:0},this)`);
+        toast(d.message);
+        loadMatches(currentPage);
+      } else toast(d.message||'Error','error');
+    } catch { toast('Server error','error'); }
+  };
+
+  /* ── Toggle per-match cashout ──────────────────────────────── */
+  window.toggleMatchCashout = async (id, currentOn, el) => {
+    const enabled = !currentOn;
+    try {
+      const r = await fetch(`${API}/admin/matches/${id}/cashout`, {
+        method: 'PUT', headers: H,
+        body: JSON.stringify({ cashout_enabled: enabled }),
+      });
+      const d = await r.json();
+      if (d.success) {
+        el.className = `susp-badge ${enabled?'susp-off':'susp-on'}`;
+        el.style.background = enabled ? 'rgba(74,222,128,.1)' : 'rgba(255,255,255,.05)';
+        el.style.color      = enabled ? '#4ade80' : 'rgba(255,255,255,.35)';
+        el.textContent      = enabled ? '💰 On' : '⛔ Off';
+        el.setAttribute('onclick', `toggleMatchCashout(${id},${enabled?1:0},this)`);
+        toast(`Cashout ${enabled?'enabled':'disabled'} for match`);
+      } else toast(d.message||'Error','error');
+    } catch { toast('Server error','error'); }
+  };
+
+  /* ── Open Create modal ──────────────────────────────────────── */
+  document.getElementById('createMatchBtn').addEventListener('click', () => {
+    document.getElementById('matchModalTitle').textContent = 'Create Match';
+    document.getElementById('editMatchId').value = '';
+    clearMatchForm();
+    openModal('matchModal');
+  });
+
+  function clearMatchForm() {
+    ['mSport','mLeague','mHome','mAway','mDate','mVenue','mStatus',
+     'oHome','oDraw','oAway','oDc1x','oDc12','oDcX2','oOver25','oUnder25','oBttsYes','oBttsNo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.value = el.tagName === 'SELECT' ? el.options[0]?.value || '' : ''; }
+    });
+    document.getElementById('homeLogoPreview').innerHTML = '<span>H</span>';
+    document.getElementById('awayLogoPreview').innerHTML = '<span>A</span>';
+    document.getElementById('homeLogoFile').value = '';
+    document.getElementById('awayLogoFile').value = '';
+  }
+
+  /* ── Open Edit modal ────────────────────────────────────────── */
+  window.openEdit = (id) => {
+    const m = allMatches.find(x => String(x.id) === String(id));
+    if (!m) return;
+    document.getElementById('matchModalTitle').textContent = 'Edit Match';
+    document.getElementById('editMatchId').value = id;
+    document.getElementById('mSport').value  = m.sport   || 'football';
+    document.getElementById('mLeague').value = m.league  || '';
+    document.getElementById('mHome').value   = m.home    || '';
+    document.getElementById('mAway').value   = m.away    || '';
+    document.getElementById('mVenue').value  = m.venue   || '';
+    document.getElementById('mStatus').value = m.status  || 'upcoming';
+
+    /* Convert date_label + time_label to datetime-local */
+    const mkt = parseMarkets(m.markets);
+    const odds = parseOdds(m.odds);
+    const hOdd = mkt.home   || odds[0] || '';
+    const dOdd = mkt.draw   || odds[1] || '';
+    const aOdd = mkt.away   || odds[2] || '';
+
+    document.getElementById('oHome').value    = hOdd || '';
+    document.getElementById('oDraw').value    = dOdd || '';
+    document.getElementById('oAway').value    = aOdd || '';
+    document.getElementById('oDc1x').value    = mkt.dc_1x   || '';
+    document.getElementById('oDc12').value    = mkt.dc_12   || '';
+    document.getElementById('oDcX2').value    = mkt.dc_x2   || '';
+    document.getElementById('oOver25').value  = mkt.over25  || '';
+    document.getElementById('oUnder25').value = mkt.under25 || '';
+    document.getElementById('oBttsYes').value = mkt.btts_yes|| '';
+    document.getElementById('oBttsNo').value  = mkt.btts_no || '';
+
+    /* Show logos */
+    const hp = document.getElementById('homeLogoPreview');
+    const ap = document.getElementById('awayLogoPreview');
+    hp.innerHTML = m.home_logo ? `<img src="http://127.0.0.1:3000${m.home_logo}" style="width:100%;height:100%;object-fit:cover">` : `<span>${(m.home||'H')[0]}</span>`;
+    ap.innerHTML = m.away_logo ? `<img src="http://127.0.0.1:3000${m.away_logo}" style="width:100%;height:100%;object-fit:cover">` : `<span>${(m.away||'A')[0]}</span>`;
+
+    openModal('matchModal');
+  };
+
+  /* ── Save match (create/edit) ───────────────────────────────── */
+  document.getElementById('saveMatchBtn').addEventListener('click', async () => {
+    const id      = document.getElementById('editMatchId').value;
+    const isEdit  = Boolean(id);
+    const body = {
+      sport:      document.getElementById('mSport').value,
+      league:     document.getElementById('mLeague').value.trim(),
+      home:       document.getElementById('mHome').value.trim(),
+      away:       document.getElementById('mAway').value.trim(),
+      match_date: document.getElementById('mDate').value,
+      venue:      document.getElementById('mVenue').value.trim(),
+      status:     document.getElementById('mStatus').value,
+      markets: {
+        home:     parseFloat(document.getElementById('oHome').value)    || 0,
+        draw:     parseFloat(document.getElementById('oDraw').value)    || 0,
+        away:     parseFloat(document.getElementById('oAway').value)    || 0,
+        dc_1x:    parseFloat(document.getElementById('oDc1x').value)   || 0,
+        dc_12:    parseFloat(document.getElementById('oDc12').value)   || 0,
+        dc_x2:    parseFloat(document.getElementById('oDcX2').value)   || 0,
+        over25:   parseFloat(document.getElementById('oOver25').value)  || 0,
+        under25:  parseFloat(document.getElementById('oUnder25').value) || 0,
+        btts_yes: parseFloat(document.getElementById('oBttsYes').value)|| 0,
+        btts_no:  parseFloat(document.getElementById('oBttsNo').value) || 0,
+      },
+    };
+
+    if (!body.league || !body.home || !body.away)
+      return toast('League, home team, and away team are required.', 'error');
+
+    const url    = isEdit ? `${API}/matches/${id}` : `${API}/matches`;
+    const method = isEdit ? 'PUT' : 'POST';
+
+    try {
+      const r    = await fetch(url, { method, headers: H, body: JSON.stringify(body) });
+      const data = await r.json();
+      if (!data.success) return toast(data.message || 'Error', 'error');
+
+      /* Upload logos if selected */
+      const newId = isEdit ? id : data.id;
+      await uploadLogos(newId);
+
+      toast(isEdit ? 'Match updated!' : 'Match created!');
+      closeModal('matchModal');
+      loadMatches(currentPage);
+    } catch (e) {
+      toast('Server error.', 'error');
+    }
+  });
+
+  /* ── Logo upload ────────────────────────────────────────────── */
+  async function uploadLogos(matchId) {
+    const slots = [
+      { file: document.getElementById('homeLogoFile'), type: 'home', preview: document.getElementById('homeLogoPreview') },
+      { file: document.getElementById('awayLogoFile'), type: 'away', preview: document.getElementById('awayLogoPreview') },
+    ];
+    for (const s of slots) {
+      if (!s.file.files[0]) continue;
+      const fd = new FormData();
+      fd.append('logo', s.file.files[0]);
+      try {
+        const r = await fetch(`${API}/matches/${matchId}/logo?type=${s.type}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: fd,
+        });
+        const d = await r.json();
+        if (d.success) {
+          s.preview.innerHTML = `<img src="http://127.0.0.1:3000${d.url}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover">`;
+          toast(`${s.type} logo uploaded`, 'info');
+        }
+      } catch (_) {}
+    }
+  }
+
+  /* Live preview of logo files */
+  ['homeLogoFile','awayLogoFile'].forEach((id, i) => {
+    document.getElementById(id).addEventListener('change', function() {
+      if (!this.files[0]) return;
+      const reader = new FileReader();
+      const preview = document.getElementById(i === 0 ? 'homeLogoPreview' : 'awayLogoPreview');
+      reader.onload = e => { preview.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover">`; };
+      reader.readAsDataURL(this.files[0]);
+    });
+  });
+
+  /* ── Odds modal ─────────────────────────────────────────────── */
+  window.openOdds = (id) => {
+    const m = allMatches.find(x => String(x.id) === String(id));
+    if (!m) return;
+    document.getElementById('oddsModalTitle').textContent = `Odds — ${m.home} v ${m.away}`;
+    document.getElementById('oddsMatchId').value = id;
+    const mkt  = parseMarkets(m.markets);
+    const odds = parseOdds(m.odds);
+    document.getElementById('ooHome').value    = mkt.home    || odds[0] || '';
+    document.getElementById('ooDraw').value    = mkt.draw    || odds[1] || '';
+    document.getElementById('ooAway').value    = mkt.away    || odds[2] || '';
+    document.getElementById('ooDc1x').value    = mkt.dc_1x  || '';
+    document.getElementById('ooDc12').value    = mkt.dc_12  || '';
+    document.getElementById('ooDcX2').value    = mkt.dc_x2  || '';
+    document.getElementById('ooOver25').value  = mkt.over25  || '';
+    document.getElementById('ooUnder25').value = mkt.under25 || '';
+    document.getElementById('ooBttsYes').value = mkt.btts_yes|| '';
+    document.getElementById('ooBttsNo').value  = mkt.btts_no || '';
+    openModal('oddsModal');
+  };
+
+  document.getElementById('saveOddsBtn').addEventListener('click', async () => {
+    const id      = document.getElementById('oddsMatchId').value;
+    const markets = {
+      home:     parseFloat(document.getElementById('ooHome').value)    || 0,
+      draw:     parseFloat(document.getElementById('ooDraw').value)    || 0,
+      away:     parseFloat(document.getElementById('ooAway').value)    || 0,
+      dc_1x:    parseFloat(document.getElementById('ooDc1x').value)   || 0,
+      dc_12:    parseFloat(document.getElementById('ooDc12').value)   || 0,
+      dc_x2:    parseFloat(document.getElementById('ooDcX2').value)   || 0,
+      over25:   parseFloat(document.getElementById('ooOver25').value)  || 0,
+      under25:  parseFloat(document.getElementById('ooUnder25').value) || 0,
+      btts_yes: parseFloat(document.getElementById('ooBttsYes').value)|| 0,
+      btts_no:  parseFloat(document.getElementById('ooBttsNo').value) || 0,
+    };
+    try {
+      const r = await fetch(`${API}/matches/${id}/odds`, { method:'PUT', headers:H, body:JSON.stringify(markets) });
+      const d = await r.json();
+      if (d.success) { toast('Odds updated!'); closeModal('oddsModal'); loadMatches(currentPage); }
+      else toast(d.message||'Error','error');
+    } catch { toast('Server error','error'); }
+  });
+
+  /* ── Delete ─────────────────────────────────────────────────── */
+  window.openDelete = (id, name) => {
+    deleteTargetId = id;
+    document.getElementById('deleteMatchName').textContent = name;
+    openModal('deleteModal');
+  };
+
+  document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+    if (!deleteTargetId) return;
+    try {
+      const r = await fetch(`${API}/matches/${deleteTargetId}`, { method:'DELETE', headers:H });
+      const d = await r.json();
+      if (d.success) { toast('Match deleted.'); closeModal('deleteModal'); loadMatches(currentPage); }
+      else toast(d.message||'Error','error');
+    } catch { toast('Server error','error'); }
+    deleteTargetId = null;
+  });
+
+  /* ── Bulk Import ────────────────────────────────────────────── */
+  document.getElementById('bulkImportBtn').addEventListener('click', () => {
+    document.getElementById('importJson').value = '';
+    document.getElementById('importResult').style.display = 'none';
+    openModal('importModal');
+  });
+
+  document.getElementById('runImportBtn').addEventListener('click', async () => {
+    const raw = document.getElementById('importJson').value.trim();
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { toast('Invalid JSON','error'); return; }
+
+    const resEl = document.getElementById('importResult');
+    resEl.textContent = 'Importing…'; resEl.style.display = 'block'; resEl.style.color = 'var(--muted)';
+
+    try {
+      const r = await fetch(`${API}/matches/bulk-import`, { method:'POST', headers:H, body:JSON.stringify(parsed) });
+      const d = await r.json();
+      if (d.success) {
+        resEl.textContent = `✅ Imported ${d.imported} match${d.imported !== 1 ? 'es' : ''}. Skipped: ${d.skipped}.`;
+        resEl.style.color = 'var(--success)';
+        toast(`Imported ${d.imported} matches!`);
+        loadMatches(1);
+      } else {
+        resEl.textContent = '❌ ' + (d.message || 'Import failed.');
+        resEl.style.color = 'var(--danger)';
+        toast(d.message||'Import failed','error');
+      }
+    } catch { toast('Server error','error'); }
+  });
+
+  /* ── Bulk Odds ──────────────────────────────────────────────── */
+  document.getElementById('bulkOddsBtn').addEventListener('click', () => {
+    document.getElementById('bulkOddsJson').value = '';
+    document.getElementById('bulkOddsResult').style.display = 'none';
+    openModal('bulkOddsModal');
+  });
+
+  document.getElementById('runBulkOddsBtn').addEventListener('click', async () => {
+    const raw = document.getElementById('bulkOddsJson').value.trim();
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { toast('Invalid JSON','error'); return; }
+
+    const resEl = document.getElementById('bulkOddsResult');
+    resEl.textContent = 'Updating…'; resEl.style.display = 'block'; resEl.style.color = 'var(--muted)';
+
+    try {
+      const r = await fetch(`${API}/matches/bulk-odds`, { method:'PUT', headers:H, body:JSON.stringify(parsed) });
+      const d = await r.json();
+      if (d.success) {
+        resEl.textContent = `✅ Updated ${d.updated} match${d.updated !== 1 ? 'es' : ''}. Errors: ${d.errors?.length||0}.`;
+        resEl.style.color = 'var(--success)';
+        toast(`Updated ${d.updated} odds!`);
+        loadMatches(currentPage);
+      } else {
+        resEl.textContent = '❌ ' + (d.message || 'Failed.');
+        resEl.style.color = 'var(--danger)';
+        toast(d.message||'Failed','error');
+      }
+    } catch { toast('Server error','error'); }
+  });
+
+  /* ── Filters ────────────────────────────────────────────────── */
+  ['sportFilter','statusFilter','dateFilter'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => loadMatches(1));
+  });
+
+  document.getElementById('searchInput').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadMatches(1), 400);
+  });
+
+  /* ── Modal helpers ──────────────────────────────────────────── */
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov.id); });
+  });
+
+  /* ── Logout ─────────────────────────────────────────────────── */
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    ['adminToken','betproAdminToken','betproAdminEmail'].forEach(k => localStorage.removeItem(k));
+    window.location.href = 'login.html';
+  });
+
+  /* ── Menu toggle (mobile) ───────────────────────────────────── */
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    const sb = document.getElementById('sidebar');
+    sb.style.display = sb.style.display === 'block' ? '' : 'block';
+  });
+
+  /* ── Init ───────────────────────────────────────────────────── */
+  loadMatches(1);
+})();
+</script>
+</body>
+</html>

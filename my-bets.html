@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BETPRO - My Bets</title>
+
+<style>
+
+body{
+background:#0f172a;
+font-family:Arial,sans-serif;
+color:white;
+padding:25px;
+}
+
+h1{
+color:#d4ff00;
+margin-bottom:20px;
+}
+
+.tabs{
+display:flex;
+gap:10px;
+margin-bottom:25px;
+flex-wrap:wrap;
+}
+
+.tab{
+padding:12px 18px;
+background:#24344d;
+border-radius:10px;
+cursor:pointer;
+}
+
+.tab.active{
+background:#d4ff00;
+color:black;
+font-weight:bold;
+}
+
+.bet-card{
+background:#1b263b;
+padding:18px;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+.status{
+margin-top:10px;
+display:inline-block;
+padding:5px 10px;
+border-radius:8px;
+background:#22c55e;
+font-size:12px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>My Bets</h1>
+
+<div class="tabs">
+
+<div class="tab active">All</div>
+
+<div class="tab">Open</div>
+
+<div class="tab">Won</div>
+
+<div class="tab">Lost</div>
+
+</div>
+
+<div id="betsContainer"></div>
+
+<script>
+
+const container=document.getElementById("betsContainer");
+
+const bets=JSON.parse(localStorage.getItem("betHistory"))||[];
+
+if(bets.length===0){
+
+container.innerHTML="<p>No bets placed yet.</p>";
+
+}else{
+
+bets.forEach(bet=>{
+
+container.innerHTML+=`
+
+<div class="bet-card">
+
+<h3>${bet.id}</h3>
+
+<p><strong>Stake:</strong> ₦${bet.stake.toLocaleString()}</p>
+
+<p><strong>Odds:</strong> ${bet.odd}</p>
+
+<p><strong>Potential Win:</strong> ₦${bet.win.toLocaleString()}</p>
+
+<div class="status">${bet.status}</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>

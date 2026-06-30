@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BETPRO — KYC Verification</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/betslip.css">
+  <style>
+    /* ── KYC page styles ───────────────────────────────────── */
+    .kyc-wrap{max-width:640px;margin:0 auto;padding:0 4px 80px}
+
+    /* status banner */
+    .kyc-status-banner{border-radius:var(--radius);padding:28px 24px;margin-bottom:24px;display:flex;align-items:flex-start;gap:18px}
+    .kyc-status-banner.not_started{background:rgba(255,189,69,.07);border:1px solid rgba(255,189,69,.25)}
+    .kyc-status-banner.pending{background:rgba(99,179,237,.07);border:1px solid rgba(99,179,237,.25)}
+    .kyc-status-banner.verified{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.25)}
+    .kyc-status-banner.rejected{background:rgba(255,91,112,.07);border:1px solid rgba(255,91,112,.3)}
+    .kyc-status-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .kyc-status-banner.not_started .kyc-status-icon{background:rgba(255,189,69,.15);color:var(--warn)}
+    .kyc-status-banner.pending .kyc-status-icon{background:rgba(99,179,237,.15);color:#63b3ed}
+    .kyc-status-banner.verified .kyc-status-icon{background:rgba(74,222,128,.15);color:var(--success)}
+    .kyc-status-banner.rejected .kyc-status-icon{background:rgba(255,91,112,.15);color:var(--danger)}
+    .kyc-status-text h2{font-size:17px;font-weight:700;margin:0 0 4px}
+    .kyc-status-text p{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+    .kyc-rejection-box{margin-top:10px;background:rgba(255,91,112,.1);border:1px solid rgba(255,91,112,.2);border-radius:10px;padding:10px 14px;font-size:13px;color:#ff7b8b}
+
+    /* upload form */
+    .kyc-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px 22px}
+    .kyc-form h3{font-size:15px;font-weight:700;margin:0 0 20px}
+    .form-field{margin-bottom:20px}
+    .form-field label{display:block;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    .form-field select,.form-field input[type=file]{width:100%;background:#0a111b;border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;cursor:pointer;box-sizing:border-box}
+    .form-field select:focus,.form-field input[type=file]:focus{outline:none;border-color:var(--brand)}
+    .form-field .hint{font-size:11px;color:var(--muted);margin-top:5px}
+    .optional-badge{font-size:10px;background:rgba(255,255,255,.07);color:var(--muted);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+    /* file preview */
+    .file-preview{display:none;margin-top:8px;align-items:center;gap:8px;background:rgba(184,243,29,.05);border:1px solid rgba(184,243,29,.15);border-radius:8px;padding:8px 12px}
+    .file-preview.show{display:flex}
+    .file-preview svg{flex-shrink:0;color:var(--brand)}
+    .file-preview span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    /* submit button */
+    .kyc-submit-btn{width:100%;background:var(--brand);color:#000;font-weight:700;font-size:15px;border:none;border-radius:12px;padding:14px;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s}
+    .kyc-submit-btn:hover:not(:disabled){opacity:.85}
+    .kyc-submit-btn:disabled{opacity:.4;cursor:not-allowed}
+    .kyc-submit-err{font-size:13px;color:var(--danger);margin-top:10px;min-height:18px}
+
+    /* progress bar */
+    .kyc-progress-wrap{display:none;margin-top:14px}
+    .kyc-progress-wrap.show{display:block}
+    .kyc-progress-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .kyc-progress-bar{height:6px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+    .kyc-progress-fill{height:100%;background:var(--brand);border-radius:4px;transition:width .4s ease;width:0}
+
+    /* steps guide */
+    .kyc-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+    .kyc-step{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 14px;text-align:center}
+    .kyc-step-num{width:30px;height:30px;border-radius:50%;background:rgba(184,243,29,.1);color:var(--brand);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+    .kyc-step h4{font-size:12px;font-weight:700;margin:0 0 4px;color:var(--text)}
+    .kyc-step p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+
+    @media(max-width:480px){.kyc-steps{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body data-page="kyc">
+
+<template id="page-template">
+  <div class="kyc-wrap">
+
+    <!-- ── Status banner (rendered by JS) ─── -->
+    <div id="kycStatusBanner"></div>
+
+    <!-- ── How it works steps ─────────────── -->
+    <div class="kyc-steps" id="kycSteps">
+      <div class="kyc-step"><div class="kyc-step-num">1</div><h4>Upload ID</h4><p>Passport, national ID, or driver's license</p></div>
+      <div class="kyc-step"><div class="kyc-step-num">2</div><h4>Take a Selfie</h4><p>Clear photo of your face</p></div>
+      <div class="kyc-step"><div class="kyc-step-num">3</div><h4>Review</h4><p>Admin verifies within 24–48 hours</p></div>
+      <div class="kyc-step"><div class="kyc-step-num">4</div><h4>Withdraw</h4><p>Full withdrawal access unlocked</p></div>
+    </div>
+
+    <!-- ── Upload form ─────────────────────── -->
+    <div class="kyc-form" id="kycForm" style="display:none">
+      <h3 id="kycFormTitle">Submit KYC Documents</h3>
+
+      <!-- ID Type -->
+      <div class="form-field">
+        <label for="idType">ID Type</label>
+        <select id="idType">
+          <option value="">— Select document type —</option>
+          <option value="passport">International Passport</option>
+          <option value="national_id">National Identity Card (NIN)</option>
+          <option value="drivers_license">Driver's License</option>
+        </select>
+      </div>
+
+      <!-- Government ID upload -->
+      <div class="form-field">
+        <label for="idDocument">Government ID Document</label>
+        <input type="file" id="idDocument" accept=".jpg,.jpeg,.png,.pdf">
+        <div class="hint">JPG, PNG, or PDF — max 5 MB. Must show your name and photo clearly.</div>
+        <div class="file-preview" id="idPreview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span id="idFileName">No file selected</span>
+        </div>
+      </div>
+
+      <!-- Selfie upload -->
+      <div class="form-field">
+        <label for="selfieDocument">Selfie Photo</label>
+        <input type="file" id="selfieDocument" accept=".jpg,.jpeg,.png">
+        <div class="hint">JPG or PNG — max 5 MB. Hold your ID next to your face in the photo.</div>
+        <div class="file-preview" id="selfiePreview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="selfieFileName">No file selected</span>
+        </div>
+      </div>
+
+      <!-- Proof of address (optional) -->
+      <div class="form-field">
+        <label for="addressDocument">
+          Proof of Address
+          <span class="optional-badge">Optional</span>
+        </label>
+        <input type="file" id="addressDocument" accept=".jpg,.jpeg,.png,.pdf">
+        <div class="hint">Utility bill or bank statement dated within 3 months — max 5 MB.</div>
+        <div class="file-preview" id="addrPreview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span id="addrFileName">No file selected</span>
+        </div>
+      </div>
+
+      <div id="kycSubmitErr" class="kyc-submit-err"></div>
+
+      <!-- Progress -->
+      <div class="kyc-progress-wrap" id="kycProgressWrap">
+        <div class="kyc-progress-label" id="kycProgressLabel">Uploading…</div>
+        <div class="kyc-progress-bar"><div class="kyc-progress-fill" id="kycProgressFill"></div></div>
+      </div>
+
+      <button class="kyc-submit-btn" id="kycSubmitBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Submit for Verification
+      </button>
+    </div>
+
+  </div>
+</template>
+
+<script src="assets/js/betslip-store.js"></script>
+<script src="assets/js/betslip-ui.js"></script>
+<script src="assets/js/betslip.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  const API = 'http://127.0.0.1:3000/api/kyc';
+
+  function authHeaders(extra) {
+    const t = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(extra || {}) };
+  }
+
+  /* ── Status banner renderer ─────────────────────────────── */
+  const STATUS_META = {
+    not_started: {
+      cls:   'not_started',
+      icon:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 8v4M12 16h.01"/></svg>',
+      title: 'Verification Required',
+      text:  'Complete identity verification to unlock withdrawals. It takes less than 2 minutes.',
+    },
+    pending: {
+      cls:   'pending',
+      icon:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      title: 'Under Review',
+      text:  'Your documents are being reviewed. This usually takes 24–48 hours. We\'ll notify you as soon as it\'s done.',
+    },
+    verified: {
+      cls:   'verified',
+      icon:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      title: 'Identity Verified ✓',
+      text:  'Your account is fully verified. Withdrawals are unlocked.',
+    },
+    rejected: {
+      cls:   'rejected',
+      icon:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      title: 'Verification Rejected',
+      text:  'Your submission was not accepted. Please fix the issue and resubmit.',
+    },
+  };
+
+  function renderBanner(status, kyc) {
+    const el  = document.getElementById('kycStatusBanner');
+    const cfg = STATUS_META[status] || STATUS_META.not_started;
+    let extra = '';
+    if (status === 'rejected' && kyc?.rejection_reason) {
+      extra = `<div class="kyc-rejection-box"><strong>Reason:</strong> ${kyc.rejection_reason}</div>`;
+    }
+    el.innerHTML = `
+      <div class="kyc-status-banner ${cfg.cls}">
+        <div class="kyc-status-icon">${cfg.icon}</div>
+        <div class="kyc-status-text">
+          <h2>${cfg.title}</h2>
+          <p>${cfg.text}</p>
+          ${extra}
+          ${status === 'rejected' ? '<button class="btn-outline" id="resubmitBtn" style="margin-top:12px;padding:8px 18px;font-size:13px;font-weight:700;border:1px solid var(--brand);color:var(--brand);background:transparent;border-radius:10px;cursor:pointer">Resubmit Documents</button>' : ''}
+        </div>
+      </div>`;
+
+    if (status === 'rejected') {
+      document.getElementById('resubmitBtn')?.addEventListener('click', showForm);
+    }
+  }
+
+  function showForm(isResubmit) {
+    const formEl   = document.getElementById('kycForm');
+    const stepsEl  = document.getElementById('kycSteps');
+    const titleEl  = document.getElementById('kycFormTitle');
+    if (formEl)  formEl.style.display  = '';
+    if (stepsEl) stepsEl.style.display = 'none';
+    if (titleEl) titleEl.textContent   = isResubmit ? 'Resubmit KYC Documents' : 'Submit KYC Documents';
+  }
+
+  function hideForm() {
+    const formEl  = document.getElementById('kycForm');
+    const stepsEl = document.getElementById('kycSteps');
+    if (formEl)  formEl.style.display  = 'none';
+    if (stepsEl) stepsEl.style.display = '';
+  }
+
+  /* ── File input preview ──────────────────────────────────── */
+  function setupFilePreview(inputId, previewId, nameId) {
+    const input   = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+    const nameEl  = document.getElementById(nameId);
+    if (!input || !preview || !nameEl) return;
+
+    input.addEventListener('change', function () {
+      const file = this.files?.[0];
+      if (file) {
+        nameEl.textContent = file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+        preview.classList.add('show');
+      } else {
+        nameEl.textContent = 'No file selected';
+        preview.classList.remove('show');
+      }
+    });
+  }
+
+  /* ── Form submit ────────────────────────────────────────── */
+  function setupForm() {
+    setupFilePreview('idDocument',      'idPreview',     'idFileName');
+    setupFilePreview('selfieDocument',  'selfiePreview', 'selfieFileName');
+    setupFilePreview('addressDocument', 'addrPreview',   'addrFileName');
+
+    document.getElementById('kycSubmitBtn')?.addEventListener('click', async function () {
+      const errEl  = document.getElementById('kycSubmitErr');
+      const progW  = document.getElementById('kycProgressWrap');
+      const progF  = document.getElementById('kycProgressFill');
+      const progL  = document.getElementById('kycProgressLabel');
+
+      errEl.textContent = '';
+
+      const idType    = document.getElementById('idType')?.value;
+      const idFile    = document.getElementById('idDocument')?.files?.[0];
+      const selfie    = document.getElementById('selfieDocument')?.files?.[0];
+      const addrFile  = document.getElementById('addressDocument')?.files?.[0];
+
+      if (!idType)   { errEl.textContent = 'Please select an ID type.';           return; }
+      if (!idFile)   { errEl.textContent = 'Please upload your government ID.';   return; }
+      if (!selfie)   { errEl.textContent = 'Please upload your selfie photo.';    return; }
+
+      const MAX = 5 * 1024 * 1024;
+      if (idFile.size   > MAX) { errEl.textContent = 'ID document must be under 5 MB.';       return; }
+      if (selfie.size   > MAX) { errEl.textContent = 'Selfie photo must be under 5 MB.';      return; }
+      if (addrFile && addrFile.size > MAX) { errEl.textContent = 'Address document must be under 5 MB.'; return; }
+
+      this.disabled = true;
+      progW.classList.add('show');
+      progL.textContent = 'Uploading documents…';
+      progF.style.width = '20%';
+
+      const formData = new FormData();
+      formData.append('id_type',     idType);
+      formData.append('id_document', idFile);
+      formData.append('selfie',      selfie);
+      if (addrFile) formData.append('address_document', addrFile);
+
+      try {
+        progF.style.width = '60%';
+        const t = localStorage.getItem('token') || sessionStorage.getItem('token');
+        const r = await fetch(API + '/submit', {
+          method:  'POST',
+          headers: t ? { Authorization: 'Bearer ' + t } : {},
+          body:    formData,
+        });
+
+        progF.style.width = '90%';
+        const data = await r.json().catch(() => ({}));
+
+        if (r.ok && data.success) {
+          progF.style.width   = '100%';
+          progL.textContent   = 'Submitted!';
+          setTimeout(() => {
+            hideForm();
+            renderBanner('pending', null);
+          }, 800);
+        } else {
+          progW.classList.remove('show');
+          errEl.textContent = data.message || 'Submission failed. Please try again.';
+          this.disabled = false;
+        }
+      } catch (_) {
+        progW.classList.remove('show');
+        errEl.textContent = 'Cannot reach server. Make sure backend is running.';
+        this.disabled = false;
+      }
+    });
+  }
+
+  /* ── Load status and initialise page ────────────────────── */
+  async function init() {
+    try {
+      const t = localStorage.getItem('token') || sessionStorage.getItem('token');
+      const r = await fetch(API + '/status', {
+        headers: t ? { Authorization: 'Bearer ' + t } : {},
+      });
+
+      if (r.status === 401) {
+        renderBanner('not_started', null);
+        showForm(false);
+        setupForm();
+        return;
+      }
+
+      const data = await r.json().catch(() => ({}));
+      const status = data.status || 'not_started';
+
+      renderBanner(status, data.kyc);
+      setupForm();
+
+      /* Show form immediately for not_started */
+      if (status === 'not_started') showForm(false);
+      /* For rejected, form is shown via the Resubmit button */
+
+    } catch (_) {
+      renderBanner('not_started', null);
+      showForm(false);
+      setupForm();
+    }
+  }
+
+  /* ── Wait for page-template to be injected by app.js ────── */
+  function startWhenReady(maxFrames) {
+    let n = 0;
+    function check() {
+      if (document.getElementById('kycStatusBanner')) {
+        init();
+      } else if (++n < maxFrames) {
+        requestAnimationFrame(check);
+      }
+    }
+    requestAnimationFrame(check);
+  }
+
+  startWhenReady(120);
+})();
+</script>
+</body>
+</html>

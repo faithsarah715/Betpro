@@ -1,0 +1,878 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <title>Virtual Games · BETPRO</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+    <style>
+        .vg-section { display:none; margin-top:28px; }
+        .vg-section.active { display:block; }
+        .vg-back { display:inline-flex; align-items:center; gap:8px; margin-bottom:20px; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; color:var(--muted); font-size:13px; font-weight:700; cursor:pointer; }
+        .vg-back:hover { color:#fff; border-color:rgba(184,243,29,.3); }
+        .vg-match-list { display:grid; gap:10px; }
+        .vg-match { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; background:var(--surface-2); border:1px solid var(--line); border-radius:14px; }
+        .vg-teams { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700; }
+        .vg-vs { color:var(--muted); font-size:11px; font-weight:600; padding:0 6px; }
+        .vg-odds { display:flex; gap:8px; }
+        .vg-odd { display:flex; flex-direction:column; align-items:center; padding:8px 14px; background:var(--surface-3); border:1px solid var(--line); border-radius:10px; cursor:pointer; transition:.15s; min-width:52px; }
+        .vg-odd:hover { border-color:#d4ff00; background:rgba(212,255,0,.08); }
+        .vg-odd span { font-size:10px; color:var(--muted); font-weight:700; }
+        .vg-odd strong { font-size:14px; font-weight:800; color:#fff; }
+        .vg-league-title { font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:#7b8597; margin-bottom:12px; }
+        .virtual-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        .virtual-header h1 { margin:0; font-size:20px; font-weight:900; letter-spacing:-.3px; }
+        .next-round-btn { background:#d4ff00; color:#000; border:none; padding:10px 18px; border-radius:12px; font-weight:700; cursor:pointer; transition:transform .18s; }
+        .next-round-btn:hover { transform:translateY(-2px); }
+
+        /* ── Virtual Live TV ── */
+        .tv-screen { position:relative; border-radius:18px; overflow:hidden; background:#000; margin-bottom:18px; border:1px solid rgba(184,243,29,.22); box-shadow:0 0 50px rgba(0,0,0,.7),0 0 1px rgba(184,243,29,.25); }
+        .tv-scoreboard { display:flex; align-items:center; padding:12px 18px; background:rgba(0,0,0,.82); backdrop-filter:blur(10px); position:relative; border-bottom:1px solid rgba(255,255,255,.07); }
+        .tv-team-block { flex:1; }
+        .tv-team-block.home { text-align:left; }
+        .tv-team-block.away { text-align:right; }
+        .tv-team-name-label { font-size:11px; font-weight:800; color:#fff; letter-spacing:.3px; text-transform:uppercase; display:block; line-height:1.3; }
+        .tv-score-block { display:flex; align-items:center; gap:10px; padding:0 18px; }
+        .tv-score-num { font-size:38px; font-weight:900; color:#fff; line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 0 20px rgba(255,255,255,.3); }
+        .tv-score-sep { font-size:22px; color:rgba(255,255,255,.25); font-weight:300; }
+        .tv-clock-block { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:2px; }
+        .tv-clock { font-size:17px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; }
+        .tv-live-badge { display:flex; align-items:center; gap:4px; font-size:9px; font-weight:800; color:#ff4060; letter-spacing:1.5px; text-transform:uppercase; }
+        .tv-live-dot { width:5px; height:5px; background:#ff4060; border-radius:50%; animation:ldot 1s infinite; }
+        .tv-pitch { height:260px; position:relative; overflow:hidden; background:#2c7a38; }
+        .tv-ball { position:absolute; width:11px; height:11px; background:#fff; border-radius:50%; box-shadow:0 0 8px rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.4); transition:none; transform:translate(-50%,-50%); z-index:5; }
+        .tv-player { position:absolute; width:14px; height:14px; border-radius:50%; transform:translate(-50%,-50%); z-index:4; transition:left 1.3s ease,top 1.3s ease; box-shadow:0 2px 6px rgba(0,0,0,.55); border:2px solid rgba(0,0,0,.25); }
+        .tv-player.home { background:#d4ff00; }
+        .tv-player.away { background:#4a9eff; }
+        .tv-channel-bar { display:flex; align-items:center; justify-content:space-between; padding:7px 16px; background:rgba(0,0,0,.88); border-top:1px solid rgba(255,255,255,.06); }
+        .tv-channel-logo { font-size:9px; font-weight:900; letter-spacing:2.5px; color:#d4ff00; text-transform:uppercase; }
+        .tv-event-label { font-size:11px; font-weight:600; color:rgba(255,255,255,.65); max-width:60%; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tv-panels { display:grid; grid-template-columns:1fr 280px; gap:14px; margin-bottom:18px; }
+        .tv-commentary { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; height:180px; overflow-y:auto; }
+        .tv-commentary::-webkit-scrollbar { width:4px; } .tv-commentary::-webkit-scrollbar-thumb { background:var(--line); border-radius:2px; }
+        .tv-comment { padding:7px 0; font-size:12px; color:#8fa3b0; border-bottom:1px solid rgba(255,255,255,.04); line-height:1.5; }
+        .tv-comment:first-child { color:#c5d8e8; }
+        .tv-comment.goal { color:#d4ff00; font-weight:800; }
+        .tv-comment.card { color:#ffbd45; }
+        .tv-comment.red { color:#ff4060; }
+        .tv-comment:last-child { border:none; }
+        .tv-live-odds { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; }
+        .tv-odds-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+        .tv-odds-title { font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#7b8597; }
+        .tv-odds-tag { font-size:9px; font-weight:800; color:#d4ff00; letter-spacing:1px; text-transform:uppercase; opacity:0; transition:opacity .3s; }
+        .tv-odds-tag.show { opacity:1; }
+        .tv-odds-row { display:flex; gap:8px; }
+        .tv-odds-row .vg-odd { flex:1; }
+        @media(max-width:700px){ .tv-panels { grid-template-columns:1fr; } }
+    </style>
+</head>
+
+<body data-page="virtual">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="dashboard.html">
+                <span class="brand-mark">B</span>
+                <span>BET<span>PRO</span></span>
+            </a>
+
+            <div class="sidebar-section-title">Sportsbook</div>
+            <nav class="nav-list" aria-label="Sportsbook navigation">
+                <a class="nav-item" href="sports.html"><span>◉</span><span>Sports</span></a>
+                <button class="menu-item" id="footballMenu" onclick="toggleFootball()">
+                    <span>⚽</span>
+                    <span>Football</span>
+                </button>
+                <div id="footballSubmenu" class="submenu">
+                    <a href="football.html">🏴 Premier League</a>
+                    <a href="football.html">🇪🇸 La Liga</a>
+                    <a href="football.html">🇮🇹 Serie A</a>
+                    <a href="football.html">🇩🇪 Bundesliga</a>
+                    <a href="football.html">🇫🇷 Ligue 1</a>
+                </div>
+                <a class="nav-item" href="vfootball.html"><span>🎮</span><span>vFootball</span></a>
+                <a class="nav-item" href="efootball.html"><span>🕹️</span><span>eFootball</span></a>
+                <a class="nav-item" href="tennis.html"><span>🎾</span><span>Tennis</span></a>
+                <a class="nav-item" href="tabletennIs.html"><span>🏓</span><span>Table Tennis</span></a>
+                <a class="nav-item" href="darts.html"><span>🎯</span><span>Darts</span></a>
+                <a class="nav-item" href="icehockey.html"><span>🏒</span><span>Ice Hockey</span></a>
+                <a class="nav-item" href="americanfootball.html"><span>🏈</span><span>American Football</span></a>
+                <a class="nav-item" href="volleyball.html"><span>🏐</span><span>Volleyball</span></a>
+                <a class="nav-item" href="cricket.html"><span>🏏</span><span>Cricket</span></a>
+                <a class="nav-item" href="baseball.html"><span>⚾</span><span>Baseball</span></a>
+                <a class="nav-item" href="ebasketball.html"><span>🏀</span><span>eBasketball</span></a>
+                <a class="nav-item active" href="virtual.html"><span>🎲</span><span>Virtuals League</span></a>
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="support-card">
+                    <strong>Need a hand?</strong>
+                    <p>Our support team is available around the clock.</p>
+                    <a class="button secondary small full" href="support.html">Contact support</a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-button menu-toggle" aria-label="Open menu">☰</button>
+                    <div>
+                        <div class="page-kicker">Games</div>
+                        <h1 class="page-name">Virtual Games</h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <a class="balance" href="wallet.html">
+                        <small>Balance</small>
+                        <strong id="navBalance">NGN 0.00</strong>
+                    </a>
+                    <button class="icon-button" aria-label="Notifications" data-toast="You are all caught up.">♢</button>
+                    <a class="profile-chip" href="profile.html">
+                        <span class="avatar">LU</span>
+                        <div class="profile-meta">
+                            <strong>Linda User</strong>
+                        </div>
+                    </a>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- Game Hub (shown by default) -->
+                <div id="gameHub">
+                    <h1 style="color:#d4ff00;margin:0 0 4px;font-size:28px;letter-spacing:-.5px;">Virtual Games</h1>
+                    <p style="color:var(--muted);margin:0 0 24px;font-size:14px;">24/7 simulations — pick a game and start winning instantly.</p>
+
+                    <div class="games-grid">
+                        <div class="game-card" onclick="showGame('football')">
+                            <h3>⚽ Virtual Football</h3>
+                            <p>Play virtual football matches with real-time odds across top simulated leagues.</p>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                        <div class="game-card" onclick="showGame('basketball')">
+                            <h3>🏀 Virtual Basketball</h3>
+                            <p>Fast 5-minute virtual basketball games with live scores and instant results.</p>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                        <div class="game-card" onclick="showGame('tennis')">
+                            <h3>🎾 Virtual Tennis</h3>
+                            <p>Simulated tennis matches with set-by-set betting and instant payouts.</p>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                        <div class="game-card" onclick="showGame('racing')">
+                            <h3>🏇 Virtual Horse Racing</h3>
+                            <p>Place bets on virtual horse races. New race every 3 minutes, instant results.</p>
+                            <button class="play-btn">Play Now</button>
+                        </div>
+                        <div class="game-card" onclick="showGame('livetv')" style="border-color:rgba(255,64,96,.25);background:linear-gradient(135deg,var(--surface),#1a0d10);">
+                            <h3>📺 Virtual Live TV</h3>
+                            <p>Watch live virtual football broadcasts with real-time scores, commentary and in-play odds.</p>
+                            <button class="play-btn" style="background:#ff4060;">Watch Live</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Virtual Football Matches -->
+                <div id="game-football" class="vg-section">
+                    <div class="virtual-header">
+                        <h1>⚽ Virtual Football</h1>
+                        <button class="next-round-btn" onclick="nextRound()">Next Round →</button>
+                    </div>
+
+                    <div class="vg-back" onclick="showHub()">← Back to Games</div>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:18px;background:rgba(184,243,29,.07);border:1px solid rgba(184,243,29,.18);border-radius:12px;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span style="width:8px;height:8px;background:#b8f31d;border-radius:50%;box-shadow:0 0 0 4px rgba(184,243,29,.2);flex-shrink:0;animation:ldot 1.3s infinite"></span>
+                            <span style="font-size:12px;font-weight:700;color:#b8f31d;">Next Round Starts</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <div style="display:flex;flex-direction:column;align-items:center;padding:4px 10px;background:rgba(0,0,0,.3);border-radius:8px;">
+                                <strong id="cd-min" style="font-size:18px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums;">04</strong>
+                                <span style="font-size:8px;color:#7d9a80;font-weight:700;letter-spacing:.5px;text-transform:uppercase;">Min</span>
+                            </div>
+                            <span style="font-size:18px;font-weight:900;color:#4a6a50;">:</span>
+                            <div style="display:flex;flex-direction:column;align-items:center;padding:4px 10px;background:rgba(0,0,0,.3);border-radius:8px;">
+                                <strong id="cd-sec" style="font-size:18px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums;">30</strong>
+                                <span style="font-size:8px;color:#7d9a80;font-weight:700;letter-spacing:.5px;text-transform:uppercase;">Sec</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- league containers — filled dynamically by JS -->
+                    <div style="margin-bottom:20px">
+                        <div class="vg-league-title" id="epl-title"></div>
+                        <div class="vg-match-list" id="epl-matches"></div>
+                    </div>
+                    <div style="margin-bottom:20px">
+                        <div class="vg-league-title" id="laliga-title"></div>
+                        <div class="vg-match-list" id="laliga-matches"></div>
+                    </div>
+                    <div style="margin-bottom:20px">
+                        <div class="vg-league-title" id="bundesliga-title"></div>
+                        <div class="vg-match-list" id="bundesliga-matches"></div>
+                    </div>
+                    <div style="margin-bottom:20px">
+                        <div class="vg-league-title" id="seriea-title"></div>
+                        <div class="vg-match-list" id="seriea-matches"></div>
+                    </div>
+                    <div style="margin-bottom:20px">
+                        <div class="vg-league-title" id="ligue1-title"></div>
+                        <div class="vg-match-list" id="ligue1-matches"></div>
+                    </div>
+
+                </div>
+
+                <!-- Virtual Basketball Matches -->
+                <div id="game-basketball" class="vg-section">
+                    <div class="vg-back" onclick="showHub()">← Back to Games</div>
+                    <div class="vg-league-title">🏀 Virtual Basketball · Live Matches</div>
+                    <div class="vg-match-list">
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>Lakers</span><span class="vg-vs">VS</span><span>Warriors</span></div>
+                            <div class="vg-odds">
+                                <div class="vg-odd"><span>1</span><strong>1.92</strong></div>
+                                <div class="vg-odd"><span>2</span><strong>1.88</strong></div>
+                            </div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>Celtics</span><span class="vg-vs">VS</span><span>Heat</span></div>
+                            <div class="vg-odds">
+                                <div class="vg-odd"><span>1</span><strong>1.75</strong></div>
+                                <div class="vg-odd"><span>2</span><strong>2.05</strong></div>
+                            </div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>Bulls</span><span class="vg-vs">VS</span><span>Knicks</span></div>
+                            <div class="vg-odds">
+                                <div class="vg-odd"><span>1</span><strong>2.10</strong></div>
+                                <div class="vg-odd"><span>2</span><strong>1.72</strong></div>
+                            </div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>Nets</span><span class="vg-vs">VS</span><span>Bucks</span></div>
+                            <div class="vg-odds">
+                                <div class="vg-odd"><span>1</span><strong>2.30</strong></div>
+                                <div class="vg-odd"><span>2</span><strong>1.62</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Virtual Tennis Matches -->
+                <div id="game-tennis" class="vg-section">
+                    <div class="vg-back" onclick="showHub()">← Back to Games</div>
+                    <div class="vg-league-title">🎾 Virtual Tennis · Live Matches</div>
+                    <div class="vg-match-list">
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>Djokovic</span><span class="vg-vs">VS</span><span>Alcaraz</span></div>
+                            <div class="vg-odds">
+                                <div class="vg-odd"><span>1</span><strong>1.65</strong></div>
+                                <div class="vg-odd"><span>2</span><strong>2.20</strong></div>
+                            </div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>Medvedev</span><span class="vg-vs">VS</span><span>Sinner</span></div>
+                            <div class="vg-odds">
+                                <div class="vg-odd"><span>1</span><strong>1.90</strong></div>
+                                <div class="vg-odd"><span>2</span><strong>1.90</strong></div>
+                            </div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>Swiatek</span><span class="vg-vs">VS</span><span>Sabalenka</span></div>
+                            <div class="vg-odds">
+                                <div class="vg-odd"><span>1</span><strong>1.72</strong></div>
+                                <div class="vg-odd"><span>2</span><strong>2.08</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Virtual Horse Racing -->
+                <div id="game-racing" class="vg-section">
+                    <div class="vg-back" onclick="showHub()">← Back to Games</div>
+                    <div class="vg-league-title">🏇 Virtual Horse Racing · Race 1</div>
+                    <div class="vg-match-list">
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>🐴 Thunder Bolt</span></div>
+                            <div class="vg-odds"><div class="vg-odd"><span>Win</span><strong>3.50</strong></div></div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>🐴 Silver Arrow</span></div>
+                            <div class="vg-odds"><div class="vg-odd"><span>Win</span><strong>4.20</strong></div></div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>🐴 Dark Storm</span></div>
+                            <div class="vg-odds"><div class="vg-odd"><span>Win</span><strong>2.80</strong></div></div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>🐴 Golden Flash</span></div>
+                            <div class="vg-odds"><div class="vg-odd"><span>Win</span><strong>5.00</strong></div></div>
+                        </div>
+                        <div class="vg-match">
+                            <div class="vg-teams"><span>🐴 Night Rider</span></div>
+                            <div class="vg-odds"><div class="vg-odd"><span>Win</span><strong>6.50</strong></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Virtual Live TV -->
+                <div id="game-livetv" class="vg-section">
+                    <div class="virtual-header">
+                        <h1>📺 Virtual Live TV</h1>
+                    </div>
+                    <div class="vg-back" onclick="showHub()">← Back to Games</div>
+
+                    <!-- Broadcast Screen -->
+                    <div class="tv-screen">
+                        <!-- Scoreboard -->
+                        <div class="tv-scoreboard">
+                            <div class="tv-team-block home">
+                                <span class="tv-team-name-label" id="tv-home-name">—</span>
+                            </div>
+                            <div class="tv-score-block">
+                                <span class="tv-score-num" id="tv-home-score">0</span>
+                                <span class="tv-score-sep">–</span>
+                                <span class="tv-score-num" id="tv-away-score">0</span>
+                            </div>
+                            <div class="tv-team-block away">
+                                <span class="tv-team-name-label" id="tv-away-name">—</span>
+                            </div>
+                            <div class="tv-clock-block">
+                                <span class="tv-clock" id="tv-clock">0'</span>
+                                <span class="tv-live-badge"><span class="tv-live-dot"></span>LIVE</span>
+                            </div>
+                        </div>
+
+                        <!-- Pitch (SVG) -->
+                        <div class="tv-pitch" id="tv-pitch">
+                            <svg viewBox="0 0 620 260" preserveAspectRatio="none" width="100%" height="100%" style="position:absolute;inset:0;display:block;">
+                                <!-- Stripes -->
+                                <rect width="620" height="260" fill="#2c7a38"/>
+                                <rect x="0"   width="62" height="260" fill="#297335"/>
+                                <rect x="124" width="62" height="260" fill="#297335"/>
+                                <rect x="248" width="62" height="260" fill="#297335"/>
+                                <rect x="372" width="62" height="260" fill="#297335"/>
+                                <rect x="496" width="62" height="260" fill="#297335"/>
+                                <!-- Touchlines -->
+                                <rect x="18" y="18" width="584" height="224" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+                                <!-- Center line -->
+                                <line x1="310" y1="18" x2="310" y2="242" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+                                <!-- Center circle -->
+                                <circle cx="310" cy="130" r="44" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+                                <circle cx="310" cy="130" r="3.5" fill="rgba(255,255,255,.7)"/>
+                                <!-- Left penalty area -->
+                                <rect x="18" y="74" width="90" height="112" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
+                                <!-- Left 6-yard box -->
+                                <rect x="18" y="104" width="32" height="52" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+                                <!-- Left goal -->
+                                <rect x="10" y="113" width="8" height="34" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+                                <!-- Left penalty spot -->
+                                <circle cx="72" cy="130" r="2.5" fill="rgba(255,255,255,.6)"/>
+                                <!-- Right penalty area -->
+                                <rect x="512" y="74" width="90" height="112" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
+                                <!-- Right 6-yard box -->
+                                <rect x="570" y="104" width="32" height="52" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+                                <!-- Right goal -->
+                                <rect x="602" y="113" width="8" height="34" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+                                <!-- Right penalty spot -->
+                                <circle cx="548" cy="130" r="2.5" fill="rgba(255,255,255,.6)"/>
+                                <!-- Corner arcs -->
+                                <path d="M18 18 Q28 18 28 28" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+                                <path d="M602 18 Q602 28 592 28" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+                                <path d="M18 242 Q18 232 28 232" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+                                <path d="M602 242 Q592 242 592 232" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+                            </svg>
+                            <!-- Ball -->
+                            <div class="tv-ball" id="tv-ball" style="left:50%;top:50%"></div>
+                        </div>
+
+                        <!-- Channel bar -->
+                        <div class="tv-channel-bar">
+                            <span class="tv-channel-logo">BETPRO TV</span>
+                            <span class="tv-event-label" id="tv-event">Loading match...</span>
+                        </div>
+                    </div>
+
+                    <!-- Commentary + Live Odds side by side -->
+                    <div class="tv-panels">
+                        <div class="tv-commentary" id="tv-commentary"></div>
+
+                        <div class="tv-live-odds">
+                            <div class="tv-odds-hdr">
+                                <span class="tv-odds-title">In-Play Odds</span>
+                                <span class="tv-odds-tag" id="tv-odds-tag">● UPDATING</span>
+                            </div>
+                            <div class="tv-odds-row">
+                                <div class="vg-odd"><span>1</span><strong id="tv-odd-home">—</strong></div>
+                                <div class="vg-odd"><span>X</span><strong id="tv-odd-draw">—</strong></div>
+                                <div class="vg-odd"><span>2</span><strong id="tv-odd-away">—</strong></div>
+                            </div>
+                            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+                                <div style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#7b8597;margin-bottom:10px;">Match Stats</div>
+                                <div style="display:flex;flex-direction:column;gap:8px;" id="tv-stats"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        var roundNum = 28;
+        var leagueData = {
+            epl: { flag:'🏴', name:'English Premier League', teams:[
+                {n:'Man City',s:95},{n:'Arsenal',s:90},{n:'Liverpool',s:89},{n:'Chelsea',s:82},
+                {n:'Tottenham',s:80},{n:'Man United',s:78},{n:'Newcastle Utd',s:77},{n:'Aston Villa',s:76},
+                {n:'Brighton',s:73},{n:'West Ham Utd',s:68},{n:'Fulham',s:65},{n:'Brentford',s:65},
+                {n:'Nottm Forest',s:64},{n:'Crystal Palace',s:63},{n:'Wolves',s:63},{n:'Everton',s:62},
+                {n:'Bournemouth',s:62},{n:'Leicester City',s:60},{n:'Ipswich Town',s:58},{n:'Southampton',s:55}
+            ]},
+            laliga: { flag:'🇪🇸', name:'La Liga', teams:[
+                {n:'Real Madrid',s:96},{n:'Barcelona',s:93},{n:'Atletico Madrid',s:88},{n:'Athletic Bilbao',s:75},
+                {n:'Real Sociedad',s:74},{n:'Villarreal',s:74},{n:'Real Betis',s:72},{n:'Valencia',s:72},
+                {n:'Sevilla',s:71},{n:'Girona',s:68},{n:'Osasuna',s:67},{n:'Celta Vigo',s:65},
+                {n:'Mallorca',s:65},{n:'Rayo Vallecano',s:63},{n:'Getafe',s:63},{n:'Espanyol',s:62},
+                {n:'Las Palmas',s:60},{n:'Alaves',s:60},{n:'Valladolid',s:58},{n:'Leganes',s:57}
+            ]},
+            bundesliga: { flag:'🇩🇪', name:'Bundesliga', teams:[
+                {n:'Bayern Munich',s:95},{n:'Bayer Leverkusen',s:85},{n:'Dortmund',s:84},{n:'RB Leipzig',s:82},
+                {n:'Eintracht Frankfurt',s:76},{n:'VfB Stuttgart',s:75},{n:'SC Freiburg',s:72},{n:'Wolfsburg',s:70},
+                {n:'Hoffenheim',s:66},{n:'Gladbach',s:68},{n:'Werder Bremen',s:68},{n:'Union Berlin',s:65},
+                {n:'Mainz 05',s:65},{n:'Augsburg',s:62},{n:'Heidenheim',s:60},{n:'St. Pauli',s:60},
+                {n:'Holstein Kiel',s:58},{n:'Bochum',s:57}
+            ]},
+            seriea: { flag:'🇮🇹', name:'Serie A', teams:[
+                {n:'Inter Milan',s:90},{n:'Atalanta',s:84},{n:'Napoli',s:84},{n:'Juventus',s:83},
+                {n:'AC Milan',s:82},{n:'AS Roma',s:78},{n:'Lazio',s:76},{n:'Fiorentina',s:74},
+                {n:'Bologna',s:72},{n:'Torino',s:68},{n:'Monza',s:63},{n:'Udinese',s:63},
+                {n:'Genoa',s:62},{n:'Cagliari',s:62},{n:'Parma',s:61},{n:'Lecce',s:60},
+                {n:'Empoli',s:60},{n:'Como',s:60},{n:'Hellas Verona',s:59},{n:'Venezia',s:58}
+            ]},
+            ligue1: { flag:'🇫🇷', name:'Ligue 1', teams:[
+                {n:'PSG',s:96},{n:'Monaco',s:80},{n:'Marseille',s:78},{n:'Lille',s:76},
+                {n:'Lyon',s:75},{n:'Nice',s:72},{n:'Lens',s:72},{n:'Brest',s:70},
+                {n:'Rennes',s:70},{n:'Reims',s:66},{n:'Strasbourg',s:64},{n:'Toulouse',s:63},
+                {n:'Nantes',s:63},{n:'Auxerre',s:60},{n:'Le Havre',s:60},{n:'Montpellier',s:58},
+                {n:'Angers',s:57},{n:'Saint-Étienne',s:57}
+            ]}
+        };
+
+        function shuffle(arr) {
+            var a = arr.slice();
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var t = a[i]; a[i] = a[j]; a[j] = t;
+            }
+            return a;
+        }
+        function rOdd(min, max) { return (Math.random() * (max - min) + min).toFixed(2); }
+
+        function calcOdds(homeStr, awayStr) {
+            var diff = homeStr - awayStr;
+            var h, d, a;
+            if (diff >= 20) {
+                h = rOdd(1.10, 1.35); d = rOdd(5.00, 7.00); a = rOdd(8.00, 15.00);
+            } else if (diff >= 12) {
+                h = rOdd(1.35, 1.65); d = rOdd(4.00, 5.50); a = rOdd(5.00, 9.00);
+            } else if (diff >= 6) {
+                h = rOdd(1.65, 2.10); d = rOdd(3.20, 4.20); a = rOdd(3.20, 5.50);
+            } else if (diff > -6) {
+                h = rOdd(2.00, 2.80); d = rOdd(3.00, 3.80); a = rOdd(2.00, 2.80);
+            } else if (diff >= -12) {
+                h = rOdd(3.20, 5.50); d = rOdd(3.20, 4.20); a = rOdd(1.65, 2.10);
+            } else if (diff >= -20) {
+                h = rOdd(5.00, 9.00); d = rOdd(4.00, 5.50); a = rOdd(1.35, 1.65);
+            } else {
+                h = rOdd(8.00, 15.00); d = rOdd(5.00, 7.00); a = rOdd(1.10, 1.35);
+            }
+            return { home: h, draw: d, away: a };
+        }
+
+        function renderLeague(key) {
+            var d = leagueData[key];
+            var teams = shuffle(d.teams);
+            var pairs = Math.floor(teams.length / 2);
+            var titleEl = document.getElementById(key + '-title');
+            var listEl  = document.getElementById(key + '-matches');
+            if (!titleEl || !listEl) return;
+            titleEl.textContent = d.flag + ' ' + d.name + ' · Round ' + roundNum + ' · ' + pairs + ' Matches';
+            var html = '';
+            for (var i = 0; i + 1 < teams.length; i += 2) {
+                var home = teams[i], away = teams[i+1];
+                var odds = calcOdds(home.s, away.s);
+                html += '<div class="vg-match">' +
+                    '<div class="vg-teams"><span>' + home.n + '</span><span class="vg-vs">VS</span><span>' + away.n + '</span></div>' +
+                    '<div class="vg-odds">' +
+                        '<div class="vg-odd"><span>1</span><strong>' + odds.home + '</strong></div>' +
+                        '<div class="vg-odd"><span>X</span><strong>' + odds.draw + '</strong></div>' +
+                        '<div class="vg-odd"><span>2</span><strong>' + odds.away + '</strong></div>' +
+                    '</div></div>';
+            }
+            listEl.innerHTML = html;
+        }
+
+        function renderAllLeagues() { Object.keys(leagueData).forEach(renderLeague); }
+
+        /* ── Live TV Engine ── */
+        var tvMatch = { home:null, away:null, homeScore:0, awayScore:0, minute:0, timer:null, shots:[0,0], corners:[0,0] };
+
+        /* ════════════════════════════════════════════════════════
+           BALL-ON-PLAYER SIMULATION
+           Ball is always attached to a carrier. Passing = ball
+           travels from one player's rendered position to another.
+           ════════════════════════════════════════════════════════ */
+        var tvBall      = {x:50, y:50};   // rendered position
+        var tvAnimRAF   = null;
+        var tvCarrierIdx = 5;             // which player has the ball (home CM by default)
+        var tvPoss      = 0;              // 0=home, 1=away
+        var tvPassCD    = 90;             // frames until next pass
+
+        var TV_FORM = [
+            /* HOME (lime) — attacks RIGHT */
+            {t:0,r:'gk', bx:4,  by:50},
+            {t:0,r:'def',bx:22, by:20},{t:0,r:'def',bx:22,by:38},{t:0,r:'def',bx:22,by:62},{t:0,r:'def',bx:22,by:80},
+            {t:0,r:'mid',bx:45, by:20},{t:0,r:'mid',bx:45,by:38},{t:0,r:'mid',bx:45,by:62},{t:0,r:'mid',bx:45,by:80},
+            {t:0,r:'fwd',bx:68, by:37},{t:0,r:'fwd',bx:68,by:63},
+            /* AWAY (blue) — attacks LEFT */
+            {t:1,r:'gk', bx:96, by:50},
+            {t:1,r:'def',bx:78, by:20},{t:1,r:'def',bx:78,by:38},{t:1,r:'def',bx:78,by:62},{t:1,r:'def',bx:78,by:80},
+            {t:1,r:'mid',bx:55, by:20},{t:1,r:'mid',bx:55,by:38},{t:1,r:'mid',bx:55,by:62},{t:1,r:'mid',bx:55,by:80},
+            {t:1,r:'fwd',bx:32, by:37},{t:1,r:'fwd',bx:32,by:63}
+        ];
+        var tvPlayerEls = []; /* each: {el, t, r, bx, by, x, y, tx, ty} */
+
+        function tvInitPlayers() {
+            var pitch = document.getElementById('tv-pitch');
+            if (!pitch) return;
+            pitch.querySelectorAll('.tv-player').forEach(function(p){ p.remove(); });
+            tvPlayerEls = [];
+            TV_FORM.forEach(function(d) {
+                var el = document.createElement('div');
+                el.className = 'tv-player ' + (d.t === 0 ? 'home' : 'away');
+                el.style.left = d.bx + '%';
+                el.style.top  = d.by + '%';
+                pitch.appendChild(el);
+                tvPlayerEls.push({el:el, t:d.t, r:d.r, bx:d.bx, by:d.by, x:d.bx, y:d.by, tx:d.bx, ty:d.by});
+            });
+        }
+
+        /* Work out where each player should move to next */
+        function tvSetPlayerTargets() {
+            var carrier = tvPlayerEls[tvCarrierIdx] || tvPlayerEls[0];
+            var cx = carrier.x, cy = carrier.y;
+            tvPlayerEls.forEach(function(p, i) {
+                var jx = (Math.random()-0.5)*5, jy = (Math.random()-0.5)*6;
+                var isCarrier = (i === tvCarrierIdx);
+                /* ── Goalkeeper: locked to goal line, only slides up/down ── */
+                if (p.r === 'gk') {
+                    p.tx = p.t === 0 ? 4  + (Math.random()-0.5)*1.5
+                                     : 96 + (Math.random()-0.5)*1.5;
+                    /* Track ball carrier's y to stay aligned, clamped to goal box */
+                    p.ty = Math.max(37, Math.min(63, p.by + (cy - 50) * 0.55 + (Math.random()-0.5)*3));
+                    return;
+                }
+                /* ── Ball carrier: dribble toward goal ── */
+                if (isCarrier) {
+                    if (p.t === 0) { /* home dribbles right */
+                        p.tx = Math.max(p.bx-3, Math.min(92, cx + 5 + Math.random()*9));
+                        p.ty = Math.max(10, Math.min(90, cy + jy));
+                    } else {         /* away dribbles left */
+                        p.tx = Math.min(p.bx+3, Math.max(8,  cx - 5 - Math.random()*9));
+                        p.ty = Math.max(10, Math.min(90, cy + jy));
+                    }
+                    return;
+                }
+                /* ── Teammates without ball: make runs / create space ── */
+                if (p.t === tvPoss) {
+                    if (p.r === 'def') {
+                        /* Defenders hold line, push slightly when team is attacking */
+                        var push = (p.t===0 ? cx > 60 : cx < 40) ? (p.t===0?10:-10) : 0;
+                        p.tx = Math.max(p.t===0?12:58, Math.min(p.t===0?42:88, p.bx + push + jx));
+                        p.ty = Math.max(9, Math.min(91, p.by + (cy-p.by)*0.18 + jy));
+                    } else if (p.r === 'mid') {
+                        /* Midfielders spread wide to create passing lanes */
+                        var spreadY = cy > 50 ? p.by - 8 + jy : p.by + 8 + jy;
+                        p.tx = Math.max(28, Math.min(72, p.bx + (cx-p.bx)*0.38 + jx));
+                        p.ty = Math.max(9, Math.min(91, spreadY));
+                    } else {
+                        /* Forwards make diagonal runs into channels */
+                        var runDir = i % 2 === 0 ? -1 : 1;
+                        if (p.t === 0) {
+                            p.tx = Math.max(52, Math.min(93, cx > 50 ? cx + 4 + Math.random()*10 : p.bx + jx));
+                        } else {
+                            p.tx = Math.min(48, Math.max(7,  cx < 50 ? cx - 4 - Math.random()*10 : p.bx + jx));
+                        }
+                        p.ty = Math.max(12, Math.min(88, p.by + runDir*8 + jy));
+                    }
+                } else {
+                    /* ── Opposition: press toward ball carrier ── */
+                    var pressX, pressY;
+                    if (p.r === 'def') {
+                        /* Defenders drop into a compact block, track ball loosely */
+                        if (p.t === 0) pressX = Math.max(10, Math.min(40, p.bx + (cx<40?(cx-p.bx)*0.3:0) + jx));
+                        else           pressX = Math.max(60, Math.min(90, p.bx + (cx>60?(cx-p.bx)*0.3:0) + jx));
+                        pressY = Math.max(9, Math.min(91, p.by + (cy-p.by)*0.22 + jy));
+                    } else if (p.r === 'mid') {
+                        /* Midfielders hunt the ball */
+                        pressX = Math.max(25, Math.min(75, p.bx + (cx-p.bx)*0.44 + jx));
+                        pressY = Math.max(9,  Math.min(91, p.by + (cy-p.by)*0.44 + jy));
+                    } else {
+                        /* Forwards press high to win ball back */
+                        if (p.t === 0) pressX = Math.max(42, Math.min(80, p.bx + (cx-p.bx)*0.36 + jx));
+                        else           pressX = Math.max(20, Math.min(58, p.bx + (cx-p.bx)*0.36 + jx));
+                        pressY = Math.max(10, Math.min(90, p.by + (cy-p.by)*0.36 + jy));
+                    }
+                    p.tx = pressX;
+                    p.ty = pressY;
+                }
+            });
+        }
+
+        /* Receiver index while ball is in flight — null when no pass active */
+        var tvPassTarget = null; /* index into tvPlayerEls */
+        var TV_BALL_SPEED = 1.8; /* % of pitch per frame (~60fps) */
+
+        function moveBallToPlayer(player) {
+            tvBall.x = player.x;
+            tvBall.y = player.y;
+        }
+
+        function tvDoPass() {
+            if (tvPassTarget !== null) return; /* pass already in flight */
+            var carrier = tvPlayerEls[tvCarrierIdx];
+            if (!carrier) return;
+            var opts = [];
+            tvPlayerEls.forEach(function(p, i) {
+                if (p.t !== carrier.t || i === tvCarrierIdx) return;
+                if (p.r === 'gk' && Math.random() > 0.1) return;
+                var dx = p.x - carrier.x, dy = p.y - carrier.y;
+                var fwd = carrier.t === 0 ? dx : -dx;
+                var dist = Math.sqrt(dx*dx + dy*dy);
+                var score = fwd * 0.6 - Math.abs(dist - 28) * 0.25 + Math.random() * 18;
+                opts.push({i:i, score:score});
+            });
+            if (!opts.length) return;
+            opts.sort(function(a,b){ return b.score - a.score; });
+            tvPassTarget = opts[Math.min(Math.floor(Math.random()*3), opts.length-1)].i;
+        }
+
+        /* rAF loop — runs at 60fps */
+        function tvAnimFrame() {
+            /* 1. Move all players toward their targets */
+            tvPlayerEls.forEach(function(p) {
+                p.x += (p.tx - p.x) * 0.055;
+                p.y += (p.ty - p.y) * 0.055;
+                p.el.style.left = p.x + '%';
+                p.el.style.top  = p.y + '%';
+            });
+
+            /* 2. Ball position */
+            if (tvPassTarget !== null) {
+                /* Ball in flight — move at constant speed toward receiver's live position */
+                var receiver = tvPlayerEls[tvPassTarget];
+                var dx = receiver.x - tvBall.x;
+                var dy = receiver.y - tvBall.y;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 1.8) {
+                    /* Arrived — give possession to receiver */
+                    tvCarrierIdx = tvPassTarget;
+                    tvPoss = tvPlayerEls[tvCarrierIdx].t;
+                    tvPassTarget = null;
+                    moveBallToPlayer(tvPlayerEls[tvCarrierIdx]);
+                    tvSetPlayerTargets();
+                    tvPassCD = 72 + Math.floor(Math.random() * 96);
+                } else {
+                    tvBall.x += (dx / dist) * TV_BALL_SPEED;
+                    tvBall.y += (dy / dist) * TV_BALL_SPEED;
+                }
+            } else {
+                /* No pass in flight — ball is exactly on carrier */
+                var c = tvPlayerEls[tvCarrierIdx];
+                if (c) moveBallToPlayer(c);
+                tvPassCD--;
+                if (tvPassCD <= 0) tvDoPass();
+            }
+
+            var ball = document.getElementById('tv-ball');
+            if (ball) { ball.style.left = tvBall.x + '%'; ball.style.top = tvBall.y + '%'; }
+            tvAnimRAF = requestAnimationFrame(tvAnimFrame);
+        }
+        var tvPool = [
+            {n:'Man City',s:95},{n:'Real Madrid',s:96},{n:'Bayern Munich',s:95},{n:'PSG',s:96},
+            {n:'Arsenal',s:90},{n:'Inter Milan',s:90},{n:'Barcelona',s:93},{n:'Liverpool',s:89},
+            {n:'Bayer Leverkusen',s:85},{n:'Dortmund',s:84},{n:'Atletico Madrid',s:88},{n:'Napoli',s:84},
+            {n:'Chelsea',s:82},{n:'AC Milan',s:82},{n:'RB Leipzig',s:82},{n:'Juventus',s:83},
+            {n:'Tottenham',s:80},{n:'Monaco',s:80},{n:'Atalanta',s:84},{n:'AS Roma',s:78},
+            {n:'Marseille',s:78},{n:'Newcastle Utd',s:77},{n:'Aston Villa',s:76},{n:'Fiorentina',s:74},
+            {n:'Villarreal',s:74},{n:'Athletic Bilbao',s:75},{n:'Real Sociedad',s:74},{n:'Eintracht Frankfurt',s:76},
+            {n:'Brighton',s:73},{n:'SC Freiburg',s:72},{n:'Sevilla',s:71},{n:'Lens',s:72},
+            {n:'Reims',s:66},{n:'Everton',s:62},{n:'Mallorca',s:65},{n:'Getafe',s:63},
+            {n:'Leicester City',s:60},{n:'Bochum',s:57},{n:'Southampton',s:55},{n:'Venezia',s:58}
+        ];
+
+        function startLiveMatch() {
+            clearInterval(tvMatch.timer);
+            if (tvAnimRAF) { cancelAnimationFrame(tvAnimRAF); tvAnimRAF = null; }
+            var pool = shuffle(tvPool.slice());
+            tvMatch.home = pool[0]; tvMatch.away = pool[1];
+            tvMatch.homeScore = 0; tvMatch.awayScore = 0; tvMatch.minute = 0;
+            tvMatch.shots = [0,0]; tvMatch.corners = [0,0];
+            document.getElementById('tv-home-name').textContent = tvMatch.home.n;
+            document.getElementById('tv-away-name').textContent = tvMatch.away.n;
+            document.getElementById('tv-home-score').textContent = '0';
+            document.getElementById('tv-away-score').textContent = '0';
+            document.getElementById('tv-clock').textContent = "0'";
+            document.getElementById('tv-event').textContent = 'Kick Off!';
+            document.getElementById('tv-commentary').innerHTML = '';
+            tvAddComment('🏟️ Kick Off! ' + tvMatch.home.n + ' vs ' + tvMatch.away.n, '');
+            tvUpdateOdds(); tvUpdateStats();
+            /* Build players, home centre-mid starts with ball */
+            tvInitPlayers();
+            tvCarrierIdx = 17; /* away (blue) central midfielder */
+            tvPoss = 1; tvPassTarget = null;
+            tvBall.x = tvPlayerEls[tvCarrierIdx].x;
+            tvBall.y = tvPlayerEls[tvCarrierIdx].y;
+            tvPassCD = 90;
+            tvSetPlayerTargets();
+            tvAnimRAF = requestAnimationFrame(tvAnimFrame);
+            tvMatch.timer = setInterval(tvTick, 1800);
+        }
+
+        function tvTick() {
+            tvMatch.minute++;
+            if (tvMatch.minute === 45) {
+                document.getElementById('tv-clock').textContent = "45'";
+                tvAddComment('⏸️ Half Time · ' + tvMatch.home.n + ' ' + tvMatch.homeScore + ' – ' + tvMatch.awayScore + ' ' + tvMatch.away.n, '');
+                document.getElementById('tv-event').textContent = 'Half Time';
+                return;
+            }
+            if (tvMatch.minute > 90) {
+                clearInterval(tvMatch.timer);
+                if (tvAnimRAF) { cancelAnimationFrame(tvAnimRAF); tvAnimRAF = null; }
+                document.getElementById('tv-clock').textContent = 'FT';
+                document.getElementById('tv-event').textContent = 'Full Time';
+                tvAddComment('🏁 Full Time! ' + tvMatch.home.n + ' ' + tvMatch.homeScore + ' – ' + tvMatch.awayScore + ' ' + tvMatch.away.n, '');
+                return;
+            }
+            document.getElementById('tv-clock').textContent = tvMatch.minute + "'";
+            var sd = tvMatch.home.s - tvMatch.away.s;
+            var hgp = Math.max(0.006, Math.min(0.024, 0.014 + sd * 0.00035));
+            var agp = Math.max(0.006, Math.min(0.024, 0.014 - sd * 0.00035));
+            var r = Math.random();
+            if (r < hgp) {
+                tvMatch.homeScore++; tvMatch.shots[0]++;
+                document.getElementById('tv-home-score').textContent = tvMatch.homeScore;
+                tvAddComment('⚽ GOAL! ' + tvMatch.home.n + '! ' + tvMatch.minute + "' — " + tvMatch.homeScore + '–' + tvMatch.awayScore, 'goal');
+                document.getElementById('tv-event').textContent = '⚽ GOAL! ' + tvMatch.home.n;
+                /* Away GK takes kick-off after conceding */
+                tvPassTarget = null; tvCarrierIdx = 11; tvPoss = 1; tvPassCD = 150; tvSetPlayerTargets();
+                tvUpdateOdds(); tvUpdateStats();
+            } else if (r < hgp + agp) {
+                tvMatch.awayScore++; tvMatch.shots[1]++;
+                document.getElementById('tv-away-score').textContent = tvMatch.awayScore;
+                tvAddComment('⚽ GOAL! ' + tvMatch.away.n + '! ' + tvMatch.minute + "' — " + tvMatch.homeScore + '–' + tvMatch.awayScore, 'goal');
+                document.getElementById('tv-event').textContent = '⚽ GOAL! ' + tvMatch.away.n;
+                /* Away (blue) midfielder takes kick-off after conceding */
+                tvPassTarget = null; tvCarrierIdx = 17; tvPoss = 1; tvPassCD = 150; tvSetPlayerTargets();
+                tvUpdateOdds(); tvUpdateStats();
+            } else if (r < hgp + agp + 0.018) {
+                var ct = Math.random() < 0.5 ? tvMatch.home.n : tvMatch.away.n;
+                tvAddComment('🟨 Yellow Card · ' + ct + ' · ' + tvMatch.minute + "'", 'card');
+                document.getElementById('tv-event').textContent = '🟨 Yellow Card · ' + ct;
+            } else if (r < hgp + agp + 0.021) {
+                var rt = Math.random() < 0.5 ? tvMatch.home.n : tvMatch.away.n;
+                tvAddComment('🟥 Red Card! ' + rt + ' · ' + tvMatch.minute + "'", 'red');
+                document.getElementById('tv-event').textContent = '🟥 Red Card! ' + rt;
+            } else if (r < hgp + agp + 0.058) {
+                var isHome = Math.random() < 0.5;
+                var st = isHome ? tvMatch.home.n : tvMatch.away.n;
+                if (isHome) tvMatch.shots[0]++; else tvMatch.shots[1]++;
+                var sv = ['Shot saved!','Hits the post!','Header over!','Chance blocked!','Goes wide!'];
+                tvAddComment('🎯 ' + st + ' · ' + sv[Math.floor(Math.random()*sv.length)] + ' ' + tvMatch.minute + "'", '');
+                document.getElementById('tv-event').textContent = '🎯 ' + st;
+                tvUpdateStats();
+            } else if (r < hgp + agp + 0.09) {
+                var isHC = Math.random() < 0.5;
+                var corTeam = isHC ? tvMatch.home.n : tvMatch.away.n;
+                if (isHC) tvMatch.corners[0]++; else tvMatch.corners[1]++;
+                tvAddComment('🚩 Corner kick · ' + corTeam + ' · ' + tvMatch.minute + "'", '');
+                tvUpdateStats();
+            }
+        }
+
+        function tvAddComment(text, type) {
+            var el = document.getElementById('tv-commentary');
+            var div = document.createElement('div');
+            div.className = 'tv-comment' + (type ? ' ' + type : '');
+            div.textContent = text;
+            el.insertBefore(div, el.firstChild);
+            while (el.children.length > 12) el.removeChild(el.lastChild);
+        }
+
+        function tvUpdateOdds() {
+            var sc = tvMatch.homeScore - tvMatch.awayScore;
+            var eff = tvMatch.home.s + sc * 9;
+            var odds = calcOdds(eff, tvMatch.away.s);
+            document.getElementById('tv-odd-home').textContent = odds.home;
+            document.getElementById('tv-odd-draw').textContent = odds.draw;
+            document.getElementById('tv-odd-away').textContent = odds.away;
+            var tag = document.getElementById('tv-odds-tag');
+            if (tag) { tag.classList.remove('show'); void tag.offsetWidth; tag.classList.add('show'); setTimeout(function(){ tag.classList.remove('show'); }, 2200); }
+        }
+
+        function tvUpdateStats() {
+            var el = document.getElementById('tv-stats');
+            if (!el) return;
+            function statRow(label, h, a) {
+                return '<div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">' +
+                    '<span style="flex:0 0 22px;text-align:right;font-weight:700;color:#fff;">' + h + '</span>' +
+                    '<span style="flex:1;text-align:center;font-size:10px;letter-spacing:.5px;">' + label + '</span>' +
+                    '<span style="flex:0 0 22px;text-align:left;font-weight:700;color:#fff;">' + a + '</span></div>';
+            }
+            el.innerHTML = statRow('Goals', tvMatch.homeScore, tvMatch.awayScore) +
+                           statRow('Shots', tvMatch.shots[0], tvMatch.shots[1]) +
+                           statRow('Corners', tvMatch.corners[0], tvMatch.corners[1]);
+        }
+
+        function newLiveMatch() { startLiveMatch(); }
+
+        function showGame(id) {
+            document.getElementById('gameHub').style.display = 'none';
+            document.querySelectorAll('.vg-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('game-' + id).classList.add('active');
+            if (id === 'football') renderAllLeagues();
+            if (id === 'livetv') startLiveMatch();
+        }
+        function showHub() {
+            document.getElementById('gameHub').style.display = 'block';
+            document.querySelectorAll('.vg-section').forEach(s => s.classList.remove('active'));
+        }
+
+        var roundTotal = 5 * 60;
+        var roundRemaining = roundTotal;
+        function tick() {
+            roundRemaining--;
+            if (roundRemaining < 0) roundRemaining = roundTotal;
+            var m = Math.floor(roundRemaining / 60);
+            var s = roundRemaining % 60;
+            var mEl = document.getElementById('cd-min');
+            var sEl = document.getElementById('cd-sec');
+            if (mEl) mEl.textContent = String(m).padStart(2, '0');
+            if (sEl) sEl.textContent = String(s).padStart(2, '0');
+        }
+        setInterval(tick, 1000);
+
+        function nextRound() {
+            roundNum++;
+            renderAllLeagues();
+            roundRemaining = roundTotal;
+            tick();
+        }
+    </script>
+</body>
+</html>

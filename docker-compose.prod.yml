@@ -1,0 +1,92 @@
+# ── BETPRO docker-compose.prod.yml ───────────────────────────────
+# Production overrides. Merge with base:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Or use the deploy.sh script which does this automatically.
+# ─────────────────────────────────────────────────────────────────
+name: betpro
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE:      ${MYSQL_DATABASE:-betpro_db}
+      MYSQL_USER:          ${MYSQL_USER:-betpro}
+      MYSQL_PASSWORD:      ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/betpro.cnf:ro
+      - ./backend/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    # Do NOT expose MySQL port externally in production
+    expose:
+      - "3306"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  backend:
+    image: ${REGISTRY:-ghcr.io}/${REPO_OWNER}/betpro-backend:${IMAGE_TAG:-latest}
+    restart: always
+    env_file: /opt/betpro/.env
+    environment:
+      NODE_ENV: production
+      DB_HOST:  mysql
+      DB_PORT:  "3306"
+    volumes:
+      - /opt/betpro/uploads:/app/uploads
+      - /opt/betpro/backups:/app/backups
+      - /opt/betpro/logs:/app/logs
+    # Only expose internally (nginx proxies to this)
+    expose:
+      - "3000"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 512M
+        reservations:
+          memory: 256M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  frontend:
+    image: ${REGISTRY:-ghcr.io}/${REPO_OWNER}/betpro-frontend:${IMAGE_TAG:-latest}
+    restart: always
+    environment:
+      API_BASE_URL:     /api
+      UPLOADS_BASE_URL: /uploads
+    # Only expose internally (host nginx proxies to this)
+    expose:
+      - "80"
+    ports:
+      - "127.0.0.1:8080:80"   # Bind to localhost only
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

@@ -1,0 +1,290 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gateway Payments · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .sum-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .sum-label { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .sum-val   { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+    .sv-brand  { color: var(--accent); }
+    .sv-green  { color: var(--success); }
+    .sv-red    { color: var(--danger); }
+    .sv-warn   { color: var(--warn); }
+
+    /* Gateway badge */
+    .gw-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px; font-weight: 700;
+    }
+    .gw-paystack    { background: rgba(0,200,150,.1);  color: #00C896; }
+    .gw-flutterwave { background: rgba(255,102,52,.1); color: #FF6634; }
+
+    /* Status badge */
+    .ps-success   { background: rgba(74,222,128,.1);  color: #4ade80; }
+    .ps-pending   { background: rgba(251,191,36,.1);  color: #fbbf24; }
+    .ps-failed    { background: rgba(248,113,113,.1); color: #f87171; }
+    .ps-cancelled { background: rgba(148,163,184,.1); color: #94a3b8; }
+
+    .td-mono { font-family: monospace; font-size: 11px; color: var(--muted); }
+
+    @media (max-width: 768px) {
+      .summary-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html"><div class="admin-brand-mark">B</div><div class="admin-brand-text">BET<span>PRO</span></div><span class="admin-brand-badge">Admin</span></a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Matches &amp; Odds</a>
+      <a href="bets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>Bets</a>
+      <a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement History</a><a href="affiliates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a><a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC Verification</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deposits</a>
+      <a href="withdrawals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Withdrawals</a>
+      <a href="transactions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>Transactions</a>
+      <a href="payments.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Gateway Payments</a>
+      <span class="nav-section">System</span>
+      <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>System Health</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div><div class="topbar-kicker">BETPRO Admin</div><div class="topbar-title">Gateway Payments</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-chip"><div class="admin-avatar" id="adminAv">A</div><span class="admin-chip-name" id="adminName">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div><h1>Gateway Payments</h1><p id="payCount">Loading…</p></div>
+        <button class="btn-primary" id="refreshBtn" style="display:flex;align-items:center;gap:6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-row">
+        <div class="sum-card"><div class="sum-label">Total</div><div class="sum-val sv-brand" id="sumTotal">—</div></div>
+        <div class="sum-card"><div class="sum-label">Successful</div><div class="sum-val sv-green" id="sumSuccess">—</div></div>
+        <div class="sum-card"><div class="sum-label">Total Credited</div><div class="sum-val" id="sumCredited">—</div></div>
+        <div class="sum-card"><div class="sum-label">Failed / Cancelled</div><div class="sum-val sv-red" id="sumFailed">—</div></div>
+      </div>
+
+      <div class="err-bar" id="errBar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="errMsg">Could not load payments.</span>
+        <button class="retry" id="retryBtn">Retry</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></span>
+          <input class="search-input" id="searchInput" placeholder="Search by user, email or reference…">
+        </div>
+        <select class="filter-select" id="statusFilter">
+          <option value="all">All Statuses</option>
+          <option value="success">Successful</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select class="filter-select" id="gatewayFilter">
+          <option value="all">All Gateways</option>
+          <option value="paystack">Paystack</option>
+          <option value="flutterwave">Flutterwave</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Gateway</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Reference</th>
+                <th>Date</th>
+                <th>Processed</th>
+              </tr>
+            </thead>
+            <tbody id="payTbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(() => {
+  'use strict';
+  const token = localStorage.getItem('adminToken');
+  if (!token) { window.location.href = 'login.html'; }
+  const adminEmail = localStorage.getItem('adminEmail') || 'admin@betpro.com';
+  document.getElementById('adminAv').textContent   = adminEmail[0].toUpperCase();
+  document.getElementById('adminName').textContent = adminEmail;
+
+  const API = 'http://127.0.0.1:3000/api/admin';
+  const api = async (path, opts = {}) => {
+    const res = await fetch(`${API}${path}`, { ...opts, headers: { 'Content-Type':'application/json','Authorization':`Bearer ${token}`,...(opts.headers||{}) } });
+    if (res.status === 401) { localStorage.removeItem('adminToken'); window.location.href = 'login.html'; }
+    return res.json();
+  };
+
+  const esc    = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const money  = v => '₦' + new Intl.NumberFormat('en-NG',{minimumFractionDigits:2}).format(Number(v)||0);
+  const fmtDate= d => d ? new Date(d).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+
+  document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem('adminToken'); window.location.href='login.html'; });
+
+  let allPay = []; let page = 1; const PER = 25;
+
+  function gwBadge(gw) {
+    if (gw === 'paystack')    return `<span class="gw-badge gw-paystack">Paystack</span>`;
+    if (gw === 'flutterwave') return `<span class="gw-badge gw-flutterwave">Flutterwave</span>`;
+    return `<span class="gw-badge">${esc(gw)}</span>`;
+  }
+
+  function statusBadge(s) {
+    const map = {
+      success:   ['badge ps-success',   'Success'],
+      pending:   ['badge ps-pending',   'Pending'],
+      failed:    ['badge ps-failed',    'Failed'],
+      cancelled: ['badge ps-cancelled', 'Cancelled'],
+    };
+    const [cls, label] = map[s] || ['badge', esc(s)];
+    return `<span class="${cls}">${label}</span>`;
+  }
+
+  function getFiltered() {
+    const q  = document.getElementById('searchInput').value.trim().toLowerCase();
+    const sf = document.getElementById('statusFilter').value;
+    const gf = document.getElementById('gatewayFilter').value;
+    return allPay.filter(p => {
+      if (sf !== 'all' && p.status  !== sf) return false;
+      if (gf !== 'all' && p.gateway !== gf) return false;
+      if (q && !`${p.full_name||''} ${p.email||''} ${p.reference||''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function updateSummary(payments) {
+    const success = payments.filter(p => p.status === 'success');
+    const failed  = payments.filter(p => p.status === 'failed' || p.status === 'cancelled');
+    const credited= success.reduce((s,p) => s + Number(p.amount), 0);
+    document.getElementById('sumTotal').textContent   = payments.length;
+    document.getElementById('sumSuccess').textContent = success.length;
+    document.getElementById('sumCredited').textContent= money(credited);
+    document.getElementById('sumFailed').textContent  = failed.length;
+  }
+
+  function render() {
+    const filtered = getFiltered();
+    const pages = Math.max(1, Math.ceil(filtered.length / PER));
+    if (page > pages) page = 1;
+    const slice = filtered.slice((page-1)*PER, page*PER);
+    document.getElementById('payCount').textContent = `${filtered.length} payment${filtered.length!==1?'s':''}`;
+
+    const tbody = document.getElementById('payTbody');
+    if (!slice.length) {
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="26" height="26"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></div><h3>No payments found</h3></div></td></tr>`;
+      document.getElementById('pagination').innerHTML = '';
+      return;
+    }
+
+    tbody.innerHTML = slice.map(p => `
+      <tr>
+        <td class="td-mono">#${p.id}</td>
+        <td>
+          <div style="font-weight:700">${esc(p.full_name||'—')}</div>
+          <div class="td-mono">${esc(p.email||'—')}</div>
+        </td>
+        <td>${gwBadge(p.gateway)}</td>
+        <td style="font-size:14px;font-weight:800;color:${p.status==='success'?'var(--success)':'var(--text)'}">${money(p.amount)}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td class="td-mono" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.reference)}">${esc(p.reference)}</td>
+        <td style="font-size:11px;color:var(--muted)">${fmtDate(p.created_at)}</td>
+        <td style="font-size:11px;color:var(--muted)">${fmtDate(p.processed_at)}</td>
+      </tr>`).join('');
+
+    if (pages <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+    let pg = `<button class="pg-btn" onclick="goPg(${page-1})" ${page===1?'disabled':''}>‹</button>`;
+    for (let i=1;i<=pages;i++) pg += `<button class="pg-btn${i===page?' active':''}" onclick="goPg(${i})">${i}</button>`;
+    pg += `<button class="pg-btn" onclick="goPg(${page+1})" ${page===pages?'disabled':''}>›</button>`;
+    document.getElementById('pagination').innerHTML = pg;
+  }
+
+  window.goPg = n => { page = n; render(); };
+
+  const load = async () => {
+    document.getElementById('errBar').classList.remove('visible');
+    document.getElementById('refreshBtn').disabled = true;
+    try {
+      const sf = document.getElementById('statusFilter').value;
+      const gf = document.getElementById('gatewayFilter').value;
+      let q = '';
+      if (sf !== 'all') q += `&status=${encodeURIComponent(sf)}`;
+      if (gf !== 'all') q += `&gateway=${encodeURIComponent(gf)}`;
+      const data = await api(`/payments?limit=500${q}`);
+      if (!data.success) throw new Error(data.message);
+      allPay = data.payments || [];
+      updateSummary(allPay);
+      render();
+    } catch (err) {
+      document.getElementById('errMsg').textContent = err.message || 'Could not load payments.';
+      document.getElementById('errBar').classList.add('visible');
+    } finally {
+      document.getElementById('refreshBtn').disabled = false;
+    }
+  };
+
+  document.getElementById('retryBtn').addEventListener('click', load);
+  document.getElementById('refreshBtn').addEventListener('click', load);
+  document.getElementById('searchInput').addEventListener('input', () => { page=1; render(); });
+  document.getElementById('statusFilter').addEventListener('change', () => { page=1; load(); });
+  document.getElementById('gatewayFilter').addEventListener('change', () => { page=1; load(); });
+
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BETPRO Admin - Leagues</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0f172a;
+display:flex;
+color:white;
+}
+
+.sidebar{
+width:240px;
+background:#162336;
+height:100vh;
+padding:20px;
+}
+
+.logo{
+font-size:26px;
+font-weight:bold;
+color:#d4ff00;
+margin-bottom:30px;
+}
+
+.sidebar a{
+display:block;
+padding:14px;
+text-decoration:none;
+color:white;
+border-radius:10px;
+margin-bottom:8px;
+}
+
+.sidebar a:hover{
+background:#22334c;
+}
+
+.main{
+flex:1;
+padding:30px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+button{
+background:#d4ff00;
+border:none;
+padding:14px 20px;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:#162336;
+border-radius:15px;
+overflow:hidden;
+}
+
+th{
+background:#22334c;
+padding:18px;
+}
+
+td{
+padding:16px;
+text-align:center;
+border-top:1px solid #24344d;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+
+BETPRO ADMIN
+
+</div>
+
+<a href="index.html">📊 Dashboard</a>
+
+<a href="matches.html">⚽ Matches</a>
+
+<a href="leagues.html">🏆 Leagues</a>
+
+</div>
+
+<div class="main">
+
+<div class="header">
+
+<h1>League Management</h1>
+
+<button>
+
++ Add League
+
+</button>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>League</th>
+
+<th>Country</th>
+
+<th>Matches</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td>Premier League</td>
+
+<td>England</td>
+
+<td>20</td>
+
+</tr>
+
+<tr>
+
+<td>La Liga</td>
+
+<td>Spain</td>
+
+<td>20</td>
+
+</tr>
+
+<tr>
+
+<td>Serie A</td>
+
+<td>Italy</td>
+
+<td>20</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</body>
+
+</html>

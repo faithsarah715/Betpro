@@ -1,0 +1,13 @@
+{
+  "name": "betpro",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npm run start --prefix backend",
+    "dev": "npm run dev --prefix backend",
+    "install:backend": "npm install --prefix backend"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0"
+  }
+}

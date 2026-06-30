@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud Detection · Admin · BETPRO</title>
+<link rel="stylesheet" href="assets/css/admin-phase6.css">
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">BET<span style="color:#fff">PRO</span></div>
+    <div class="gate-sub">Admin Access Required</div>
+    <input class="gate-input" id="gateInput" type="password" placeholder="Admin key…" autocomplete="off">
+    <button class="gate-btn" id="gateBtn">Unlock Panel</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+</div>
+
+<div id="adminApp" style="display:none;width:100%;display:none">
+  <aside class="a6-sidebar">
+    <div class="a6-sidebar-logo">BET<span>PRO</span> <span style="font-size:11px;color:var(--muted);font-weight:500">Admin</span></div>
+    <div class="a6-sidebar-section">Core</div>
+    <a href="admin.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a>
+    <a href="users.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Users</span></a>
+    <a href="admin-deposits.html"    class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>Deposits</span></a>
+    <a href="admin-withdrawals.html" class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Withdrawals</span></a>
+    <div class="a6-sidebar-section">Production</div>
+    <a href="admin-health.html"      class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>System Health</span></a>
+    <a href="admin-audit.html"       class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Audit Logs</span></a>
+    <a href="admin-fraud.html"       class="a6-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Fraud Detection</span></a>
+    <a href="admin-errors.html"      class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Error Reports</span></a>
+    <a href="admin-reports.html"     class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Reports</span></a>
+    <button class="a6-sidebar-logout" id="logoutBtn">🔒 Lock Panel</button>
+  </aside>
+
+  <div class="a6-main">
+    <div class="a6-topbar">
+      <div>
+        <div class="a6-page-title">🛡️ Fraud Detection</div>
+        <div class="a6-page-sub">Suspicious activity alerts and account flags</div>
+      </div>
+      <div class="a6-topbar-actions">
+        <button class="btn btn-danger btn-sm" id="scanBtn">⚡ Run Scan</button>
+      </div>
+    </div>
+
+    <div class="a6-content">
+      <!-- Summary cards -->
+      <div class="a6-stats-row" id="summaryRow" style="margin-bottom:18px"></div>
+
+      <!-- Alert type breakdown -->
+      <div class="a6-card" style="margin-bottom:16px">
+        <div class="a6-card-head"><div class="a6-card-title">Alert Types (All Time)</div></div>
+        <div style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px" id="alertTypesRow"></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="a6-filters" style="margin-bottom:0;border-radius:var(--radius) var(--radius) 0 0">
+        <select class="a6-filter-select" id="fStatus">
+          <option value="">All Statuses</option>
+          <option value="open" selected>Open</option>
+          <option value="reviewed">Reviewed</option>
+          <option value="dismissed">Dismissed</option>
+        </select>
+        <select class="a6-filter-select" id="fSeverity">
+          <option value="">All Severities</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select class="a6-filter-select" id="fType"><option value="">All Types</option></select>
+        <button class="a6-filter-btn" id="filterBtn">Filter</button>
+        <button class="a6-filter-btn-ghost" id="clearBtn">Show All</button>
+      </div>
+
+      <div class="a6-card" style="border-radius:0 0 var(--radius) var(--radius)">
+        <div class="a6-table-wrap">
+          <table class="a6-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Alert Type</th>
+                <th>Severity</th>
+                <th>User</th>
+                <th>IP</th>
+                <th>Details</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fraudBody">
+              <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="a6-pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div id="reviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;width:420px;padding:24px">
+    <div style="font-size:15px;font-weight:800;margin-bottom:16px">Update Alert Status</div>
+    <input type="hidden" id="reviewId">
+    <select class="a6-filter-select" id="reviewStatus" style="width:100%;margin-bottom:10px">
+      <option value="reviewed">Mark Reviewed</option>
+      <option value="dismissed">Dismiss</option>
+      <option value="open">Reopen</option>
+    </select>
+    <textarea id="reviewNotes" style="width:100%;height:80px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;font-size:12px;resize:none;margin-bottom:12px" placeholder="Notes (optional)…"></textarea>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-brand" id="reviewSave">Save</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('reviewModal').style.display='none'">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="a6Toast"></div>
+
+<script>
+const API    = 'http://127.0.0.1:3000/api';
+const SS_KEY = 'bp_admin_key';
+let adminKey = sessionStorage.getItem(SS_KEY) || '';
+let curPage  = 1;
+
+const gate = document.getElementById('gate');
+const app  = document.getElementById('adminApp');
+
+function unlock(k) {
+  adminKey = k; sessionStorage.setItem(SS_KEY, k);
+  gate.classList.add('hidden'); app.style.display = 'flex';
+  loadSummary(); loadAlerts();
+}
+document.getElementById('gateBtn').addEventListener('click', async () => {
+  const k = document.getElementById('gateInput').value.trim();
+  if (!k) return;
+  const err = document.getElementById('gateError'); err.textContent = '';
+  try {
+    const r = await fetch(`${API}/admin/health`, { headers: { 'x-admin-key': k } });
+    if (r.status === 403) { err.textContent = 'Wrong admin key.'; return; }
+    unlock(k);
+  } catch { err.textContent = 'Cannot reach server.'; }
+});
+document.getElementById('gateInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gateBtn').click(); });
+if (adminKey) unlock(adminKey);
+document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(SS_KEY); adminKey = ''; gate.classList.remove('hidden'); app.style.display = 'none'; });
+
+async function loadSummary() {
+  try {
+    const r = await fetch(`${API}/admin/fraud/summary`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) return;
+
+    const { by_severity, by_type } = j.data;
+
+    const sev = { critical:0, high:0, medium:0, low:0, open:0 };
+    by_severity.forEach(row => {
+      if (row.severity in sev) sev[row.severity] += Number(row.cnt);
+      if (row.status === 'open') sev.open += Number(row.cnt);
+    });
+
+    document.getElementById('summaryRow').innerHTML = [
+      { val: sev.open,     lbl: 'Open Alerts',   color: 'color:#f87171' },
+      { val: sev.critical, lbl: 'Critical',       color: 'color:#f87171' },
+      { val: sev.high,     lbl: 'High',           color: 'color:#fbbf24' },
+      { val: sev.medium,   lbl: 'Medium',         color: 'color:#93c5fd' },
+      { val: sev.low,      lbl: 'Low',            color: '' },
+    ].map(s => `<div class="a6-stat"><div class="a6-stat-val" style="${s.color}">${s.val}</div><div class="a6-stat-lbl">${s.lbl}</div></div>`).join('');
+
+    /* Populate type filter & badges */
+    const typeFilter = document.getElementById('fType');
+    const typeBadges = document.getElementById('alertTypesRow');
+    by_type.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.alert_type; opt.textContent = t.alert_type + ` (${t.cnt})`;
+      typeFilter.appendChild(opt);
+
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-warning';
+      badge.style.marginRight = '6px';
+      badge.innerHTML = `${t.alert_type.replace(/_/g,' ')} <b style="margin-left:4px">${t.cnt}</b> (${t.open_cnt} open)`;
+      typeBadges.appendChild(badge);
+    });
+  } catch {}
+}
+
+async function loadAlerts(pg = 1) {
+  curPage = pg;
+  const body = document.getElementById('fraudBody');
+  body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">Loading…</td></tr>';
+
+  const params = new URLSearchParams({ page: pg, limit: 50 });
+  const st  = document.getElementById('fStatus').value;
+  const sev = document.getElementById('fSeverity').value;
+  const tp  = document.getElementById('fType').value;
+  if (st)  params.set('status', st);
+  if (sev) params.set('severity', sev);
+  if (tp)  params.set('alert_type', tp);
+
+  try {
+    const r = await fetch(`${API}/admin/fraud?${params}`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) return;
+    renderAlerts(j.data);
+  } catch { toast('Load failed', 'err'); }
+}
+
+function renderAlerts({ alerts, total, page, pages }) {
+  const body = document.getElementById('fraudBody');
+  if (!alerts.length) {
+    body.innerHTML = `<tr><td colspan="8"><div class="a6-empty"><div class="a6-empty-icon">🛡️</div><div class="a6-empty-title">No alerts</div><div class="a6-empty-sub">No fraud alerts match your filters</div></div></td></tr>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  const SEV_CLASS = { critical:'sev-critical', high:'sev-high', medium:'sev-medium', low:'sev-low' };
+  body.innerHTML = alerts.map(a => {
+    const details = (() => { try { return JSON.parse(a.details); } catch { return {}; } })();
+    const detailsStr = Object.entries(details).map(([k,v]) => `${k}: ${v}`).join(' · ');
+    return `
+      <tr>
+        <td class="mono" style="font-size:10px">${_time(a.created_at)}</td>
+        <td><span style="font-weight:700;font-size:11.5px">${a.alert_type.replace(/_/g,' ')}</span></td>
+        <td><span class="badge ${SEV_CLASS[a.severity]||'sev-low'}">${a.severity}</span></td>
+        <td>
+          ${a.full_name ? `<div style="font-size:11.5px;font-weight:600">${a.full_name}</div>` : ''}
+          ${a.email ? `<div style="font-size:10px;color:var(--muted)">${a.email}</div>` : ''}
+          ${!a.user_id ? '<span style="color:var(--muted);font-size:10px">No user</span>' : ''}
+        </td>
+        <td class="mono" style="font-size:10px">${a.ip_address||'–'}</td>
+        <td style="font-size:10px;color:var(--muted);max-width:160px">${detailsStr}</td>
+        <td><span class="badge ${a.status==='open'?'badge-danger':a.status==='reviewed'?'badge-success':'badge-muted'}">${a.status}</span></td>
+        <td>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick='openReview(${a.id}, "${a.status}")'>Review</button>
+            ${a.user_id ? `<button class="btn btn-danger btn-sm" onclick="flagUser(${a.user_id}, '${a.alert_type}')">🚫 Flag</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  const pg = document.getElementById('pagination');
+  pg.innerHTML = pages <= 1 ? '' : `
+    <button class="a6-pg-btn" onclick="loadAlerts(${page-1})" ${page<=1?'disabled':''}>← Prev</button>
+    <span class="a6-pg-info">Page ${page} of ${pages} · ${total} total</span>
+    <button class="a6-pg-btn" onclick="loadAlerts(${page+1})" ${page>=pages?'disabled':''}>Next →</button>`;
+}
+
+function openReview(id, currentStatus) {
+  document.getElementById('reviewId').value = id;
+  document.getElementById('reviewStatus').value = currentStatus === 'open' ? 'reviewed' : 'open';
+  document.getElementById('reviewNotes').value = '';
+  document.getElementById('reviewModal').style.display = 'flex';
+}
+
+document.getElementById('reviewSave').addEventListener('click', async () => {
+  const id     = document.getElementById('reviewId').value;
+  const status = document.getElementById('reviewStatus').value;
+  const notes  = document.getElementById('reviewNotes').value;
+  try {
+    const r = await fetch(`${API}/admin/fraud/${id}/status`, {
+      method: 'PUT',
+      headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, notes }),
+    });
+    const j = await r.json();
+    if (j.success) { toast('Alert updated'); document.getElementById('reviewModal').style.display = 'none'; loadAlerts(curPage); }
+    else toast(j.message, 'err');
+  } catch { toast('Update failed', 'err'); }
+});
+
+async function flagUser(userId, reason) {
+  if (!confirm(`Suspend account #${userId}? Reason: ${reason}`)) return;
+  try {
+    const r = await fetch(`${API}/admin/fraud/user/${userId}/flag`, {
+      method: 'PUT',
+      headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    });
+    const j = await r.json();
+    toast(j.success ? '🚫 Account suspended' : j.message, j.success ? 'ok' : 'err');
+    if (j.success) loadAlerts(curPage);
+  } catch { toast('Action failed', 'err'); }
+}
+
+document.getElementById('scanBtn').addEventListener('click', async () => {
+  toast('Running fraud scan…');
+  try {
+    const r = await fetch(`${API}/admin/fraud/scan`, { method: 'POST', headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    toast(j.success ? '✅ Scan complete' : j.message, j.success ? 'ok' : 'err');
+    if (j.success) { loadSummary(); loadAlerts(1); }
+  } catch { toast('Scan failed', 'err'); }
+});
+
+document.getElementById('filterBtn').addEventListener('click', () => loadAlerts(1));
+document.getElementById('clearBtn').addEventListener('click', () => {
+  ['fStatus','fSeverity','fType'].forEach(id => document.getElementById(id).selectedIndex = 0);
+  loadAlerts(1);
+});
+
+function _time(ts) { const d = new Date(ts); return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = `a6-toast ${type}`; el.textContent = msg;
+  document.getElementById('a6Toast').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+</script>
+</body>
+</html>

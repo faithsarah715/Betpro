@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Health · Admin · BETPRO</title>
+<link rel="stylesheet" href="assets/css/admin-phase6.css">
+</head>
+<body>
+
+<!-- ── Gate ────────────────────────────────────────────────────── -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">BET<span style="color:#fff">PRO</span></div>
+    <div class="gate-sub">Admin Access Required</div>
+    <input class="gate-input" id="gateInput" type="password" placeholder="Admin key…" autocomplete="off">
+    <button class="gate-btn" id="gateBtn">Unlock Panel</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+</div>
+
+<!-- ── App ─────────────────────────────────────────────────────── -->
+<div id="adminApp" style="display:none;width:100%;display:none">
+  <!-- Sidebar -->
+  <aside class="a6-sidebar">
+    <div class="a6-sidebar-logo">BET<span>PRO</span> <span style="font-size:11px;color:var(--muted);font-weight:500">Admin</span></div>
+    <div class="a6-sidebar-section">Core</div>
+    <a href="admin.html"          class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a>
+    <a href="users.html"          class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Users</span></a>
+    <a href="admin-deposits.html" class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>Deposits</span></a>
+    <a href="admin-withdrawals.html" class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Withdrawals</span></a>
+    <div class="a6-sidebar-section">Production</div>
+    <a href="admin-health.html"   class="a6-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>System Health</span></a>
+    <a href="admin-audit.html"    class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Audit Logs</span></a>
+    <a href="admin-fraud.html"    class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Fraud Detection</span><span class="a6-nav-badge" id="sidebarFraudBadge">0</span></a>
+    <a href="admin-errors.html"   class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Error Reports</span></a>
+    <a href="admin-reports.html"  class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Reports</span></a>
+    <button class="a6-sidebar-logout" id="logoutBtn">🔒 Lock Panel</button>
+  </aside>
+
+  <!-- Main -->
+  <div class="a6-main">
+    <div class="a6-topbar">
+      <div>
+        <div class="a6-page-title">System Health</div>
+        <div class="a6-page-sub">Real-time infrastructure status</div>
+      </div>
+      <div class="a6-topbar-actions">
+        <span class="a6-live-dot"></span>
+        <span id="lastRefresh" style="font-size:11px;color:var(--muted)">Checking…</span>
+        <button class="btn btn-brand btn-sm" id="refreshBtn">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="a6-content">
+      <!-- Overall status banner -->
+      <div id="overallBanner" style="padding:14px 18px;border-radius:12px;margin-bottom:18px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">⏳</span>
+        <div>
+          <div style="font-weight:800;font-size:14px" id="overallText">Loading…</div>
+          <div style="font-size:11px;color:var(--muted)" id="overallSub"></div>
+        </div>
+      </div>
+
+      <!-- Services grid -->
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:10px">Services</div>
+      <div class="health-grid" id="servicesGrid">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- Resources -->
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:20px 0 10px">Server Resources</div>
+      <div class="resource-grid" id="resourcesGrid">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- 24h stats -->
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:20px 0 10px">Last 24 Hours</div>
+      <div class="a6-stats-row" id="statsRow"></div>
+
+      <!-- Server info -->
+      <div class="a6-card" style="margin-top:4px">
+        <div class="a6-card-head"><div class="a6-card-title">🖥️ Server Info</div></div>
+        <div style="padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px" id="serverInfoGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="a6Toast"></div>
+
+<script>
+const API     = 'http://127.0.0.1:3000/api';
+const SS_KEY  = 'bp_admin_key';
+let   adminKey = sessionStorage.getItem(SS_KEY) || '';
+
+/* ── Gate ─────────────────────────────────────────────────────── */
+const gate     = document.getElementById('gate');
+const adminApp = document.getElementById('adminApp');
+
+function unlock(key) {
+  adminKey = key;
+  sessionStorage.setItem(SS_KEY, key);
+  gate.classList.add('hidden');
+  adminApp.style.display = 'flex';
+  loadHealth();
+  setInterval(loadHealth, 30_000); // auto-refresh every 30 s
+}
+
+document.getElementById('gateBtn').addEventListener('click', async () => {
+  const k = document.getElementById('gateInput').value.trim();
+  if (!k) return;
+  const err = document.getElementById('gateError');
+  err.textContent = '';
+  try {
+    const res = await fetch(`${API}/admin/health`, { headers: { 'x-admin-key': k } });
+    if (res.status === 403) { err.textContent = 'Wrong admin key.'; return; }
+    unlock(k);
+  } catch { err.textContent = 'Cannot reach server.'; }
+});
+document.getElementById('gateInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gateBtn').click(); });
+if (adminKey) unlock(adminKey);
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem(SS_KEY); adminKey = '';
+  gate.classList.remove('hidden'); adminApp.style.display = 'none';
+});
+
+/* ── Data ─────────────────────────────────────────────────────── */
+async function loadHealth() {
+  try {
+    const res  = await fetch(`${API}/admin/health`, { headers: { 'x-admin-key': adminKey } });
+    const json = await res.json();
+    if (!json.success) return;
+    render(json.data);
+    document.getElementById('lastRefresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+    /* Sidebar fraud badge */
+    if (json.data.stats?.fraudOpen > 0) {
+      document.getElementById('sidebarFraudBadge').textContent = json.data.stats.fraudOpen;
+    }
+  } catch (e) {
+    toast('Cannot reach server', 'err');
+  }
+}
+
+function render(d) {
+  /* Overall banner */
+  const banner = document.getElementById('overallBanner');
+  const isOk   = d.overall === 'healthy';
+  banner.style.background = isOk ? 'rgba(34,197,94,.08)' : 'rgba(239,68,68,.08)';
+  banner.style.border     = isOk ? '1px solid rgba(34,197,94,.2)' : '1px solid rgba(239,68,68,.2)';
+  document.getElementById('overallText').textContent = isOk ? '✅ All systems operational' : '⚠️ System degraded';
+  document.getElementById('overallSub').textContent  = `Response: ${d.response_ms}ms · Uptime: ${d.services.backend.uptime_human}`;
+
+  /* Services */
+  const svcDefs = [
+    { key:'backend',        icon:'🖥️',  label:'Backend',         val: d.services.backend.status,         ok: d.services.backend.status==='running' },
+    { key:'database',       icon:'🗄️',  label:'Database',        val: d.services.database.status,        ok: d.services.database.status==='connected', sub: `${d.services.database.latency_ms}ms` },
+    { key:'payment_gateway',icon:'💳',  label:'Payment Gateway', val: d.services.payment_gateway.status, ok: d.services.payment_gateway.status==='configured' },
+    { key:'email',          icon:'📧',  label:'Email Service',   val: d.services.email.status,           ok: d.services.email.status==='configured' },
+    { key:'sports_api',     icon:'⚽',  label:'Sports API',      val: d.services.sports_api.status,      ok: true },
+    { key:'queue',          icon:'⚙️',  label:'Queue Worker',    val: d.services.queue.status,           ok: true },
+    { key:'cache',          icon:'⚡',  label:'Cache',           val: d.services.cache.status,           ok: true },
+  ];
+
+  document.getElementById('servicesGrid').innerHTML = svcDefs.map(s => `
+    <div class="health-card ${s.ok ? 'ok' : 'warn'}">
+      <div class="health-card-icon ${s.ok ? 'ok' : 'warn'}">${s.icon}</div>
+      <div class="health-card-name">${s.label}</div>
+      <div class="health-card-value">${_cap(s.val)}</div>
+      ${s.sub ? `<div class="health-card-sub">Latency: ${s.sub}</div>` : ''}
+      ${s.ok
+        ? `<span class="badge badge-success">Healthy</span>`
+        : `<span class="badge badge-warning">Check</span>`}
+    </div>
+  `).join('');
+
+  /* Resources */
+  const mem = d.resources.memory;
+  const cpu = d.resources.cpu;
+  const memPct = mem.system_used_pct;
+  const cpuLoad = Number(cpu.load_1m);
+
+  document.getElementById('resourcesGrid').innerHTML = `
+    <div class="resource-card">
+      <div class="resource-label">🚀 Uptime</div>
+      <div class="resource-val" style="color:var(--success)">${d.services.backend.uptime_human}</div>
+      <div class="resource-sub">PID ${d.services.backend.pid} · Node ${d.services.backend.node}</div>
+    </div>
+    <div class="resource-card">
+      <div class="resource-label">🧠 Memory</div>
+      <div class="resource-val">${memPct}%</div>
+      <div class="resource-bar"><div class="resource-fill ${memPct>85?'crit':memPct>70?'warn':'ok'}" style="width:${memPct}%"></div></div>
+      <div class="resource-sub">${mem.system_used_mb} MB used / ${mem.system_total_mb} MB total</div>
+      <div class="resource-sub" style="margin-top:2px">Heap: ${mem.heap_used_mb}/${mem.heap_total_mb} MB</div>
+    </div>
+    <div class="resource-card">
+      <div class="resource-label">⚙️ CPU</div>
+      <div class="resource-val">${cpu.count} core${cpu.count>1?'s':''}</div>
+      <div class="resource-sub">${cpu.model.slice(0,40)}</div>
+      <div class="resource-sub" style="margin-top:4px">
+        Load avg: <b>${cpu.load_1m}</b> · ${cpu.load_5m} · ${cpu.load_15m}
+      </div>
+    </div>
+  `;
+
+  /* 24h stats */
+  const st = d.stats;
+  document.getElementById('statsRow').innerHTML = [
+    { val: st.users,       lbl: 'Total Users',    color: '' },
+    { val: st.newUsers24h, lbl: 'New Users 24h',  color: 'color:var(--success)' },
+    { val: st.bets24h,     lbl: 'Bets 24h',       color: '' },
+    { val: '₦' + _fmt(st.depositAmt24h), lbl: 'Deposits 24h', color: 'color:var(--brand)' },
+    { val: st.requests1h,  lbl: 'API Reqs 1h',    color: '' },
+    { val: st.fraudOpen,   lbl: 'Open Fraud',      color: st.fraudOpen > 0 ? 'color:var(--danger)' : '' },
+    { val: st.errors24h,   lbl: 'Errors 24h',      color: st.errors24h > 0 ? 'color:var(--warning)' : '' },
+  ].map(s => `<div class="a6-stat"><div class="a6-stat-val" style="${s.color}">${s.val}</div><div class="a6-stat-lbl">${s.lbl}</div></div>`).join('');
+
+  /* Server info */
+  document.getElementById('serverInfoGrid').innerHTML = [
+    ['Environment', d.services.backend.env],
+    ['Node Version', d.services.backend.node],
+    ['Database',    `${d.services.database.host} / ${process?.env?.DB_NAME || 'betpro_db'}`],
+    ['Email Host',  d.services.email.host || 'Not configured'],
+    ['Payment',     d.services.payment_gateway.provider],
+    ['Process PID', d.services.backend.pid],
+  ].map(([k,v]) => `
+    <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 14px">
+      <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:3px">${k}</div>
+      <div style="font-size:12px;font-weight:600">${v}</div>
+    </div>
+  `).join('');
+}
+
+function _cap(s)  { return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g,' ') : '–'; }
+function _fmt(n)  { return Number(n).toLocaleString('en-NG'); }
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = `a6-toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('a6Toast').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+document.getElementById('refreshBtn').addEventListener('click', loadHealth);
+</script>
+</body>
+</html>

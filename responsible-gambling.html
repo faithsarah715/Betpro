@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Responsible Gambling · BETPRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    @keyframes spin    { to { transform: rotate(360deg); } }
+    @keyframes fadeIn  { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+    @keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+    /* ── Loading ───────────────────────────────────────────── */
+    .loading-shield {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; background: var(--bg);
+    }
+    .loading-shield.hidden { display: none; }
+    .spin-ring {
+      width: 44px; height: 44px;
+      border: 3px solid rgba(184,243,29,.15); border-top-color: var(--brand);
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    .loading-shield p { color: var(--muted); font-size: 13px; }
+
+    /* ── Section tabs ──────────────────────────────────────── */
+    .rg-tabs {
+      display: flex; gap: 6px; margin-bottom: 22px;
+      overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+    }
+    .rg-tabs::-webkit-scrollbar { display: none; }
+    .rg-tab {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 18px;
+      background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.08);
+      border-radius: 11px; color: var(--muted); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: .15s; white-space: nowrap; flex-shrink: 0;
+    }
+    .rg-tab:hover  { border-color: rgba(255,255,255,.2); color: #fff; }
+    .rg-tab.active { background: rgba(184,243,29,.1); border-color: var(--brand); color: var(--brand); }
+    .rg-tab svg { width: 15px; height: 15px; }
+
+    /* ── Panel show/hide ───────────────────────────────────── */
+    .rg-panel { display: none; }
+    .rg-panel.active { display: block; animation: fadeIn .2s ease; }
+
+    /* ── Banner ────────────────────────────────────────────── */
+    .rg-banner {
+      display: none; align-items: center; gap: 10px;
+      margin-bottom: 18px; padding: 13px 16px;
+      border-radius: 13px; font-size: 13px; font-weight: 600;
+    }
+    .rg-banner.visible { display: flex; animation: fadeIn .2s; }
+    .rg-banner svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .rg-banner--success { background:rgba(74,222,128,.08);  border:1px solid rgba(74,222,128,.22);  color:#4ade80; }
+    .rg-banner--error   { background:rgba(255,91,112,.08);  border:1px solid rgba(255,91,112,.22);  color:#ff6b7d; }
+    .rg-banner--warn    { background:rgba(255,189,69,.08);  border:1px solid rgba(255,189,69,.22);  color:#ffbd45; }
+    .rg-banner-close {
+      margin-left: auto; padding: 3px 9px; border-radius: 6px;
+      border: 1px solid currentColor; background: transparent; color: inherit;
+      font-size: 11px; font-weight: 700; cursor: pointer; opacity: .7;
+    }
+
+    /* ── Hero strip ────────────────────────────────────────── */
+    .rg-hero {
+      position: relative; padding: 22px 26px; margin-bottom: 22px;
+      background: linear-gradient(120deg, #0f1e2c 0%, #0a1520 60%, #0f1a08 100%);
+      border: 1px solid rgba(184,243,29,.14); border-radius: 20px; overflow: hidden;
+    }
+    .rg-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 90% 20%, rgba(184,243,29,.1), transparent 50%);
+      pointer-events: none;
+    }
+    .rg-hero-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--brand); margin-bottom: 6px;
+    }
+    .rg-hero-label::before {
+      content: ''; width: 6px; height: 6px; background: var(--brand); border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(184,243,29,.2);
+    }
+    .rg-hero h1 { margin: 0 0 4px; font-size: 22px; font-weight: 900; letter-spacing: -.5px; }
+    .rg-hero p  { margin: 0; font-size: 12px; color: rgba(255,255,255,.45); max-width: 520px; }
+
+    /* ── Section card ──────────────────────────────────────── */
+    .rg-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; overflow: hidden; margin-bottom: 16px;
+    }
+    .rg-card-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 22px; border-bottom: 1px solid var(--line);
+    }
+    .rg-card-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .rg-card-icon svg { width: 18px; height: 18px; }
+    .rg-card-icon--brand { background: rgba(184,243,29,.1); color: var(--brand); }
+    .rg-card-icon--warn  { background: rgba(255,189,69,.1);  color: #ffbd45; }
+    .rg-card-icon--red   { background: rgba(255,91,112,.08); color: #ff5b70; }
+    .rg-card-icon--blue  { background: rgba(96,165,250,.1);  color: #60a5fa; }
+    .rg-card-title   { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+    .rg-card-sub     { font-size: 11px; color: var(--muted); }
+    .rg-card-body    { padding: 20px 22px; }
+
+    /* ── Limit rows ─────────────────────────────────────────── */
+    .limit-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .limit-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .limit-label { flex: 1; min-width: 0; }
+    .limit-label strong { font-size: 13px; font-weight: 700; display: block; margin-bottom: 2px; }
+    .limit-label small  { font-size: 11px; color: var(--muted); }
+
+    /* usage bar */
+    .limit-bar-wrap {
+      flex: 1; min-width: 0;
+    }
+    .limit-bar-track {
+      height: 5px; background: rgba(255,255,255,.07); border-radius: 99px;
+      overflow: hidden; margin-bottom: 4px;
+    }
+    .limit-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: var(--brand); transition: width .4s ease;
+    }
+    .limit-bar-fill.over  { background: #ff5b70; }
+    .limit-bar-fill.near  { background: #ffbd45; }
+    .limit-bar-text { font-size: 10px; color: var(--muted); }
+
+    /* pending badge */
+    .pending-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 4px; padding: 2px 8px;
+      background: rgba(255,189,69,.1); border: 1px solid rgba(255,189,69,.2);
+      border-radius: 999px; font-size: 10px; font-weight: 700; color: #ffbd45;
+    }
+    .pending-badge::before { content:''; width:5px; height:5px; border-radius:50%; background:#ffbd45; }
+
+    /* limit input group */
+    .limit-input-group {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .limit-val-btn {
+      padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--line); background: rgba(255,255,255,.04);
+      color: var(--text); cursor: pointer; white-space: nowrap; transition: .15s;
+    }
+    .limit-val-btn:hover { border-color: rgba(184,243,29,.3); color: var(--brand); }
+
+    /* ── Inline edit form (shown when editing a limit) ─────── */
+    .limit-edit-form {
+      display: none; margin-top: 12px;
+      padding: 14px; background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08); border-radius: 12px;
+    }
+    .limit-edit-form.open { display: block; animation: fadeIn .15s; }
+    .limit-edit-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .limit-edit-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .limit-edit-row input {
+      flex: 1; min-width: 120px; height: 38px; padding: 0 12px;
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 9px; color: var(--text); font-size: 13px; outline: none;
+      transition: border-color .15s;
+    }
+    .limit-edit-row input:focus { border-color: rgba(184,243,29,.4); }
+    .limit-edit-row input::placeholder { color: var(--muted); }
+    .limit-edit-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .limit-edit-hint.warn { color: #ffbd45; }
+
+    /* ── Self-exclusion cards ──────────────────────────────── */
+    .excl-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; margin-bottom: 16px;
+    }
+    .excl-option {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; padding: 20px 14px; text-align: center; cursor: pointer;
+      background: rgba(255,255,255,.03); border: 1.5px solid rgba(255,255,255,.08);
+      border-radius: 14px; transition: .2s; user-select: none;
+    }
+    .excl-option:hover { border-color: rgba(255,91,112,.4); background: rgba(255,91,112,.05); }
+    .excl-option.selected { border-color: #ff5b70; background: rgba(255,91,112,.08); }
+    .excl-option.disabled { opacity: .4; pointer-events: none; }
+    .excl-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: rgba(255,91,112,.1); color: #ff5b70;
+    }
+    .excl-icon svg { width: 20px; height: 20px; }
+    .excl-label { font-size: 14px; font-weight: 900; }
+    .excl-sub   { font-size: 10px; color: var(--muted); }
+
+    .excl-active-banner {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 18px; margin-bottom: 16px;
+      background: rgba(255,91,112,.06);
+      border: 1.5px solid rgba(255,91,112,.25);
+      border-radius: 14px;
+    }
+    .excl-active-icon {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: rgba(255,91,112,.15); color: #ff5b70;
+    }
+    .excl-active-icon svg { width: 20px; height: 20px; }
+    .excl-active-title { font-size: 14px; font-weight: 800; color: #ff6b7d; margin-bottom: 2px; }
+    .excl-active-sub   { font-size: 12px; color: var(--muted); }
+
+    /* ── Session reminder ──────────────────────────────────── */
+    .session-options {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;
+    }
+    .session-chip {
+      padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      border: 1.5px solid var(--line); background: rgba(255,255,255,.04);
+      color: var(--muted); cursor: pointer; transition: .15s;
+    }
+    .session-chip:hover  { border-color: rgba(184,243,29,.3); color: #fff; }
+    .session-chip.active { background: rgba(184,243,29,.1); border-color: var(--brand); color: var(--brand); }
+
+    /* ── Support cards ─────────────────────────────────────── */
+    .support-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .support-card {
+      padding: 18px; background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07); border-radius: 14px;
+    }
+    .support-card h4 { margin: 0 0 6px; font-size: 13px; font-weight: 800; }
+    .support-card p  { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .support-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 700; color: var(--brand); text-decoration: none;
+    }
+    .support-link svg { width: 13px; height: 13px; }
+
+    /* ── Confirm modal ─────────────────────────────────────── */
+    .rg-modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 150;
+      background: rgba(0,0,0,.7); align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .rg-modal-backdrop.open { display: flex; }
+    .rg-modal {
+      width: 100%; max-width: 420px; margin: 16px;
+      background: #0e1621; border: 1px solid rgba(255,255,255,.1);
+      border-radius: 20px; overflow: hidden;
+      animation: fadeIn .2s ease;
+    }
+    .rg-modal-body { padding: 28px 24px 20px; text-align: center; }
+    .rg-modal-icon {
+      width: 60px; height: 60px; border-radius: 18px;
+      display: grid; place-items: center; margin: 0 auto 16px;
+      background: rgba(255,91,112,.1); color: #ff5b70;
+    }
+    .rg-modal-icon svg { width: 26px; height: 26px; }
+    .rg-modal-title { font-size: 17px; font-weight: 900; margin-bottom: 8px; }
+    .rg-modal-msg   { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .rg-modal-warn  {
+      margin: 14px 0 0; padding: 11px 14px;
+      background: rgba(255,189,69,.07); border: 1px solid rgba(255,189,69,.2);
+      border-radius: 10px; font-size: 12px; color: #ffbd45; text-align: left;
+    }
+    .rg-modal-foot {
+      display: flex; gap: 10px; padding: 0 24px 22px;
+    }
+    .rg-modal-foot .btn { flex: 1; }
+
+    /* ── Buttons ────────────────────────────────────────────── */
+    .btn       { display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:0;transition:.15s; }
+    .btn-brand { background:var(--brand);color:#070b12; }
+    .btn-brand:hover { opacity:.9; }
+    .btn-ghost { background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text); }
+    .btn-ghost:hover { background:rgba(255,255,255,.09); }
+    .btn-red   { background:rgba(255,91,112,.15);border:1px solid rgba(255,91,112,.3);color:#ff6b7d; }
+    .btn-red:hover { background:rgba(255,91,112,.22); }
+    .btn-sm    { height:34px;padding:0 13px;font-size:12px;border-radius:8px; }
+    .btn:disabled { opacity:.45;pointer-events:none; }
+    .btn-spin { animation: spin .7s linear infinite; }
+
+    /* ── Mobile nav ────────────────────────────────────────── */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(9,14,22,.96); border-top: 1px solid var(--line); z-index: 50;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom)); backdrop-filter: blur(12px);
+    }
+    .mobile-nav-inner { display: flex; justify-content: space-around; }
+    .mobile-nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 5px 12px; color: var(--muted); font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px; text-decoration: none; transition: color .15s;
+    }
+    .mobile-nav-item svg { width: 20px; height: 20px; }
+    .mobile-nav-item.active { color: var(--brand); }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar   { display: none; }
+      .mobile-nav { display: block; }
+      .content   { padding-bottom: 84px !important; }
+      .menu-toggle { display: grid !important; }
+      .excl-grid { grid-template-columns: repeat(2, 1fr); }
+      .support-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .excl-grid { grid-template-columns: repeat(2, 1fr); }
+      .limit-row { flex-wrap: wrap; }
+      .limit-bar-wrap { flex: 100%; order: 3; margin-top: 6px; }
+    }
+  </style>
+</head>
+<body data-page="responsible-gambling">
+
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading your settings&#8230;</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item" href="deposit.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            <span class="nav-label">Deposit</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span class="nav-label">Profile</span>
+          </a>
+          <a class="nav-item active" href="responsible-gambling.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="nav-label">Safe Gambling</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="app-main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">Responsible Gambling</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">&#8358;0.00</strong>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">&#8212;</strong>
+              <small id="topbarEmail">&#8212;</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- Global banner -->
+        <div class="rg-banner" id="rgBanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="rgBannerMsg"></span>
+          <button class="rg-banner-close" onclick="closeBanner()">Dismiss</button>
+        </div>
+
+        <!-- Hero -->
+        <div class="rg-hero">
+          <div class="rg-hero-label">Player Protection</div>
+          <h1>Responsible Gambling</h1>
+          <p>Set personal limits, take a break, or access support. BETPRO is committed to keeping your gambling safe and in control.</p>
+        </div>
+
+        <!-- Section tabs -->
+        <div class="rg-tabs" role="tablist">
+          <button class="rg-tab active" data-panel="limits" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Deposit &amp; Bet Limits
+          </button>
+          <button class="rg-tab" data-panel="session" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Session Control
+          </button>
+          <button class="rg-tab" data-panel="exclude" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg>
+            Self-Exclusion
+          </button>
+          <button class="rg-tab" data-panel="support" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Support
+          </button>
+        </div>
+
+        <!-- ══ PANEL: Limits ════════════════════════════════════════ -->
+        <div class="rg-panel active" id="panel-limits">
+
+          <!-- Deposit limits card -->
+          <div class="rg-card">
+            <div class="rg-card-head">
+              <div class="rg-card-icon rg-card-icon--brand">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+              </div>
+              <div>
+                <div class="rg-card-title">Deposit Limits</div>
+                <div class="rg-card-sub">Control how much you can deposit over time</div>
+              </div>
+            </div>
+            <div class="rg-card-body">
+
+              <!-- Daily deposit -->
+              <div class="limit-row">
+                <div class="limit-label">
+                  <strong>Daily Limit</strong>
+                  <small id="lbl-daily-deposit">No limit set</small>
+                </div>
+                <div class="limit-bar-wrap" id="bar-daily-deposit" style="display:none">
+                  <div class="limit-bar-track"><div class="limit-bar-fill" id="fill-daily-deposit" style="width:0%"></div></div>
+                  <div class="limit-bar-text" id="bar-txt-daily-deposit"></div>
+                </div>
+                <div class="limit-input-group">
+                  <button class="limit-val-btn btn-sm" onclick="toggleEdit('daily_deposit')">Edit</button>
+                </div>
+              </div>
+              <div class="limit-edit-form" id="edit-daily_deposit">
+                <div class="limit-edit-label">Set daily deposit limit (₦)</div>
+                <div class="limit-edit-row">
+                  <input type="number" id="input-daily_deposit" placeholder="e.g. 50000" min="100">
+                  <button class="btn btn-brand btn-sm" onclick="saveLimit('daily_deposit')">Save</button>
+                  <button class="btn btn-ghost btn-sm" onclick="clearLimit('daily_deposit')">Remove</button>
+                  <button class="btn btn-ghost btn-sm" onclick="toggleEdit('daily_deposit')">Cancel</button>
+                </div>
+                <div class="limit-edit-hint" id="hint-daily_deposit">
+                  Lowering a limit takes effect immediately. Raising a limit requires a 24-hour review period.
+                </div>
+              </div>
+
+              <!-- Weekly deposit -->
+              <div class="limit-row">
+                <div class="limit-label">
+                  <strong>Weekly Limit</strong>
+                  <small id="lbl-weekly-deposit">No limit set</small>
+                </div>
+                <div class="limit-bar-wrap" id="bar-weekly-deposit" style="display:none">
+                  <div class="limit-bar-track"><div class="limit-bar-fill" id="fill-weekly-deposit" style="width:0%"></div></div>
+                  <div class="limit-bar-text" id="bar-txt-weekly-deposit"></div>
+                </div>
+                <div class="limit-input-group">
+                  <button class="limit-val-btn btn-sm" onclick="toggleEdit('weekly_deposit')">Edit</button>
+                </div>
+              </div>
+              <div class="limit-edit-form" id="edit-weekly_deposit">
+                <div class="limit-edit-label">Set weekly deposit limit (₦)</div>
+                <div class="limit-edit-row">
+                  <input type="number" id="input-weekly_deposit" placeholder="e.g. 200000" min="100">
+                  <button class="btn btn-brand btn-sm" onclick="saveLimit('weekly_deposit')">Save</button>
+                  <button class="btn btn-ghost btn-sm" onclick="clearLimit('weekly_deposit')">Remove</button>
+                  <button class="btn btn-ghost btn-sm" onclick="toggleEdit('weekly_deposit')">Cancel</button>
+                </div>
+                <div class="limit-edit-hint" id="hint-weekly_deposit">
+                  Lowering a limit takes effect immediately. Raising a limit requires a 24-hour review period.
+                </div>
+              </div>
+
+              <!-- Monthly deposit -->
+              <div class="limit-row">
+                <div class="limit-label">
+                  <strong>Monthly Limit</strong>
+                  <small id="lbl-monthly-deposit">No limit set</small>
+                </div>
+                <div class="limit-bar-wrap" id="bar-monthly-deposit" style="display:none">
+                  <div class="limit-bar-track"><div class="limit-bar-fill" id="fill-monthly-deposit" style="width:0%"></div></div>
+                  <div class="limit-bar-text" id="bar-txt-monthly-deposit"></div>
+                </div>
+                <div class="limit-input-group">
+                  <button class="limit-val-btn btn-sm" onclick="toggleEdit('monthly_deposit')">Edit</button>
+                </div>
+              </div>
+              <div class="limit-edit-form" id="edit-monthly_deposit">
+                <div class="limit-edit-label">Set monthly deposit limit (₦)</div>
+                <div class="limit-edit-row">
+                  <input type="number" id="input-monthly_deposit" placeholder="e.g. 500000" min="100">
+                  <button class="btn btn-brand btn-sm" onclick="saveLimit('monthly_deposit')">Save</button>
+                  <button class="btn btn-ghost btn-sm" onclick="clearLimit('monthly_deposit')">Remove</button>
+                  <button class="btn btn-ghost btn-sm" onclick="toggleEdit('monthly_deposit')">Cancel</button>
+                </div>
+                <div class="limit-edit-hint" id="hint-monthly_deposit">
+                  Lowering a limit takes effect immediately. Raising a limit requires a 24-hour review period.
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bet limit card -->
+          <div class="rg-card">
+            <div class="rg-card-head">
+              <div class="rg-card-icon rg-card-icon--warn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 1 2-2z"/></svg>
+              </div>
+              <div>
+                <div class="rg-card-title">Daily Betting Limit</div>
+                <div class="rg-card-sub">Maximum total stake you can place in a single day</div>
+              </div>
+            </div>
+            <div class="rg-card-body">
+              <div class="limit-row">
+                <div class="limit-label">
+                  <strong>Daily Bet Limit</strong>
+                  <small id="lbl-daily-bet">No limit set</small>
+                </div>
+                <div class="limit-bar-wrap" id="bar-daily-bet" style="display:none">
+                  <div class="limit-bar-track"><div class="limit-bar-fill" id="fill-daily-bet" style="width:0%"></div></div>
+                  <div class="limit-bar-text" id="bar-txt-daily-bet"></div>
+                </div>
+                <div class="limit-input-group">
+                  <button class="limit-val-btn btn-sm" onclick="toggleEdit('daily_bet')">Edit</button>
+                </div>
+              </div>
+              <div class="limit-edit-form" id="edit-daily_bet">
+                <div class="limit-edit-label">Set daily betting limit (₦ total stake)</div>
+                <div class="limit-edit-row">
+                  <input type="number" id="input-daily_bet" placeholder="e.g. 10000" min="100">
+                  <button class="btn btn-brand btn-sm" onclick="saveLimit('daily_bet')">Save</button>
+                  <button class="btn btn-ghost btn-sm" onclick="clearLimit('daily_bet')">Remove</button>
+                  <button class="btn btn-ghost btn-sm" onclick="toggleEdit('daily_bet')">Cancel</button>
+                </div>
+                <div class="limit-edit-hint" id="hint-daily_bet">
+                  Lowering a limit takes effect immediately. Raising a limit requires a 24-hour review period.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Policy note -->
+          <div style="padding:14px 18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;font-size:12px;color:var(--muted);line-height:1.7">
+            <strong style="color:#fff;display:block;margin-bottom:4px">Limit Policy</strong>
+            Making your limits <strong style="color:#4ade80">stricter</strong> (lower or adding a new limit) takes effect <strong style="color:#4ade80">immediately</strong>.
+            Making limits <strong style="color:#ffbd45">more permissive</strong> (higher or removing) requires a <strong style="color:#ffbd45">24-hour cooling-off period</strong> to protect you from impulsive decisions.
+          </div>
+        </div>
+
+        <!-- ══ PANEL: Session Control ═══════════════════════════════ -->
+        <div class="rg-panel" id="panel-session">
+          <div class="rg-card">
+            <div class="rg-card-head">
+              <div class="rg-card-icon rg-card-icon--blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div>
+                <div class="rg-card-title">Session Reminder</div>
+                <div class="rg-card-sub">Get a notification after playing for the selected duration</div>
+              </div>
+            </div>
+            <div class="rg-card-body">
+              <p style="font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.6">
+                Choose how long before BETPRO reminds you to take a break. The reminder appears as a banner on the sports page.
+              </p>
+              <div class="session-options" id="sessionOptions">
+                <button class="session-chip" data-mins="30">30 min</button>
+                <button class="session-chip" data-mins="60">1 hour</button>
+                <button class="session-chip" data-mins="90">1.5 hours</button>
+                <button class="session-chip" data-mins="120">2 hours</button>
+                <button class="session-chip" data-mins="180">3 hours</button>
+                <button class="session-chip" data-mins="0">Off</button>
+              </div>
+              <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+                <button class="btn btn-brand btn-sm" id="saveSessionBtn" onclick="saveSession()">Save Reminder</button>
+                <span id="sessionSaved" style="font-size:12px;color:#4ade80;display:none">&#10003; Saved</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rg-card">
+            <div class="rg-card-head">
+              <div class="rg-card-icon rg-card-icon--brand">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 5.64"/><path d="M23 11A11 11 0 0 0 12 1v10z"/></svg>
+              </div>
+              <div>
+                <div class="rg-card-title">Reality Check Tips</div>
+                <div class="rg-card-sub">Quick reminders for healthy gambling habits</div>
+              </div>
+            </div>
+            <div class="rg-card-body">
+              <ul style="margin:0;padding:0 0 0 18px;font-size:13px;color:var(--muted);line-height:2">
+                <li>Set a budget before you start and stick to it</li>
+                <li>Never bet money you can't afford to lose</li>
+                <li>Take regular breaks — step away from the screen</li>
+                <li>Don't chase losses; accept them as part of the game</li>
+                <li>Gambling should be entertainment, not income</li>
+                <li>If you feel stressed or upset, stop and come back later</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PANEL: Self-Exclusion ════════════════════════════════ -->
+        <div class="rg-panel" id="panel-exclude">
+
+          <!-- Active exclusion banner (shown if excluded) -->
+          <div id="exclActiveBanner" style="display:none" class="excl-active-banner">
+            <div class="excl-active-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg>
+            </div>
+            <div>
+              <div class="excl-active-title">Self-Exclusion Active</div>
+              <div class="excl-active-sub" id="exclActiveMsg">Your account is currently excluded.</div>
+            </div>
+          </div>
+
+          <div class="rg-card">
+            <div class="rg-card-head">
+              <div class="rg-card-icon rg-card-icon--red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg>
+              </div>
+              <div>
+                <div class="rg-card-title">Self-Exclusion</div>
+                <div class="rg-card-sub">Block yourself from depositing and betting for a set period</div>
+              </div>
+            </div>
+            <div class="rg-card-body">
+              <p style="font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.6">
+                Self-exclusion takes effect <strong style="color:#fff">immediately</strong> and cannot be cancelled during the exclusion period. You will be unable to deposit or place bets while excluded.
+              </p>
+              <div class="excl-grid" id="exclGrid">
+                <div class="excl-option" data-duration="24h" onclick="selectExclusion(this)">
+                  <div class="excl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  </div>
+                  <div class="excl-label">24 Hours</div>
+                  <div class="excl-sub">Quick break</div>
+                </div>
+                <div class="excl-option" data-duration="7d" onclick="selectExclusion(this)">
+                  <div class="excl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  </div>
+                  <div class="excl-label">7 Days</div>
+                  <div class="excl-sub">One week</div>
+                </div>
+                <div class="excl-option" data-duration="30d" onclick="selectExclusion(this)">
+                  <div class="excl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  </div>
+                  <div class="excl-label">30 Days</div>
+                  <div class="excl-sub">One month</div>
+                </div>
+                <div class="excl-option" data-duration="permanent" onclick="selectExclusion(this)">
+                  <div class="excl-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg>
+                  </div>
+                  <div class="excl-label">Permanent</div>
+                  <div class="excl-sub">Indefinite</div>
+                </div>
+              </div>
+              <button class="btn btn-red" id="exclSubmitBtn" style="display:none;margin-top:6px" onclick="confirmExclusion()">
+                Self-Exclude Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PANEL: Support ═══════════════════════════════════════ -->
+        <div class="rg-panel" id="panel-support">
+          <div class="rg-card">
+            <div class="rg-card-head">
+              <div class="rg-card-icon rg-card-icon--blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div>
+                <div class="rg-card-title">Get Help</div>
+                <div class="rg-card-sub">You are not alone — help is available</div>
+              </div>
+            </div>
+            <div class="rg-card-body">
+              <p style="font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.7">
+                If gambling is affecting your finances, relationships, or mental health, please reach out. These organisations offer free, confidential support.
+              </p>
+              <div class="support-grid">
+                <div class="support-card">
+                  <h4>BETPRO Support</h4>
+                  <p>Our responsible gambling team is available 24/7 to assist you with limits, exclusions, or any concerns.</p>
+                  <a href="mailto:support@betpro.ng" class="support-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    support@betpro.ng
+                  </a>
+                </div>
+                <div class="support-card">
+                  <h4>Problem Gambling Foundation Nigeria</h4>
+                  <p>Free helpline for individuals and families affected by problem gambling in Nigeria.</p>
+                  <a href="tel:+2348000000000" class="support-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.5 19.79 19.79 0 0 1 1.61 4.9 2 2 0 0 1 3.6 2.72h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.16 6.16l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    0800 000 0000
+                  </a>
+                </div>
+                <div class="support-card">
+                  <h4>GamCare</h4>
+                  <p>International resource offering information, support, and counselling for anyone affected by problem gambling.</p>
+                  <a href="https://www.gamcare.org.uk" target="_blank" rel="noopener" class="support-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    gamcare.org.uk
+                  </a>
+                </div>
+                <div class="support-card">
+                  <h4>Gamblers Anonymous</h4>
+                  <p>Peer support groups for people who want to stop gambling, with meetings across Nigeria and worldwide.</p>
+                  <a href="https://www.gamblersanonymous.org" target="_blank" rel="noopener" class="support-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    gamblersanonymous.org
+                  </a>
+                </div>
+              </div>
+
+              <!-- Warning signs -->
+              <div style="margin-top:18px;padding:16px 18px;background:rgba(255,189,69,.05);border:1px solid rgba(255,189,69,.15);border-radius:14px">
+                <div style="font-size:13px;font-weight:800;color:#ffbd45;margin-bottom:10px">Warning Signs of Problem Gambling</div>
+                <ul style="margin:0;padding:0 0 0 18px;font-size:12px;color:var(--muted);line-height:2.1">
+                  <li>Gambling with money needed for essentials (rent, food, bills)</li>
+                  <li>Borrowing money or selling possessions to gamble</li>
+                  <li>Feeling restless or irritable when not gambling</li>
+                  <li>Lying to family or friends about gambling activity</li>
+                  <li>Repeated failed attempts to control or stop gambling</li>
+                  <li>Gambling to escape problems or relieve feelings of helplessness</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </main>
+  </div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-item" href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>Home
+      </a>
+      <a class="mobile-nav-item" href="sports.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Sports
+      </a>
+      <a class="mobile-nav-item" href="deposit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Deposit
+      </a>
+      <a class="mobile-nav-item active" href="responsible-gambling.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Safe Play
+      </a>
+      <a class="mobile-nav-item" href="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile
+      </a>
+    </div>
+  </nav>
+
+  <!-- Self-exclusion confirmation modal -->
+  <div class="rg-modal-backdrop" id="exclModal">
+    <div class="rg-modal">
+      <div class="rg-modal-body">
+        <div class="rg-modal-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg>
+        </div>
+        <div class="rg-modal-title" id="exclModalTitle">Confirm Self-Exclusion</div>
+        <div class="rg-modal-msg" id="exclModalMsg">You are about to self-exclude for 24 hours.</div>
+        <div class="rg-modal-warn">
+          <strong>This cannot be undone.</strong> During the exclusion period your account will be blocked from deposits and betting. Self-exclusion takes effect immediately.
+        </div>
+      </div>
+      <div class="rg-modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-red" id="exclConfirmBtn" onclick="submitExclusion()">Confirm Exclusion</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  'use strict';
+
+  const API = 'http://127.0.0.1:3000/api';
+  const getToken = () => localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+  const getUser  = () => {
+    try {
+      return JSON.parse(localStorage.getItem('betproUser') || 'null') ||
+             JSON.parse(localStorage.getItem('user')      || 'null');
+    } catch { return null; }
+  };
+
+  const money = (v) =>
+    '₦' + new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2 }).format(Number(v) || 0);
+  const moneyK = (v) => {
+    const n = Number(v) || 0;
+    return n >= 1000 ? '₦' + (n/1000).toFixed(1) + 'K' : money(v);
+  };
+
+  /* ── Auth guard ─────────────────────────────────────────────── */
+  const user = getUser();
+  if (!user || !user.id) location.href = 'login.html';
+
+  /* ── Topbar ─────────────────────────────────────────────────── */
+  (() => {
+    const ini = (user.full_name || user.email || '?').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('topbarAvatar').textContent = ini;
+    document.getElementById('topbarName').textContent   = user.full_name || '—';
+    document.getElementById('topbarEmail').textContent  = user.email || '—';
+    const bal = typeof user.balance === 'number' ? user.balance : (parseFloat(localStorage.getItem('balance')) || 0);
+    document.getElementById('topbarBalance').textContent = money(bal);
+  })();
+
+  /* ── State ──────────────────────────────────────────────────── */
+  let currentLimits  = {};
+  let currentUsage   = { deposit: { daily:0,weekly:0,monthly:0 }, bet: { daily:0 } };
+  let selectedExclDuration = null;
+  let selectedSessionMins  = null;
+
+  /* ── Banner helpers ─────────────────────────────────────────── */
+  function showBanner(msg, type = 'success') {
+    const el  = document.getElementById('rgBanner');
+    const txt = document.getElementById('rgBannerMsg');
+    el.className = `rg-banner rg-banner--${type} visible`;
+    txt.textContent = msg;
+    if (type === 'success') setTimeout(() => el.classList.remove('visible'), 5000);
+  }
+  function closeBanner() { document.getElementById('rgBanner').classList.remove('visible'); }
+
+  /* ── Section tabs ───────────────────────────────────────────── */
+  document.querySelectorAll('.rg-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panelId = btn.dataset.panel;
+      document.querySelectorAll('.rg-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.rg-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${panelId}`)?.classList.add('active');
+    });
+  });
+
+  /* ── Limit bar renderer ─────────────────────────────────────── */
+  function renderBar(field, limit, used) {
+    const barWrap = document.getElementById(`bar-${field.replace('_deposit','').replace('_bet','').replace('daily','daily').replace('weekly','weekly').replace('monthly','monthly')}-${field.includes('deposit')?'deposit':'bet'}`);
+    // map field names to element IDs
+    const ID_MAP = {
+      'daily_deposit':   ['bar-daily-deposit',   'fill-daily-deposit',   'bar-txt-daily-deposit',   'lbl-daily-deposit'],
+      'weekly_deposit':  ['bar-weekly-deposit',  'fill-weekly-deposit',  'bar-txt-weekly-deposit',  'lbl-weekly-deposit'],
+      'monthly_deposit': ['bar-monthly-deposit', 'fill-monthly-deposit', 'bar-txt-monthly-deposit', 'lbl-monthly-deposit'],
+      'daily_bet':       ['bar-daily-bet',       'fill-daily-bet',       'bar-txt-daily-bet',       'lbl-daily-bet'],
+    };
+    const [barId, fillId, txtId, lblId] = ID_MAP[field];
+    const bar  = document.getElementById(barId);
+    const fill = document.getElementById(fillId);
+    const txt  = document.getElementById(txtId);
+    const lbl  = document.getElementById(lblId);
+
+    if (limit === null || limit === undefined) {
+      lbl.textContent = 'No limit set';
+      bar.style.display = 'none';
+      return;
+    }
+
+    lbl.textContent = `Limit: ${money(limit)}`;
+    bar.style.display = 'block';
+
+    const pct = Math.min(100, (used / Number(limit)) * 100);
+    fill.style.width = pct + '%';
+    fill.className = 'limit-bar-fill' + (pct >= 100 ? ' over' : pct >= 80 ? ' near' : '');
+    txt.textContent = `${moneyK(used)} used of ${moneyK(limit)} (${pct.toFixed(0)}%)`;
+  }
+
+  /* ── Populate UI from API response ─────────────────────────── */
+  function populateLimits(limits, usage) {
+    currentLimits = limits || {};
+    currentUsage  = usage  || { deposit: { daily:0,weekly:0,monthly:0 }, bet: { daily:0 } };
+
+    renderBar('daily_deposit',   limits.daily_deposit,   usage.deposit.daily);
+    renderBar('weekly_deposit',  limits.weekly_deposit,  usage.deposit.weekly);
+    renderBar('monthly_deposit', limits.monthly_deposit, usage.deposit.monthly);
+    renderBar('daily_bet',       limits.daily_bet,       usage.bet.daily);
+
+    // Show pending badges
+    const pending_fields = {
+      daily_deposit:   limits.pending_daily_deposit,
+      weekly_deposit:  limits.pending_weekly_deposit,
+      monthly_deposit: limits.pending_monthly_deposit,
+      daily_bet:       limits.pending_daily_bet,
+    };
+    for (const [field, pval] of Object.entries(pending_fields)) {
+      const existing = document.getElementById(`pending-${field}`);
+      if (existing) existing.remove();
+      if (pval !== null && pval !== undefined && limits.pending_effective_at) {
+        const when = new Date(limits.pending_effective_at);
+        const label = document.getElementById({
+          daily_deposit:'lbl-daily-deposit', weekly_deposit:'lbl-weekly-deposit',
+          monthly_deposit:'lbl-monthly-deposit', daily_bet:'lbl-daily-bet',
+        }[field])?.parentElement;
+        if (label) {
+          const badge = document.createElement('div');
+          badge.id = `pending-${field}`;
+          badge.className = 'pending-badge';
+          badge.textContent = `Pending: ${money(pval)} — effective ${when.toLocaleString('en-NG')}`;
+          label.appendChild(badge);
+        }
+      }
+    }
+
+    // Session reminder
+    const mins = limits.session_reminder_mins;
+    selectedSessionMins = mins || 0;
+    document.querySelectorAll('.session-chip').forEach(chip => {
+      chip.classList.toggle('active', Number(chip.dataset.mins) === Number(mins || 0));
+    });
+  }
+
+  /* ── Load data from API ─────────────────────────────────────── */
+  async function loadData() {
+    try {
+      const res  = await fetch(`${API}/rg/limits`, {
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      populateLimits(data.limits, data.usage);
+    } catch (err) {
+      showBanner('Could not load your settings: ' + err.message, 'error');
+    }
+
+    // Check exclusion
+    try {
+      const res  = await fetch(`${API}/rg/status`, {
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+      });
+      const data = await res.json();
+      if (data.success && data.exclusion?.active) {
+        const until = data.exclusion.ends_at
+          ? `until ${new Date(data.exclusion.ends_at).toLocaleDateString('en-NG')}`
+          : 'permanently';
+        document.getElementById('exclActiveBanner').style.display = 'flex';
+        document.getElementById('exclActiveMsg').textContent =
+          `Your account is self-excluded ${until}. Deposits and betting are disabled.`;
+        document.getElementById('exclGrid').querySelectorAll('.excl-option').forEach(o => o.classList.add('disabled'));
+      }
+    } catch (_) {}
+
+    document.getElementById('loadingShield').classList.add('hidden');
+  }
+
+  /* ── Limit edit toggle ──────────────────────────────────────── */
+  window.toggleEdit = (field) => {
+    const form = document.getElementById(`edit-${field}`);
+    const isOpen = form.classList.contains('open');
+    document.querySelectorAll('.limit-edit-form').forEach(f => f.classList.remove('open'));
+    if (!isOpen) {
+      form.classList.add('open');
+      const input = document.getElementById(`input-${field}`);
+      const cur   = currentLimits[field];
+      if (cur) input.value = cur;
+      input.focus();
+    }
+  };
+
+  /* ── Save a single limit ────────────────────────────────────── */
+  window.saveLimit = async (field) => {
+    const input = document.getElementById(`input-${field}`);
+    const val   = input.value.trim();
+    if (!val || isNaN(val) || Number(val) < 100) {
+      showBanner('Please enter a valid amount (minimum ₦100).', 'error');
+      return;
+    }
+    await submitLimit(field, Number(val));
+  };
+
+  window.clearLimit = async (field) => {
+    await submitLimit(field, null);
+  };
+
+  async function submitLimit(field, value) {
+    const body = { [field]: value };
+    try {
+      const res  = await fetch(`${API}/rg/limits`, {
+        method: 'PUT',
+        headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${getToken()}` },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      showBanner(data.message, 'success');
+      populateLimits(data.limits, currentUsage);
+      document.querySelectorAll('.limit-edit-form').forEach(f => f.classList.remove('open'));
+    } catch (err) {
+      showBanner(err.message, 'error');
+    }
+  }
+
+  /* ── Session reminder ───────────────────────────────────────── */
+  document.querySelectorAll('.session-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.session-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedSessionMins = Number(chip.dataset.mins);
+    });
+  });
+
+  window.saveSession = async () => {
+    try {
+      const res  = await fetch(`${API}/rg/limits`, {
+        method: 'PUT',
+        headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${getToken()}` },
+        body: JSON.stringify({ session_reminder_mins: selectedSessionMins || null }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      const saved = document.getElementById('sessionSaved');
+      saved.style.display = 'inline';
+      setTimeout(() => { saved.style.display = 'none'; }, 2500);
+      // Store for sports page to read
+      if (selectedSessionMins) {
+        localStorage.setItem('betpro_session_reminder_mins', selectedSessionMins);
+      } else {
+        localStorage.removeItem('betpro_session_reminder_mins');
+      }
+    } catch (err) {
+      showBanner(err.message, 'error');
+    }
+  };
+
+  /* ── Self-exclusion ─────────────────────────────────────────── */
+  window.selectExclusion = (el) => {
+    document.querySelectorAll('.excl-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedExclDuration = el.dataset.duration;
+    document.getElementById('exclSubmitBtn').style.display = 'inline-flex';
+  };
+
+  window.confirmExclusion = () => {
+    if (!selectedExclDuration) return;
+    const labels = { '24h':'24 hours', '7d':'7 days', '30d':'30 days', 'permanent':'permanently' };
+    document.getElementById('exclModalTitle').textContent =
+      selectedExclDuration === 'permanent' ? 'Permanent Self-Exclusion' : 'Confirm Self-Exclusion';
+    document.getElementById('exclModalMsg').textContent =
+      `You are about to self-exclude ${labels[selectedExclDuration]}. Deposits and betting will be disabled immediately.`;
+    document.getElementById('exclModal').classList.add('open');
+  };
+
+  window.closeModal = () => {
+    document.getElementById('exclModal').classList.remove('open');
+  };
+
+  window.submitExclusion = async () => {
+    const btn = document.getElementById('exclConfirmBtn');
+    btn.disabled = true;
+    btn.textContent = '…';
+    try {
+      const res  = await fetch(`${API}/rg/exclude`, {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${getToken()}` },
+        body: JSON.stringify({ duration: selectedExclDuration }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+
+      closeModal();
+      showBanner(data.message, 'warn');
+
+      // Update UI
+      const until = data.ends_at
+        ? `until ${new Date(data.ends_at).toLocaleDateString('en-NG')}`
+        : 'permanently';
+      document.getElementById('exclActiveBanner').style.display = 'flex';
+      document.getElementById('exclActiveMsg').textContent =
+        `Your account is self-excluded ${until}. Deposits and betting are disabled.`;
+      document.getElementById('exclGrid').querySelectorAll('.excl-option').forEach(o => o.classList.add('disabled'));
+      document.getElementById('exclSubmitBtn').style.display = 'none';
+    } catch (err) {
+      showBanner(err.message, 'error');
+      closeModal();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Confirm Exclusion';
+    }
+  };
+
+  /* ── Logout ─────────────────────────────────────────────────── */
+  document.getElementById('sidebarLogout').addEventListener('click', () => {
+    ['user','betproUser','betproLoggedIn','loggedIn','token','authToken','username','balance']
+      .forEach(k => localStorage.removeItem(k));
+    location.href = 'login.html';
+  });
+
+  /* ── Mobile menu ────────────────────────────────────────────── */
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    document.querySelector('.sidebar')?.classList.toggle('open');
+  });
+
+  /* ── Close modal on backdrop click ─────────────────────────── */
+  document.getElementById('exclModal').addEventListener('click', (e) => {
+    if (e.target.id === 'exclModal') closeModal();
+  });
+
+  /* ── Boot ───────────────────────────────────────────────────── */
+  loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>My Deposits · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    /* Stats row */
+    .dep-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .dep-stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .dep-stat small {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .dep-stat strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -.8px;
+    }
+    .dep-stat .stat-count {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Table card */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .table-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .table-head h3 { margin: 0; font-size: 14px; }
+
+    /* Status badge */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .3px;
+      text-transform: capitalize;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge-pending  { color: #fbbf24; background: rgba(251,191,36,.1);  border: 1px solid rgba(251,191,36,.2); }
+    .badge-approved { color: #4ade80; background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.2); }
+    .badge-rejected { color: #ff6b7d; background: rgba(255,107,125,.1);border: 1px solid rgba(255,107,125,.2); }
+
+    /* Method badge */
+    .method-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    /* Responsive table wrapper */
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      padding: 11px 20px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 20px;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    .td-amount { font-size: 14px; font-weight: 800; letter-spacing: -.5px; }
+
+    /* Empty state */
+    .empty-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px;
+      padding: 60px 20px;
+      text-align: center;
+    }
+    .empty-icon {
+      width: 60px; height: 60px;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,.04);
+      border-radius: 18px;
+    }
+    .empty-state h4 { margin: 0; font-size: 15px; }
+    .empty-state p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    /* Loading rows */
+    @keyframes shimmer {
+      0%  { background-position: -600px 0; }
+      100%{ background-position:  600px 0; }
+    }
+    .skel-row td { padding: 16px 20px; }
+    .skel {
+      height: 14px; border-radius: 7px;
+      background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.04) 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    /* Refresh btn */
+    .refresh-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .refresh-btn:hover { color: var(--brand); border-color: rgba(184,243,29,.3); }
+    .refresh-btn svg { width: 13px; height: 13px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .refresh-btn.spinning svg { animation: spin .6s linear infinite; }
+
+    @media (max-width: 800px) {
+      .dep-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .dep-stats { grid-template-columns: repeat(2, 1fr); }
+      td, th { padding: 12px 14px; }
+    }
+  </style>
+</head>
+
+<body data-page="my-deposits">
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark">B</span>
+      <span>BET<span>PRO</span></span>
+    </a>
+    <nav>
+      <div class="nav-list">
+        <a class="nav-item" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" href="sports.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+          <span class="nav-label">Sports</span>
+        </a>
+        <a class="nav-item" href="deposit.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg>
+          <span class="nav-label">Deposit</span>
+        </a>
+        <a class="nav-item active" href="my-deposits.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span class="nav-label">My Deposits</span>
+        </a>
+        <a class="nav-item" href="history.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+          <span class="nav-label">Bet History</span>
+        </a>
+        <a class="nav-item" href="profile.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span class="nav-label">Profile</span>
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span class="nav-label" style="color:#ff6b7d">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button" id="menuToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div>
+          <div class="page-kicker">Wallet</div>
+          <div class="page-name">My Deposits</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="balance">
+          <small>Balance</small>
+          <strong id="topbarBalance">₦0.00</strong>
+        </div>
+        <div class="profile-chip">
+          <div class="avatar" id="topbarAvatar">?</div>
+          <div class="profile-meta">
+            <strong id="topbarName">—</strong>
+            <small id="topbarEmail">—</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Stats -->
+      <div class="dep-stats">
+        <div class="dep-stat">
+          <small>Total Credited</small>
+          <strong id="statTotal" style="color:var(--brand)">₦0.00</strong>
+          <div class="stat-count" id="statApprCount">0 approved</div>
+        </div>
+        <div class="dep-stat">
+          <small>Pending</small>
+          <strong id="statPending" style="color:#fbbf24">0</strong>
+          <div class="stat-count">awaiting review</div>
+        </div>
+        <div class="dep-stat">
+          <small>Approved</small>
+          <strong id="statApproved" style="color:#4ade80">0</strong>
+          <div class="stat-count">credited to wallet</div>
+        </div>
+        <div class="dep-stat">
+          <small>Rejected</small>
+          <strong id="statRejected" style="color:#ff6b7d">0</strong>
+          <div class="stat-count">not processed</div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-card">
+        <div class="table-head">
+          <h3>Deposit History</h3>
+          <div style="display:flex;gap:10px;align-items:center">
+            <a href="deposit.html" class="button" style="padding:7px 14px;font-size:11px">+ New Deposit</a>
+            <button class="refresh-btn" id="refreshBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="depositsBody">
+              <!-- Loading skeletons -->
+              <tr class="skel-row"><td><div class="skel" style="width:100px"></div></td><td><div class="skel" style="width:80px"></div></td><td><div class="skel" style="width:90px"></div></td><td><div class="skel" style="width:110px"></div></td><td><div class="skel" style="width:70px"></div></td></tr>
+              <tr class="skel-row"><td><div class="skel" style="width:110px"></div></td><td><div class="skel" style="width:70px"></div></td><td><div class="skel" style="width:80px"></div></td><td><div class="skel" style="width:120px"></div></td><td><div class="skel" style="width:75px"></div></td></tr>
+              <tr class="skel-row"><td><div class="skel" style="width:95px"></div></td><td><div class="skel" style="width:85px"></div></td><td><div class="skel" style="width:70px"></div></td><td><div class="skel" style="width:100px"></div></td><td><div class="skel" style="width:80px"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="mobile-nav">
+  <a href="dashboard.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+    Home
+  </a>
+  <a href="sports.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+    Sports
+  </a>
+  <a href="deposit.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg>
+    Deposit
+  </a>
+  <a href="my-deposits.html" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    My Deps
+  </a>
+  <a href="profile.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    Profile
+  </a>
+</nav>
+
+<script>
+(function () {
+  const API = 'http://127.0.0.1:3000/api';
+
+  function getUser() {
+    try {
+      const raw = localStorage.getItem('betproUser') || sessionStorage.getItem('betproUser');
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  const user = getUser();
+  if (!user || !user.id) { window.location.href = 'login.html'; }
+
+  function initials(n) {
+    return String(n || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+  function money(v) {
+    return new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0);
+  }
+  function fmtDate(iso) {
+    try {
+      return new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+    } catch { return '—'; }
+  }
+  function methodLabel(m) {
+    const map = { bank_transfer: 'Bank Transfer', card: 'Card', crypto: 'Crypto' };
+    return map[m] || m;
+  }
+
+  // Topbar
+  document.getElementById('topbarAvatar').textContent  = initials(user.full_name);
+  document.getElementById('topbarName').textContent    = user.full_name;
+  document.getElementById('topbarEmail').textContent   = user.email;
+  document.getElementById('topbarBalance').textContent = '₦' + money(user.balance);
+
+  const tbody     = document.getElementById('depositsBody');
+  const refreshBtn= document.getElementById('refreshBtn');
+
+  function renderStats(deposits) {
+    const pending  = deposits.filter(d => d.status === 'pending');
+    const approved = deposits.filter(d => d.status === 'approved');
+    const rejected = deposits.filter(d => d.status === 'rejected');
+    const totalApproved = approved.reduce((s, d) => s + Number(d.amount), 0);
+
+    document.getElementById('statTotal').textContent    = '₦' + money(totalApproved);
+    document.getElementById('statApprCount').textContent= approved.length + ' approved';
+    document.getElementById('statPending').textContent  = pending.length;
+    document.getElementById('statApproved').textContent = approved.length;
+    document.getElementById('statRejected').textContent = rejected.length;
+  }
+
+  function renderRows(deposits) {
+    if (!deposits.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="5">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+            </div>
+            <h4>No deposits yet</h4>
+            <p>Your deposit history will appear here.</p>
+            <a href="deposit.html" class="button" style="margin-top:6px">Make Your First Deposit</a>
+          </div>
+        </td></tr>`;
+      return;
+    }
+
+    const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    tbody.innerHTML = deposits.map(d => `
+      <tr>
+        <td style="color:var(--muted);font-size:11px">${fmtDate(d.created_at)}</td>
+        <td class="td-amount">₦${money(d.amount)}</td>
+        <td><span class="method-tag">${methodLabel(d.payment_method)}</span></td>
+        <td style="font-family:monospace;font-size:11px;color:var(--muted)">${esc(d.reference||'—')}${d.admin_note?`<div style="color:#ff8b99;font-size:10px;margin-top:2px">${esc(d.admin_note)}</div>`:''}</td>
+        <td>
+          <span class="badge badge-${d.status}">
+            <span class="badge-dot"></span>${d.status}
+          </span>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function loadDeposits() {
+    refreshBtn.classList.add('spinning');
+    refreshBtn.disabled = true;
+    try {
+      const res  = await fetch(`${API}/deposits/user/${user.id}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        renderStats(data.deposits);
+        renderRows(data.deposits);
+      } else {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:40px;font-size:12px">Could not load deposits.</td></tr>`;
+      }
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:40px;font-size:12px">Server unreachable. Check backend is running.</td></tr>`;
+    } finally {
+      refreshBtn.classList.remove('spinning');
+      refreshBtn.disabled = false;
+    }
+  }
+
+  loadDeposits();
+  refreshBtn.addEventListener('click', loadDeposits);
+
+  document.getElementById('sidebarLogout').addEventListener('click', () => {
+    ['betproUser','betproLoggedIn','loggedIn','username','balance'].forEach(k => {
+      localStorage.removeItem(k); sessionStorage.removeItem(k);
+    });
+    window.location.href = 'login.html';
+  });
+
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    const s = document.querySelector('.sidebar');
+    s.style.display = s.style.display === 'flex' ? '' : 'flex';
+  });
+})();
+</script>
+</body>
+</html>

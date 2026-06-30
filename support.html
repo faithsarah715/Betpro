@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b12">
+    <title>Support Center · BETPRO</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+    <style>
+        .support-container { max-width: 900px; margin: 0 auto; }
+        
+        .support-hero {
+            background: linear-gradient(135deg, var(--brand) 0%, #0a0f1a 100%);
+            padding: 40px 24px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 32px;
+            color: white;
+        }
+
+        .support-hero h1 { margin: 0 0 8px 0; }
+        .support-hero p { margin: 0; opacity: 0.9; }
+
+        .support-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .support-tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .support-tab.active {
+            color: var(--brand);
+            border-bottom-color: var(--brand);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface-2);
+            color: inherit;
+            font-family: inherit;
+            font-size: 0.95em;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .ticket-item, .message-bubble {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .ticket-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-open { background: #3d5afe; color: white; }
+        .status-in-progress { background: #ff9800; color: white; }
+        .status-resolved { background: #4caf50; color: white; }
+
+        .message-bubble.admin {
+            background: var(--surface-2);
+            border-left: 3px solid var(--brand);
+        }
+
+        .message-bubble.client {
+            background: var(--brand);
+            color: white;
+            border: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state .icon { font-size: 3em; margin-bottom: 12px; }
+
+        .faq-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .faq-item:hover {
+            background: var(--surface-2);
+            border-color: var(--brand);
+        }
+
+        .faq-item.open .faq-answer { display: block; }
+        .faq-answer { display: none; margin-top: 12px; color: var(--muted); }
+
+        .contact-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .contact-method {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .contact-method .icon { font-size: 2em; margin-bottom: 8px; }
+        .contact-method strong { display: block; margin: 8px 0; }
+
+        @media (max-width: 768px) {
+            .contact-methods { grid-template-columns: 1fr; }
+            .support-tabs { flex-wrap: nowrap; }
+        }
+    </style>
+</head>
+<body data-page="support">
+    <div class="support-container" style="padding: 20px;">
+        
+        <div class="support-hero">
+            <h1>💬 Support Center</h1>
+            <p>We're here to help. Get in touch with our support team anytime.</p>
+        </div>
+
+        <section style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div>
+                <strong style="display:block; margin-bottom:4px;">Need Admin Help Fast?</strong>
+                <small style="color: var(--muted);">Start live chat and a support admin will respond as soon as possible.</small>
+            </div>
+            <button class="button" id="openChatTabBtn">Open Live Chat</button>
+        </section>
+
+        <div class="support-tabs">
+            <button class="support-tab active" data-tab="contact">📝 New Ticket</button>
+            <button class="support-tab" data-tab="tickets">🎫 My Tickets</button>
+            <button class="support-tab" data-tab="chat">💭 Live Chat</button>
+            <button class="support-tab" data-tab="refund">💰 Request Refund</button>
+            <button class="support-tab" data-tab="faq">❓ FAQ</button>
+        </div>
+
+        <!-- New Ticket Tab -->
+        <div id="contact" class="tab-content active">
+            <h2>Submit a Support Ticket</h2>
+            <div style="background: var(--surface); border: 1px solid var(--border); padding: 24px; border-radius: 12px;">
+                <form id="ticketForm">
+                    <div class="form-group">
+                        <label>YOUR EMAIL</label>
+                        <input type="email" id="ticketEmail" placeholder="linda@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>SUBJECT</label>
+                        <input type="text" id="ticketSubject" placeholder="Brief description of your issue" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>CATEGORY</label>
+                        <select id="ticketCategory" required>
+                            <option value="">Select a category</option>
+                            <option value="technical">🔧 Technical Issue</option>
+                            <option value="account">👤 Account Problem</option>
+                            <option value="payment">💳 Payment Issue</option>
+                            <option value="bet">🎲 Bet Dispute</option>
+                            <option value="other">📌 Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>DETAILED MESSAGE</label>
+                        <textarea id="ticketMessage" placeholder="Please provide as much detail as possible to help us assist you better." required></textarea>
+                    </div>
+
+                    <button type="submit" class="button full">Submit Ticket</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- My Tickets Tab -->
+        <div id="tickets" class="tab-content">
+            <h2>Your Support Tickets</h2>
+            <div id="ticketsList" style="margin-top: 16px;"></div>
+        </div>
+
+        <!-- Live Chat Tab -->
+        <div id="chat" class="tab-content">
+            <h2>Live Chat with Support</h2>
+            <div style="background: var(--surface); border: 1px solid var(--border); padding: 20px; border-radius: 12px; height: 500px; display: flex; flex-direction: column;">
+                <div id="chatMessages" style="flex: 1; overflow-y: auto; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);"></div>
+                
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="chatInput" placeholder="Type your message..." style="flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: inherit;">
+                    <button id="sendChatBtn" class="button">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Refund Request Tab -->
+        <div id="refund" class="tab-content">
+            <h2>Request Refund or Dispute</h2>
+            <div style="background: var(--surface); border: 1px solid var(--border); padding: 24px; border-radius: 12px;">
+                <form id="refundForm">
+                    <div class="form-group">
+                        <label>YOUR EMAIL</label>
+                        <input type="email" id="refundEmail" placeholder="linda@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>BET ID OR GAME CODE</label>
+                        <input type="text" id="refundBetId" placeholder="e.g., BP-123456 or BETPRO-XXXX-XXXX" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>REASON FOR DISPUTE</label>
+                        <select id="refundReason" required>
+                            <option value="">Select reason</option>
+                            <option value="technical">Technical Error</option>
+                            <option value="incorrect">Incorrect Settlement</option>
+                            <option value="unauthorized">Unauthorized Transaction</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>AMOUNT (NGN)</label>
+                        <input type="number" id="refundAmount" placeholder="₦" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>DESCRIPTION</label>
+                        <textarea id="refundDescription" placeholder="Explain why you're requesting this refund..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="button full">Submit Dispute</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- FAQ Tab -->
+        <div id="faq" class="tab-content">
+            <h2>Frequently Asked Questions</h2>
+            <div id="faqList" style="margin-top: 16px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.support-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.support-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        document.getElementById('openChatTabBtn').addEventListener('click', () => {
+            const chatTabBtn = document.querySelector('.support-tab[data-tab="chat"]');
+            if (chatTabBtn) chatTabBtn.click();
+        });
+
+        // Submit ticket
+        document.getElementById('ticketForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const ticket = {
+                id: 'TK-' + Date.now().toString().slice(-6),
+                clientEmail: document.getElementById('ticketEmail').value,
+                subject: document.getElementById('ticketSubject').value,
+                category: document.getElementById('ticketCategory').value,
+                message: document.getElementById('ticketMessage').value,
+                status: 'open',
+                createdAt: new Date().toISOString(),
+                replies: []
+            };
+
+            const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+            tickets.push(ticket);
+            localStorage.setItem('supportTickets', JSON.stringify(tickets));
+
+            alert('✓ Ticket submitted! ID: ' + ticket.id);
+            document.getElementById('ticketForm').reset();
+            renderTickets();
+        });
+
+        // Render user tickets
+        function renderTickets() {
+            const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+            const list = document.getElementById('ticketsList');
+
+            if (tickets.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>No support tickets yet.</p></div>';
+                return;
+            }
+
+            list.innerHTML = tickets.map(t => `
+                <div class="ticket-item" onclick="expandTicket(this)">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <strong>${t.subject}</strong>
+                            <p style="margin: 4px 0; color: var(--muted); font-size: 0.9em;">${t.id} · ${new Date(t.createdAt).toLocaleDateString()}</p>
+                        </div>
+                        <span class="ticket-status status-${t.status}">${t.status.toUpperCase()}</span>
+                    </div>
+                    <div class="ticket-replies" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+                        ${t.replies && t.replies.length > 0 ? t.replies.map(r => `
+                            <p style="margin: 8px 0; font-size: 0.9em;"><strong>${r.from === 'admin' ? '🛡️ Admin' : '👤 You'}:</strong> ${r.text}</p>
+                        `).join('') : '<p style="color: var(--muted); font-size: 0.9em;">No responses yet.</p>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function expandTicket(el) {
+            const replies = el.querySelector('.ticket-replies');
+            replies.style.display = replies.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Live chat
+        function renderChatMessages() {
+            const messages = JSON.parse(localStorage.getItem('liveChat') || '[]');
+            const container = document.getElementById('chatMessages');
+
+            container.innerHTML = messages.map(m => `
+                <div class="message-bubble ${m.from}">
+                    <strong>${m.from === 'admin' ? '🛡️ Admin Support' : '👤 You'}</strong>
+                    <p style="margin: 4px 0;">${m.text}</p>
+                    <small style="opacity: 0.7;">${new Date(m.timestamp).toLocaleTimeString()}</small>
+                </div>
+            `).join('');
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        document.getElementById('sendChatBtn').addEventListener('click', () => {
+            const input = document.getElementById('chatInput');
+            if (!input.value.trim()) return;
+
+            const messages = JSON.parse(localStorage.getItem('liveChat') || '[]');
+            messages.push({
+                from: 'client',
+                text: input.value,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('liveChat', JSON.stringify(messages));
+            input.value = '';
+            renderChatMessages();
+
+            // Simulate admin response after 2 seconds
+            setTimeout(() => {
+                const msgs = JSON.parse(localStorage.getItem('liveChat') || '[]');
+                msgs.push({
+                    from: 'admin',
+                    text: '✓ Your message has been received. Our team will respond shortly.',
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('liveChat', JSON.stringify(msgs));
+                renderChatMessages();
+            }, 2000);
+        });
+
+        // Request refund
+        document.getElementById('refundForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const dispute = {
+                id: 'DS-' + Date.now().toString().slice(-6),
+                clientEmail: document.getElementById('refundEmail').value,
+                betId: document.getElementById('refundBetId').value,
+                reason: document.getElementById('refundReason').value,
+                amount: Number(document.getElementById('refundAmount').value),
+                description: document.getElementById('refundDescription').value,
+                status: 'open',
+                submittedAt: new Date().toISOString()
+            };
+
+            const disputes = JSON.parse(localStorage.getItem('disputes') || '[]');
+            disputes.push(dispute);
+            localStorage.setItem('disputes', JSON.stringify(disputes));
+
+            alert('✓ Dispute submitted! ID: ' + dispute.id + '\nAdmin will review and respond shortly.');
+            document.getElementById('refundForm').reset();
+        });
+
+        // FAQ
+        const faqs = [
+            {
+                q: 'How long does it take to receive my winnings?',
+                a: 'Winnings are processed immediately after settlement and reflect in your account balance instantly.'
+            },
+            {
+                q: 'Can I cancel a bet after placing it?',
+                a: 'Once a bet is placed and the match has started, it cannot be cancelled. You can place new bets anytime.'
+            },
+            {
+                q: 'What is a parlay?',
+                a: 'A parlay combines multiple games into one bet. All selections must win for the parlay to win. Odds multiply together.'
+            },
+            {
+                q: 'How do I withdraw my balance?',
+                a: 'Go to Wallet > Withdraw, enter the amount, and submit. Withdrawals are processed within 24-48 hours.'
+            },
+            {
+                q: 'What should I do if I have a technical issue?',
+                a: 'Visit the Support Center, create a ticket describing the issue, and our team will assist you.'
+            }
+        ];
+
+        function renderFAQ() {
+            const list = document.getElementById('faqList');
+            list.innerHTML = faqs.map((faq, i) => `
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <strong>${faq.q}</strong>
+                    <div class="faq-answer">${faq.a}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFAQ(el) {
+            el.classList.toggle('open');
+        }
+
+        // Initialize
+        renderTickets();
+        renderChatMessages();
+        renderFAQ();
+    </script>
+</body>
+</html>

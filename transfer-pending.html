@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Transfer Pending · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    .pending-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at 80% 10%, rgba(184,243,29,.12), transparent 30%), 
+                  radial-gradient(circle at 20% 90%, rgba(255,255,255,.08), transparent 25%),
+                  var(--bg);
+    }
+    .pending-wrap {
+      width: min(520px, 100%);
+      text-align: center;
+      padding: 40px 26px;
+      background: linear-gradient(160deg, #111a27, #0d131d);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .pending-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      background: rgba(184,243,29,.12);
+      border: 2px solid var(--brand);
+      border-radius: 50%;
+      font-size: 36px;
+      animation: spin 2s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .pending-wrap h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 5vw, 32px);
+      letter-spacing: -1px;
+    }
+    .pending-wrap p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .pending-details {
+      margin: 24px 0;
+      padding: 16px;
+      background: #152233;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
+      text-align: left;
+    }
+    .pending-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .pending-line:last-child {
+      border-bottom: 0;
+    }
+    .pending-line span {
+      color: #97a8bc;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pending-line strong {
+      font-size: 14px;
+      font-weight: 900;
+      text-align: right;
+    }
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      padding: 8px 12px;
+      background: rgba(255,189,69,.1);
+      border: 1px solid rgba(255,189,69,.2);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffbd45;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: #ffbd45;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .pending-actions {
+      margin-top: 24px;
+      display: grid;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body class="pending-page">
+  <main class="pending-wrap">
+    <div class="pending-icon">⏳</div>
+    <h1>Transfer Pending</h1>
+    <p>Your bank transfer is being processed. Please wait while we confirm your payment.</p>
+
+    <div class="pending-details">
+      <div class="pending-line">
+        <span>Amount</span>
+        <strong id="pendingAmount">-</strong>
+      </div>
+      <div class="pending-line">
+        <span>Reference</span>
+        <strong id="pendingRef">-</strong>
+      </div>
+      <div class="pending-line">
+        <span>Status</span>
+        <strong id="pendingStatus" style="color:#ffbd45;">Awaiting Confirmation</strong>
+      </div>
+    </div>
+
+    <div class="status-indicator">
+      <span class="status-dot"></span>
+      Checking confirmation...
+    </div>
+
+    <div class="pending-actions">
+      <a href="dashboard.html" class="button secondary">Back to Home</a>
+    </div>
+    <p id="confirmMsg" style="margin-top:12px;color:var(--muted);font-size:11px;"></p>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const ref = String(params.get('ref') || '');
+      const amountEl = document.getElementById('pendingAmount');
+      const refEl = document.getElementById('pendingRef');
+      const statusEl = document.getElementById('pendingStatus');
+      const msgEl = document.getElementById('confirmMsg');
+
+      function formatMoney(value) {
+        return new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency: 'NGN',
+          minimumFractionDigits: 2
+        }).format(value);
+      }
+
+      function checkPending() {
+        const pending = JSON.parse(localStorage.getItem('pendingTransfers') || '[]');
+        const transfer = pending.find(t => t.ref === ref);
+
+        if (transfer) {
+          if (amountEl) amountEl.textContent = formatMoney(transfer.amount);
+          if (refEl) refEl.textContent = ref;
+
+          if (transfer.status === 'confirmed') {
+            statusEl.textContent = 'Confirmed';
+            statusEl.style.color = '#4ade80';
+            if (msgEl) msgEl.textContent = 'Your transfer has been confirmed. Redirecting to dashboard...';
+            
+            const balance = JSON.parse(localStorage.getItem('balance') || '0');
+            const newBalance = Number(balance) + Number(transfer.amount);
+            localStorage.setItem('balance', JSON.stringify(newBalance));
+            
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            transactions.unshift({
+              type: 'Deposit (Bank transfer)',
+              amount: transfer.amount,
+              date: new Date().toISOString(),
+              status: 'Completed',
+              ref: ref
+            });
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            
+            setTimeout(function () {
+              location.href = 'dashboard.html';
+            }, 1200);
+          }
+        } else {
+          if (amountEl) amountEl.textContent = 'N/A';
+          if (refEl) refEl.textContent = ref;
+        }
+      }
+
+      checkPending();
+      setInterval(checkPending, 1500);
+    })();
+  </script>
+</body>
+</html>

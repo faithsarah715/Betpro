@@ -1,0 +1,41 @@
+:root { --bg:#070b12; --surface:#0e151f; --line:rgba(255,255,255,.08); --text:#f4f7fb; --muted:#8d9aab; --brand:#b8f31d; }
+* { box-sizing:border-box; }
+body { min-height:100vh; margin:0; display:grid; grid-template-columns:1.05fr .95fr; color:var(--text); background:var(--bg); font-family:Inter,ui-sans-serif,system-ui,sans-serif; }
+a { color:inherit; text-decoration:none; }
+button,input,select { font:inherit; }
+.auth-visual { position:relative; min-height:100vh; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; padding:40px 7vw; background:radial-gradient(circle at 30% 25%,rgba(184,243,29,.18),transparent 30%),linear-gradient(145deg,#101925,#0a0f17 60%,#17220d); border-right:1px solid var(--line); }
+.auth-visual::before,.auth-visual::after { content:""; position:absolute; border:50px solid rgba(184,243,29,.06); border-radius:50%; }
+.auth-visual::before { width:380px; height:380px; right:-180px; top:12%; }
+.auth-visual::after { width:250px; height:250px; left:-130px; bottom:-130px; }
+.brand { position:relative; z-index:2; display:flex; align-items:center; gap:11px; width:max-content; font-size:21px; font-weight:900; letter-spacing:-.8px; }
+.brand-mark { width:36px; height:36px; display:grid; place-items:center; color:#0b1006; background:var(--brand); border-radius:11px 11px 11px 3px; }
+.brand span:last-child { color:var(--brand); }
+.visual-copy { position:relative; z-index:2; max-width:560px; }
+.visual-copy small { color:var(--brand); font-size:11px; font-weight:850; letter-spacing:1.4px; text-transform:uppercase; }
+.visual-copy h1 { margin:14px 0; font-size:clamp(42px,5vw,72px); line-height:.96; letter-spacing:-3px; }
+.visual-copy p { max-width:460px; color:#9ba7b4; line-height:1.7; }
+.trust-grid { position:relative; z-index:2; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:550px; }
+.trust-item { padding:14px; background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px; }
+.trust-item strong { display:block; margin-bottom:4px; font-size:12px; }
+.trust-item span { color:var(--muted); font-size:9px; }
+.auth-panel { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:35px 7vw; }
+.auth-form { width:min(430px,100%); }
+.auth-form h2 { margin:0 0 8px; font-size:30px; letter-spacing:-1.2px; }
+.auth-form > p { margin:0 0 27px; color:var(--muted); font-size:12px; line-height:1.6; }
+.field { margin-bottom:14px; }
+.field label { display:block; margin-bottom:7px; color:#a4afbc; font-size:10px; font-weight:750; }
+.field input,.field select { width:100%; height:48px; padding:0 14px; color:white; background:var(--surface); border:1px solid var(--line); border-radius:11px; outline:none; }
+.field input:focus,.field select:focus { border-color:rgba(184,243,29,.45); box-shadow:0 0 0 3px rgba(184,243,29,.06); }
+.form-row { display:flex; gap:12px; }
+.form-row .field { flex:1; }
+.between { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:2px 0 18px; color:var(--muted); font-size:10px; }
+.checkbox { display:flex; align-items:center; gap:7px; }
+.checkbox input { accent-color:var(--brand); }
+.link { color:var(--brand); font-weight:750; }
+.auth-button { width:100%; height:48px; color:#0a0f07; background:var(--brand); border:0; border-radius:11px; font-weight:850; cursor:pointer; }
+.auth-button:hover { background:#c9ff3c; }
+.switch { margin-top:20px!important; text-align:center; }
+.demo-note { margin-top:18px; padding:12px 13px; color:#9ca8b6; background:rgba(255,255,255,.025); border:1px solid var(--line); border-radius:10px; font-size:10px; line-height:1.5; }
+.error { min-height:18px; margin-bottom:8px; color:#ff7385; font-size:10px; }
+@media (max-width:850px) { body { display:block; } .auth-visual { min-height:260px; padding:25px 22px; } .visual-copy { margin:auto 0; } .visual-copy h1 { font-size:38px; letter-spacing:-2px; } .visual-copy p,.trust-grid { display:none; } .auth-panel { min-height:auto; padding:34px 20px 50px; } }
+@media (max-width:480px) { .form-row { display:block; } }

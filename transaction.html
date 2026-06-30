@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Transactions · BETPRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    @keyframes spin    { to { transform: rotate(360deg); } }
+    @keyframes shimmer {
+      0%   { background-position: -600px 0; }
+      100% { background-position:  600px 0; }
+    }
+
+    /* ─── Loading ─────────────────────────────────────────── */
+    .loading-shield {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 18px; background: var(--bg);
+    }
+    .loading-shield.hidden { display: none; }
+    .spin-ring {
+      width: 44px; height: 44px;
+      border: 3px solid rgba(184,243,29,.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    .loading-shield p { color: var(--muted); font-size: 13px; }
+
+    /* ─── Hero ────────────────────────────────────────────── */
+    .tx-hero {
+      position: relative;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 20px;
+      padding: 22px 26px; margin-bottom: 18px;
+      background:
+        radial-gradient(circle at 80% 30%, rgba(184,243,29,.14), transparent 40%),
+        linear-gradient(120deg, #111c29 0%, #0d151f 60%, #141e0c 100%);
+      border: 1px solid rgba(184,243,29,.14);
+      border-radius: 20px; overflow: hidden;
+    }
+    .tx-hero::after {
+      content: ''; position: absolute;
+      width: 220px; height: 220px;
+      right: -60px; bottom: -120px;
+      border: 38px solid rgba(184,243,29,.06);
+      border-radius: 50%; pointer-events: none;
+    }
+    .tx-hero-left { position: relative; z-index: 1; }
+    .tx-hero-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--brand); margin-bottom: 5px;
+    }
+    .tx-hero-label::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--brand); border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(184,243,29,.2);
+    }
+    .tx-hero-title { margin: 0 0 3px; font-size: 22px; font-weight: 900; letter-spacing: -.5px; }
+    .tx-hero-sub   { margin: 0; font-size: 12px; color: rgba(255,255,255,.4); }
+
+    .tx-stats {
+      position: relative; z-index: 1;
+      display: flex; gap: 0; flex-shrink: 0;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px; overflow: hidden;
+    }
+    .tx-stat {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 12px 18px; text-align: center;
+    }
+    .tx-stat + .tx-stat { border-left: 1px solid rgba(255,255,255,.07); }
+    .tx-stat-val { font-size: 17px; font-weight: 900; color: var(--brand); letter-spacing: -.4px; line-height: 1; }
+    .tx-stat-lbl { font-size: 9px; font-weight: 800; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .8px; }
+
+    /* ─── Filter tabs ─────────────────────────────────────── */
+    .tx-tabs {
+      display: flex; gap: 6px; margin-bottom: 16px;
+      overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+    }
+    .tx-tabs::-webkit-scrollbar { display: none; }
+    .tx-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px;
+      background: rgba(255,255,255,.05);
+      border: 1.5px solid rgba(255,255,255,.08);
+      border-radius: 10px; color: var(--muted);
+      font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: .15s; white-space: nowrap; flex-shrink: 0;
+    }
+    .tx-tab:hover  { border-color: rgba(255,255,255,.2); color: #fff; }
+    .tx-tab.active { background: rgba(184,243,29,.1); border-color: var(--brand); color: var(--brand); }
+    .tx-tab-cnt {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 5px;
+      background: rgba(255,255,255,.07); border-radius: 999px;
+      font-size: 10px; font-weight: 900; color: rgba(255,255,255,.4);
+    }
+    .tx-tab.active .tx-tab-cnt { background: rgba(184,243,29,.18); color: var(--brand); }
+
+    /* ─── Toolbar ─────────────────────────────────────────── */
+    .tx-toolbar {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .tx-search-wrap { position: relative; flex: 1; min-width: 180px; }
+    .tx-search-wrap svg {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%); width: 15px; height: 15px;
+      color: var(--muted); pointer-events: none;
+    }
+    .tx-search {
+      width: 100%; height: 40px; padding: 0 14px 0 36px;
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 10px; color: var(--text); font-size: 13px; outline: none;
+      transition: border-color .15s;
+    }
+    .tx-search:focus { border-color: rgba(184,243,29,.4); }
+    .tx-refresh-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px;
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 10px; color: var(--muted);
+      cursor: pointer; transition: .15s; flex-shrink: 0;
+    }
+    .tx-refresh-btn:hover { color: var(--brand); border-color: rgba(184,243,29,.3); }
+    .tx-refresh-btn svg { width: 16px; height: 16px; }
+    .tx-refresh-btn.spinning svg { animation: spin .7s linear infinite; }
+
+    /* ─── Cards ───────────────────────────────────────────── */
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .tx-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px; transition: border-color .15s;
+    }
+    .tx-card:hover { border-color: rgba(255,255,255,.13); }
+
+    .tx-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .tx-icon svg { width: 18px; height: 18px; }
+    .tx-icon--deposit    { background: rgba(74,222,128,.1);  color: #4ade80; }
+    .tx-icon--withdrawal { background: rgba(255,91,112,.08); color: #ff5b70; }
+    .tx-icon--bet        { background: rgba(255,189,69,.08); color: #ffbd45; }
+    .tx-icon--winnings   { background: rgba(184,243,29,.1);  color: var(--brand); }
+
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-type-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .tx-type-badge {
+      display: inline-flex; padding: 2px 9px;
+      border-radius: 999px; font-size: 10px; font-weight: 900;
+      letter-spacing: .3px; text-transform: uppercase;
+    }
+    .tx-type-badge--deposit    { background: rgba(74,222,128,.1);  color: #4ade80; }
+    .tx-type-badge--withdrawal { background: rgba(255,91,112,.08); color: #ff5b70; }
+    .tx-type-badge--bet        { background: rgba(255,189,69,.08); color: #ffbd45; }
+    .tx-type-badge--winnings   { background: rgba(184,243,29,.1);  color: var(--brand); }
+    .tx-ref { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.35); font-family: monospace; }
+    .tx-desc { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amount {
+      font-size: 16px; font-weight: 900; letter-spacing: -.4px; margin-bottom: 4px;
+    }
+    .tx-amount.credit { color: #4ade80; }
+    .tx-amount.credit::before { content: '+'; }
+    .tx-amount.debit  { color: #ff5b70; }
+    .tx-amount.debit::before  { content: '-'; }
+    .tx-date { font-size: 10px; color: rgba(255,255,255,.3); font-weight: 600; margin-bottom: 4px; }
+    .tx-status {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .3px;
+    }
+    .tx-status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .tx-status--pending   { background: rgba(255,189,69,.1);  color: #ffbd45; }
+    .tx-status--approved,
+    .tx-status--completed,
+    .tx-status--won       { background: rgba(74,222,128,.1);  color: #4ade80; }
+    .tx-status--rejected,
+    .tx-status--lost      { background: rgba(255,91,112,.08); color: #ff5b70; }
+
+    /* ─── Skeleton ────────────────────────────────────────── */
+    .tx-skel {
+      height: 72px;
+      background: linear-gradient(90deg, rgba(255,255,255,.03) 25%, rgba(255,255,255,.07) 50%, rgba(255,255,255,.03) 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 14px; border: 1px solid var(--line);
+    }
+
+    /* ─── Empty ───────────────────────────────────────────── */
+    .tx-empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 14px; padding: 80px 24px; text-align: center;
+    }
+    .tx-empty-icon {
+      width: 68px; height: 68px; display: grid; place-items: center;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 20px; color: rgba(184,243,29,.3);
+    }
+    .tx-empty h3 { margin: 0; font-size: 17px; font-weight: 900; }
+    .tx-empty p  { margin: 0; color: var(--muted); font-size: 12px; }
+
+    /* ─── Error bar ───────────────────────────────────────── */
+    .tx-error-bar {
+      display: none; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding: 12px 16px;
+      background: rgba(255,91,112,.07);
+      border: 1px solid rgba(255,91,112,.2);
+      border-radius: 12px; color: #ff6b7d; font-size: 12px;
+    }
+    .tx-error-bar.visible { display: flex; }
+
+    /* ─── Mobile nav ──────────────────────────────────────── */
+    .mobile-nav {
+      display: none; position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(9,14,22,.96);
+      border-top: 1px solid var(--line); z-index: 50;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      backdrop-filter: blur(12px);
+    }
+    .mobile-nav-inner { display: flex; justify-content: space-around; }
+    .mobile-nav-item {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 3px; padding: 5px 12px;
+      color: var(--muted); font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      text-decoration: none; transition: color .15s;
+    }
+    .mobile-nav-item svg { width: 20px; height: 20px; }
+    .mobile-nav-item.active { color: var(--brand); }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar   { display: none; }
+      .mobile-nav { display: block; }
+      .content   { padding-bottom: 84px !important; }
+      .menu-toggle { display: grid !important; }
+      .tx-hero { flex-direction: column; align-items: flex-start; }
+      .tx-stats { width: 100%; }
+    }
+    @media (max-width: 600px) {
+      .tx-stat { padding: 10px 12px; }
+      .tx-stat-val { font-size: 14px; }
+    }
+  </style>
+</head>
+<body data-page="transactions">
+
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading transactions&#8230;</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item" href="deposit.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            <span class="nav-label">Deposit</span>
+          </a>
+          <a class="nav-item" href="withdraw.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <span class="nav-label">Withdraw</span>
+          </a>
+          <a class="nav-item" href="bet-history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            <span class="nav-label">Bet History</span>
+          </a>
+          <a class="nav-item active" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="app-main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" style="display:none" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">Transactions</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">&#8358;0.00</strong>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">Loading&#8230;</strong>
+              <small id="topbarEmail">&#8212;</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <div class="tx-error-bar" id="txError">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="txErrorMsg">Could not load transactions.</span>
+        </div>
+
+        <!-- Hero -->
+        <div class="tx-hero">
+          <div class="tx-hero-left">
+            <div class="tx-hero-label">Account Activity</div>
+            <h1 class="tx-hero-title">Transaction History</h1>
+            <p class="tx-hero-sub">Deposits · Withdrawals · Bet stakes · Winnings</p>
+          </div>
+          <div class="tx-stats">
+            <div class="tx-stat">
+              <span class="tx-stat-val" id="statDeposited">&#8358;0</span>
+              <span class="tx-stat-lbl">Deposited</span>
+            </div>
+            <div class="tx-stat">
+              <span class="tx-stat-val" id="statWithdrawn">&#8358;0</span>
+              <span class="tx-stat-lbl">Withdrawn</span>
+            </div>
+            <div class="tx-stat">
+              <span class="tx-stat-val" id="statWon">&#8358;0</span>
+              <span class="tx-stat-lbl">Won</span>
+            </div>
+            <div class="tx-stat">
+              <span class="tx-stat-val" id="statTotal">0</span>
+              <span class="tx-stat-lbl">Total</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter tabs -->
+        <div class="tx-tabs" role="tablist">
+          <button class="tx-tab active" data-filter="all"        role="tab">All          <span class="tx-tab-cnt" id="cnt-all">0</span></button>
+          <button class="tx-tab"        data-filter="deposit"    role="tab">Deposits     <span class="tx-tab-cnt" id="cnt-deposit">0</span></button>
+          <button class="tx-tab"        data-filter="withdrawal" role="tab">Withdrawals  <span class="tx-tab-cnt" id="cnt-withdrawal">0</span></button>
+          <button class="tx-tab"        data-filter="bet"        role="tab">Bet Stakes   <span class="tx-tab-cnt" id="cnt-bet">0</span></button>
+          <button class="tx-tab"        data-filter="winnings"   role="tab">Winnings     <span class="tx-tab-cnt" id="cnt-winnings">0</span></button>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="tx-toolbar">
+          <div class="tx-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="txSearch" class="tx-search" placeholder="Search reference, type or description&#8230;">
+          </div>
+          <button class="tx-refresh-btn" id="txRefresh" title="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+
+        <!-- List -->
+        <div class="tx-list" id="txList">
+          <div class="tx-skel"></div>
+          <div class="tx-skel"></div>
+          <div class="tx-skel"></div>
+          <div class="tx-skel"></div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-item" href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>Home
+      </a>
+      <a class="mobile-nav-item" href="deposit.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Deposit
+      </a>
+      <a class="mobile-nav-item" href="withdraw.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Withdraw
+      </a>
+      <a class="mobile-nav-item active" href="transaction.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>History
+      </a>
+      <a class="mobile-nav-item" href="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile
+      </a>
+    </div>
+  </nav>
+
+  <script>
+  'use strict';
+
+  const API = 'http://127.0.0.1:3000/api';
+
+  const money = (v) =>
+    new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0);
+
+  const moneyShort = (v) => {
+    const n = Number(v) || 0;
+    if (n >= 1_000_000) return '₦' + (n / 1_000_000).toFixed(1) + 'M';
+    if (n >= 1_000)     return '₦' + (n / 1_000).toFixed(1) + 'K';
+    return '₦' + money(n);
+  };
+
+  const fmtDate = (raw) => {
+    if (!raw) return '—';
+    const d = new Date(raw);
+    if (isNaN(d)) return '—';
+    return d.toLocaleDateString('en-NG', { day: '2-digit', month: 'short', year: 'numeric' }) +
+           ' · ' + d.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const esc = (s) =>
+    String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  const getToken = () => localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+  const getUser  = () => {
+    try {
+      return JSON.parse(localStorage.getItem('betproUser') || 'null') ||
+             JSON.parse(localStorage.getItem('user') || 'null');
+    } catch { return null; }
+  };
+
+  /* Auth guard */
+  const user = getUser();
+  if (!user || !user.id) { window.location.href = 'login.html'; }
+
+  /* Topbar */
+  (() => {
+    if (!user) return;
+    const ini = (user.full_name || user.email || '?').trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    document.getElementById('topbarAvatar').textContent = ini;
+    document.getElementById('topbarName').textContent   = user.full_name || user.email || '—';
+    document.getElementById('topbarEmail').textContent  = user.email || '—';
+    const bal = typeof user.balance === 'number' ? user.balance : (parseFloat(localStorage.getItem('balance')) || 0);
+    document.getElementById('topbarBalance').textContent = '₦' + money(bal);
+  })();
+
+  /* State */
+  let allItems     = [];
+  let activeFilter = 'all';
+  let searchQuery  = '';
+
+  const TYPE_ICONS = {
+    deposit:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+    withdrawal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    bet:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 0-4V7a2 2 0 0 1 2-2z"/></svg>',
+    winnings:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
+  };
+
+  const TYPE_LABELS = { deposit:'Deposit', withdrawal:'Withdrawal', bet:'Bet Stake', winnings:'Winnings' };
+
+  /* Fetch */
+  const fetchAll = async () => {
+    const uid = user.id;
+    const [depRes, wdRes, betRes] = await Promise.allSettled([
+      fetch(`${API}/deposits/user/${uid}`).then(r => r.json()),
+      fetch(`${API}/withdrawals/user/${uid}`).then(r => r.json()),
+      fetch(`${API}/bets/user/${uid}`).then(r => r.json()),
+    ]);
+
+    const items = [];
+
+    if (depRes.status === 'fulfilled' && depRes.value.success) {
+      for (const d of (depRes.value.deposits || [])) {
+        items.push({
+          id: `dep-${d.id}`, type: 'deposit', amount: Number(d.amount),
+          direction: 'credit', ref: d.reference || `DEP-${d.id}`,
+          desc: `Via ${(d.payment_method || 'bank transfer').replace(/_/g,' ')}`,
+          status: d.status || 'pending', note: d.admin_note || null, ts: d.created_at,
+        });
+      }
+    }
+
+    if (wdRes.status === 'fulfilled' && wdRes.value.success) {
+      for (const w of (wdRes.value.withdrawals || [])) {
+        items.push({
+          id: `wd-${w.id}`, type: 'withdrawal', amount: Number(w.amount),
+          direction: 'debit', ref: w.reference || `WDR-${w.id}`,
+          desc: `${esc(w.bank_name || '—')} · ${esc(w.account_number || '—')}`,
+          status: w.status || 'pending', note: w.admin_note || null, ts: w.created_at,
+        });
+      }
+    }
+
+    if (betRes.status === 'fulfilled' && betRes.value.success) {
+      for (const b of (betRes.value.bets || [])) {
+        const selCount = b.selections?.length || 1;
+        items.push({
+          id: `bet-${b.id}`, type: 'bet', amount: Number(b.stake),
+          direction: 'debit', ref: b.ref || `BET-${b.id}`,
+          desc: `${selCount} selection${selCount > 1 ? 's' : ''} · Odds ${Number(b.total_odds || b.odd || 0).toFixed(2)}×`,
+          status: b.status || 'Pending', ts: b.created_at,
+        });
+        if (String(b.status).toLowerCase() === 'won') {
+          const win = Number(b.potential_win || b.actual_win || 0);
+          if (win > 0) {
+            items.push({
+              id: `win-${b.id}`, type: 'winnings', amount: win,
+              direction: 'credit', ref: (b.ref || `BET-${b.id}`) + '-WIN',
+              desc: `Winnings for bet ${b.ref || b.id}`,
+              status: 'Won', ts: b.created_at,
+            });
+          }
+        }
+      }
+    }
+
+    items.sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0));
+    return items;
+  };
+
+  /* Stats */
+  const computeStats = (items) => {
+    let deposited = 0, withdrawn = 0, won = 0;
+    for (const it of items) {
+      if (it.type === 'deposit'    && it.status === 'approved') deposited += it.amount;
+      if (it.type === 'withdrawal' && it.status === 'approved') withdrawn += it.amount;
+      if (it.type === 'winnings')                               won       += it.amount;
+    }
+    document.getElementById('statDeposited').textContent = moneyShort(deposited);
+    document.getElementById('statWithdrawn').textContent = moneyShort(withdrawn);
+    document.getElementById('statWon').textContent       = moneyShort(won);
+    document.getElementById('statTotal').textContent     = items.length;
+
+    const counts = { all: items.length, deposit: 0, withdrawal: 0, bet: 0, winnings: 0 };
+    for (const it of items) if (it.type in counts) counts[it.type]++;
+    document.getElementById('cnt-all').textContent        = counts.all;
+    document.getElementById('cnt-deposit').textContent    = counts.deposit;
+    document.getElementById('cnt-withdrawal').textContent = counts.withdrawal;
+    document.getElementById('cnt-bet').textContent        = counts.bet;
+    document.getElementById('cnt-winnings').textContent   = counts.winnings;
+  };
+
+  /* Build card */
+  const buildCard = (it) => {
+    const statusCls = it.status.toLowerCase().replace(/ /g, '-');
+    const noteHtml  = it.note
+      ? `<div class="tx-desc" style="color:#ff8b99;margin-top:3px">Note: ${esc(it.note)}</div>`
+      : '';
+    return `
+      <div class="tx-card">
+        <div class="tx-icon tx-icon--${it.type}">${TYPE_ICONS[it.type] || ''}</div>
+        <div class="tx-info">
+          <div class="tx-type-row">
+            <span class="tx-type-badge tx-type-badge--${it.type}">${TYPE_LABELS[it.type]}</span>
+            <span class="tx-ref">${esc(it.ref)}</span>
+          </div>
+          <div class="tx-desc">${it.desc}</div>
+          ${noteHtml}
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount ${it.direction}">&#8358;${money(it.amount)}</div>
+          <div class="tx-date">${fmtDate(it.ts)}</div>
+          <span class="tx-status tx-status--${statusCls}">${esc(it.status)}</span>
+        </div>
+      </div>`;
+  };
+
+  /* Render */
+  const render = () => {
+    let items = activeFilter === 'all' ? allItems : allItems.filter(it => it.type === activeFilter);
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      items = items.filter(it =>
+        it.ref.toLowerCase().includes(q) ||
+        it.desc.toLowerCase().includes(q) ||
+        (TYPE_LABELS[it.type] || '').toLowerCase().includes(q) ||
+        it.status.toLowerCase().includes(q)
+      );
+    }
+    const list = document.getElementById('txList');
+    if (!items.length) {
+      list.innerHTML = `
+        <div class="tx-empty">
+          <div class="tx-empty-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>
+          </div>
+          <h3>${activeFilter === 'all' ? 'No transactions yet.' : 'No ' + TYPE_LABELS[activeFilter] + ' transactions.'}</h3>
+          <p>${activeFilter === 'all' ? 'Deposits, withdrawals and bets will appear here.' : 'They will appear here when available.'}</p>
+        </div>`;
+      return;
+    }
+    list.innerHTML = items.map(buildCard).join('');
+  };
+
+  /* Load */
+  const load = async (showSkeleton = true) => {
+    if (showSkeleton) {
+      document.getElementById('txList').innerHTML =
+        '<div class="tx-skel"></div><div class="tx-skel"></div><div class="tx-skel"></div>';
+    }
+    document.getElementById('txError').classList.remove('visible');
+    try {
+      allItems = await fetchAll();
+      computeStats(allItems);
+      render();
+    } catch (err) {
+      console.error('[tx load]', err);
+      document.getElementById('txError').classList.add('visible');
+      document.getElementById('txErrorMsg').textContent = 'Could not load transactions. ' + (err.message || '');
+      document.getElementById('txList').innerHTML = '';
+    } finally {
+      document.getElementById('loadingShield').classList.add('hidden');
+    }
+  };
+
+  /* Filter tabs */
+  document.querySelectorAll('.tx-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('.tx-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+  });
+
+  /* Search */
+  document.getElementById('txSearch').addEventListener('input', (e) => {
+    searchQuery = e.target.value.trim();
+    render();
+  });
+
+  /* Refresh */
+  document.getElementById('txRefresh').addEventListener('click', async () => {
+    const btn = document.getElementById('txRefresh');
+    btn.classList.add('spinning');
+    await load(false);
+    btn.classList.remove('spinning');
+  });
+
+  /* Logout */
+  document.getElementById('sidebarLogout').addEventListener('click', () => {
+    ['user','betproUser','betproLoggedIn','loggedIn','token','authToken','username','balance']
+      .forEach(k => localStorage.removeItem(k));
+    window.location.href = 'login.html';
+  });
+
+  /* Mobile menu */
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    document.querySelector('.sidebar')?.classList.toggle('open');
+  });
+
+  load();
+  </script>
+</body>
+</html>

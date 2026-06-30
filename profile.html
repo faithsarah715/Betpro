@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Profile · BETPRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/personalization.css">
+  <style>
+
+    @keyframes spin    { to { transform: rotate(360deg); } }
+    @keyframes fadeIn  { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+    @keyframes slideUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+    /* ─── Loading shield ─────────────────────────────────────── */
+    .loading-shield {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 18px; background: var(--bg);
+    }
+    .loading-shield.hidden { display: none; }
+    .spin-ring {
+      width: 44px; height: 44px;
+      border: 3px solid rgba(184,243,29,.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    .loading-shield p { color: var(--muted); font-size: 13px; }
+
+    /* ─── Global notification banner ─────────────────────────── */
+    .pr-banner {
+      display: none;
+      align-items: center; gap: 10px;
+      margin-bottom: 16px; padding: 13px 16px;
+      border-radius: 13px; font-size: 13px; font-weight: 600;
+      animation: fadeIn .25s ease;
+    }
+    .pr-banner.visible { display: flex; }
+    .pr-banner svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .pr-banner--success {
+      background: rgba(74,222,128,.08);
+      border: 1px solid rgba(74,222,128,.22);
+      color: #4ade80;
+    }
+    .pr-banner--error {
+      background: rgba(255,91,112,.08);
+      border: 1px solid rgba(255,91,112,.22);
+      color: #ff6b7d;
+    }
+    .pr-banner-close {
+      margin-left: auto; padding: 3px 9px;
+      border-radius: 6px; border: 1px solid currentColor;
+      background: transparent; color: inherit;
+      font-size: 11px; font-weight: 700; cursor: pointer; opacity: .7;
+    }
+    .pr-banner-close:hover { opacity: 1; }
+
+    /* ─── Profile hero ───────────────────────────────────────── */
+    .pr-hero {
+      position: relative;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 24px;
+      padding: 28px 30px;
+      margin-bottom: 18px;
+      background:
+        radial-gradient(circle at 75% 30%, rgba(184,243,29,.16), transparent 38%),
+        linear-gradient(125deg, #111c29 0%, #0d151f 55%, #141e0c 100%);
+      border: 1px solid rgba(184,243,29,.14);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .pr-hero::after {
+      content: ''; position: absolute;
+      width: 260px; height: 260px;
+      right: -75px; bottom: -145px;
+      border: 46px solid rgba(184,243,29,.05);
+      border-radius: 50%; pointer-events: none;
+    }
+
+    /* Avatar */
+    .pr-avatar-wrap { position: relative; flex-shrink: 0; }
+    .pr-avatar {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--brand), #dfff82);
+      color: #0b1006; font-size: 28px; font-weight: 900;
+      letter-spacing: -.5px;
+      border: 3px solid rgba(184,243,29,.3);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pr-avatar img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; border-radius: 50%;
+    }
+    .pr-avatar-overlay {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.55);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+      opacity: 0;
+      transition: opacity .2s;
+      color: #fff; font-size: 9px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .6px;
+      pointer-events: none;
+    }
+    .pr-avatar-overlay svg { width: 20px; height: 20px; }
+    .pr-avatar:hover .pr-avatar-overlay { opacity: 1; }
+    .pr-avatar-input { display: none; }
+
+    /* Hero info */
+    .pr-hero-info { flex: 1; min-width: 0; position: relative; z-index: 1; }
+    .pr-hero-name {
+      font-size: clamp(20px, 3vw, 28px); font-weight: 900;
+      letter-spacing: -.6px; margin: 0 0 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pr-hero-email { font-size: 13px; color: rgba(255,255,255,.5); margin-bottom: 10px; }
+    .pr-hero-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pr-status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px; border-radius: 999px;
+      font-size: 10px; font-weight: 900;
+      letter-spacing: .3px; text-transform: uppercase;
+    }
+    .pr-status-badge::before {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: currentColor;
+    }
+    .pr-status-badge--active    { background: rgba(74,222,128,.1);  border: 1px solid rgba(74,222,128,.22);  color: #4ade80; }
+    .pr-status-badge--suspended { background: rgba(255,91,112,.08); border: 1px solid rgba(255,91,112,.2);   color: #ff5b70; }
+    .pr-member-since { font-size: 11px; color: rgba(255,255,255,.35); font-weight: 600; }
+
+    /* Hero stats strip */
+    .pr-hero-stats {
+      position: relative; z-index: 1;
+      display: flex; gap: 0; flex-shrink: 0;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px; overflow: hidden;
+    }
+    .pr-hstat {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 14px 20px; text-align: center;
+    }
+    .pr-hstat + .pr-hstat { border-left: 1px solid rgba(255,255,255,.07); }
+    .pr-hstat-val {
+      font-size: 18px; font-weight: 900;
+      color: var(--brand); letter-spacing: -.4px; line-height: 1;
+    }
+    .pr-hstat-lbl {
+      font-size: 9px; font-weight: 800;
+      color: rgba(255,255,255,.35);
+      text-transform: uppercase; letter-spacing: .8px;
+    }
+
+    /* ─── Page grid ──────────────────────────────────────────── */
+    .pr-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 14px;
+      align-items: start;
+    }
+    .pr-col-left  { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .pr-col-right { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* ─── Cards ──────────────────────────────────────────────── */
+    .pr-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      animation: slideUp .3s ease;
+    }
+    .pr-card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--line);
+    }
+    .pr-card-head-left { display: flex; align-items: center; gap: 10px; }
+    .pr-card-icon {
+      width: 34px; height: 34px;
+      display: grid; place-items: center;
+      background: rgba(184,243,29,.08);
+      border: 1px solid rgba(184,243,29,.15);
+      border-radius: 10px; color: var(--brand);
+    }
+    .pr-card-icon svg { width: 16px; height: 16px; }
+    .pr-card-title { font-size: 14px; font-weight: 800; letter-spacing: -.2px; }
+    .pr-card-sub   { font-size: 11px; color: var(--muted); }
+    .pr-card-body  { padding: 20px; }
+
+    /* ─── Form elements ──────────────────────────────────────── */
+    .pr-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pr-field { display: flex; flex-direction: column; gap: 6px; }
+    .pr-field.span-2 { grid-column: 1 / -1; }
+    .pr-label {
+      font-size: 10px; font-weight: 800;
+      color: rgba(255,255,255,.45);
+      text-transform: uppercase; letter-spacing: .8px;
+    }
+    .pr-input-wrap { position: relative; }
+    .pr-input {
+      width: 100%; height: 44px;
+      padding: 0 14px;
+      background: rgba(255,255,255,.04);
+      border: 1.5px solid rgba(255,255,255,.09);
+      border-radius: 11px; color: var(--text);
+      font-size: 13px; font-weight: 500;
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .pr-input:focus {
+      background: rgba(255,255,255,.06);
+      border-color: rgba(184,243,29,.45);
+    }
+    .pr-input:disabled {
+      opacity: .45; cursor: not-allowed;
+      background: rgba(255,255,255,.02);
+    }
+    .pr-input.has-error { border-color: rgba(255,91,112,.5); }
+    .pr-input.has-icon  { padding-right: 44px; }
+    select.pr-input { cursor: pointer; appearance: none; }
+    .pr-select-arrow {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,.3); pointer-events: none;
+    }
+    .pr-select-arrow svg { width: 14px; height: 14px; }
+
+    /* Eye toggle for password fields */
+    .pr-eye-btn {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: 0; padding: 4px;
+      color: rgba(255,255,255,.3); cursor: pointer;
+      transition: color .15s;
+    }
+    .pr-eye-btn:hover { color: rgba(255,255,255,.7); }
+    .pr-eye-btn svg { width: 16px; height: 16px; display: block; }
+
+    /* Field-level error */
+    .pr-field-err {
+      display: none;
+      font-size: 11px; font-weight: 600; color: #ff6b7d;
+    }
+    .pr-field-err.visible { display: block; }
+
+    /* Disabled label chip */
+    .pr-locked-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 5px;
+      background: rgba(255,255,255,.06);
+      font-size: 9px; font-weight: 800;
+      color: rgba(255,255,255,.3);
+      text-transform: uppercase; letter-spacing: .5px;
+      vertical-align: middle; margin-left: 6px;
+    }
+    .pr-locked-chip svg { width: 9px; height: 9px; }
+
+    /* ─── Save button ─────────────────────────────────────────── */
+    .pr-save-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 0 22px;
+      height: 44px; min-width: 140px;
+      background: var(--brand); border: 0; border-radius: 11px;
+      color: #0b1006; font-size: 13px; font-weight: 900;
+      cursor: pointer; transition: background .15s, transform .15s, opacity .15s;
+    }
+    .pr-save-btn:hover:not(:disabled) { background: #c8ff37; transform: translateY(-1px); }
+    .pr-save-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .pr-save-btn svg { width: 16px; height: 16px; }
+
+    .pr-form-footer {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 12px; margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* ─── Password strength ───────────────────────────────────── */
+    .pr-pw-strength { margin-top: 8px; }
+    .pr-pw-bars {
+      display: flex; gap: 4px; margin-bottom: 5px;
+    }
+    .pr-pw-bar {
+      flex: 1; height: 3px; border-radius: 2px;
+      background: rgba(255,255,255,.1);
+      transition: background .2s;
+    }
+    .pr-pw-bar.weak   { background: #ff5b70; }
+    .pr-pw-bar.fair   { background: #ffbd45; }
+    .pr-pw-bar.good   { background: #4ade80; }
+    .pr-pw-bar.strong { background: var(--brand); }
+    .pr-pw-label {
+      font-size: 10px; font-weight: 700;
+      color: rgba(255,255,255,.35);
+    }
+    .pr-pw-label.weak   { color: #ff5b70; }
+    .pr-pw-label.fair   { color: #ffbd45; }
+    .pr-pw-label.good   { color: #4ade80; }
+    .pr-pw-label.strong { color: var(--brand); }
+
+    /* ─── Account summary card (right rail) ───────────────────── */
+    .pr-account-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0; border-bottom: 1px solid var(--line);
+    }
+    .pr-account-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .pr-account-row:first-child { padding-top: 0; }
+    .pr-row-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .pr-row-val { font-size: 13px; font-weight: 800; text-align: right; }
+    .pr-row-val.green { color: var(--brand); font-size: 16px; }
+
+    /* Quick link buttons */
+    .pr-quick-links { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .pr-quick-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 11px;
+      color: rgba(255,255,255,.7);
+      font-size: 12px; font-weight: 700;
+      text-decoration: none;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .pr-quick-link:hover {
+      border-color: rgba(184,243,29,.25);
+      background: rgba(184,243,29,.05);
+      color: var(--brand);
+    }
+    .pr-quick-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .pr-quick-link-arrow { margin-left: auto; opacity: .35; }
+
+    /* ─── Danger zone (logout) ────────────────────────────────── */
+    .pr-danger-card .pr-card-head { border-color: rgba(255,91,112,.1); }
+    .pr-logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 14px;
+      background: rgba(255,91,112,.06);
+      border: 1px solid rgba(255,91,112,.15);
+      border-radius: 11px;
+      color: #ff6b7d; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    .pr-logout-btn:hover {
+      background: rgba(255,91,112,.1);
+      border-color: rgba(255,91,112,.3);
+    }
+    .pr-logout-btn svg { width: 16px; height: 16px; }
+
+    /* ─── Mobile bottom nav ───────────────────────────────────── */
+    .mobile-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(9,14,22,.96);
+      border-top: 1px solid var(--line);
+      z-index: 50;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      backdrop-filter: blur(12px);
+    }
+    .mobile-nav-inner { display: flex; justify-content: space-around; }
+    .mobile-nav-item {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
+      padding: 5px 12px;
+      color: var(--muted); font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      text-decoration: none; transition: color .15s;
+    }
+    .mobile-nav-item svg { width: 20px; height: 20px; }
+    .mobile-nav-item.active { color: var(--brand); }
+
+    /* ─── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 1050px) {
+      .pr-grid { grid-template-columns: 1fr; }
+      .pr-col-right { position: static; }
+    }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar    { display: none; }
+      .mobile-nav { display: block; }
+      .content    { padding-bottom: 84px !important; }
+      .menu-toggle { display: grid !important; }
+      .pr-hero { padding: 20px 18px; flex-direction: column; align-items: flex-start; }
+      .pr-hero-stats { width: 100%; }
+      .pr-hstat { flex: 1; }
+    }
+    @media (max-width: 600px) {
+      .pr-form-grid { grid-template-columns: 1fr; }
+      .pr-field.span-2 { grid-column: 1; }
+      .pr-hero-name { font-size: 20px; }
+    }
+  </style>
+</head>
+<body data-page="profile">
+
+  <!-- Loading shield -->
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading profile&#8230;</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ══ SIDEBAR ═══════════════════════════════════════════════ -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>
+              <path d="M9 21v-7h6v7"/>
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>
+            </svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item" href="wallet.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+              <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+            </svg>
+            <span class="nav-label">Wallet</span>
+          </a>
+          <a class="nav-item" href="bet-history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5M12 7v5l3 2"/>
+            </svg>
+            <span class="nav-label">Bet History</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/>
+            </svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item active" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21a8 8 0 0 1 16 0"/>
+            </svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ══ MAIN ══════════════════════════════════════════════════ -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" style="display:none" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">My Profile</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">&#8358;0.00</strong>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">Loading&#8230;</strong>
+              <small id="topbarEmail">&#8212;</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- Global banner -->
+        <div class="pr-banner" id="prBanner" role="alert">
+          <svg id="prBannerIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg>
+          <span id="prBannerMsg"></span>
+          <button class="pr-banner-close" id="prBannerClose">Dismiss</button>
+        </div>
+
+        <!-- ── Profile hero ── -->
+        <div class="pr-hero">
+          <!-- Avatar with upload trigger -->
+          <div class="pr-avatar-wrap">
+            <div class="pr-avatar" id="prAvatar" title="Click to change photo">
+              <span id="prAvatarInitials">?</span>
+              <img id="prAvatarImg" alt="" style="display:none">
+              <div class="pr-avatar-overlay">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                Change
+              </div>
+            </div>
+            <input type="file" id="prAvatarInput" class="pr-avatar-input" accept="image/*">
+          </div>
+
+          <!-- Info -->
+          <div class="pr-hero-info">
+            <h1 class="pr-hero-name" id="prHeroName">&#8212;</h1>
+            <p class="pr-hero-email" id="prHeroEmail">&#8212;</p>
+            <div class="pr-hero-meta">
+              <span class="pr-status-badge pr-status-badge--active" id="prHeroStatus">Active</span>
+              <span class="pr-member-since" id="prHeroMember">Member since &#8212;</span>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="pr-hero-stats">
+            <div class="pr-hstat">
+              <span class="pr-hstat-val" id="prHeroBalance">&#8358;0.00</span>
+              <span class="pr-hstat-lbl">Balance</span>
+            </div>
+            <div class="pr-hstat">
+              <span class="pr-hstat-val" id="prHeroBets">0</span>
+              <span class="pr-hstat-lbl">Bets Placed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Two-column grid ── -->
+        <div class="pr-grid">
+
+          <!-- Left column -->
+          <div class="pr-col-left">
+
+            <!-- Personal Information -->
+            <div class="pr-card">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="8" r="4"/>
+                      <path d="M4 21a8 8 0 0 1 16 0"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Personal Information</div>
+                    <div class="pr-card-sub">Update your name, username, phone and country</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pr-card-body">
+                <form id="profileForm" novalidate>
+                  <div class="pr-form-grid">
+
+                    <div class="pr-field">
+                      <label class="pr-label" for="prFullName">Full Name</label>
+                      <input class="pr-input" type="text" id="prFullName"
+                             placeholder="Enter your full name"
+                             autocomplete="name" maxlength="100">
+                      <span class="pr-field-err" id="errFullName"></span>
+                    </div>
+
+                    <div class="pr-field">
+                      <label class="pr-label" for="prUsername">Username</label>
+                      <input class="pr-input" type="text" id="prUsername"
+                             placeholder="e.g. betpro_user" maxlength="30"
+                             autocomplete="username" spellcheck="false">
+                      <span class="pr-field-err" id="errUsername"></span>
+                    </div>
+
+                    <div class="pr-field span-2">
+                      <label class="pr-label" for="prEmail">
+                        Email Address
+                        <span class="pr-locked-chip">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                          </svg>
+                          Locked
+                        </span>
+                      </label>
+                      <input class="pr-input" type="email" id="prEmail"
+                             disabled autocomplete="email">
+                    </div>
+
+                    <div class="pr-field">
+                      <label class="pr-label" for="prPhone">Phone Number</label>
+                      <input class="pr-input" type="tel" id="prPhone"
+                             placeholder="+234 800 000 0000"
+                             autocomplete="tel" maxlength="20">
+                      <span class="pr-field-err" id="errPhone"></span>
+                    </div>
+
+                    <div class="pr-field">
+                      <label class="pr-label" for="prCountry">Country</label>
+                      <div class="pr-input-wrap">
+                        <select class="pr-input" id="prCountry">
+                          <option value="">Select country…</option>
+                          <optgroup label="Africa">
+                            <option value="Nigeria">Nigeria</option>
+                            <option value="Ghana">Ghana</option>
+                            <option value="Kenya">Kenya</option>
+                            <option value="South Africa">South Africa</option>
+                            <option value="Ethiopia">Ethiopia</option>
+                            <option value="Egypt">Egypt</option>
+                            <option value="Tanzania">Tanzania</option>
+                            <option value="Uganda">Uganda</option>
+                            <option value="Algeria">Algeria</option>
+                            <option value="Morocco">Morocco</option>
+                            <option value="Cameroon">Cameroon</option>
+                            <option value="Senegal">Senegal</option>
+                            <option value="Ivory Coast">Ivory Coast</option>
+                            <option value="Zambia">Zambia</option>
+                            <option value="Zimbabwe">Zimbabwe</option>
+                          </optgroup>
+                          <optgroup label="Other">
+                            <option value="United Kingdom">United Kingdom</option>
+                            <option value="United States">United States</option>
+                            <option value="Canada">Canada</option>
+                            <option value="Australia">Australia</option>
+                            <option value="France">France</option>
+                            <option value="Germany">Germany</option>
+                            <option value="India">India</option>
+                            <option value="Brazil">Brazil</option>
+                            <option value="Other">Other</option>
+                          </optgroup>
+                        </select>
+                        <span class="pr-select-arrow">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M6 9l6 6 6-6"/>
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+
+                  </div><!-- /form-grid -->
+
+                  <div class="pr-form-footer">
+                    <span id="profileSavedNote" style="font-size:11px;color:rgba(255,255,255,.35);display:none">
+                      No unsaved changes
+                    </span>
+                    <button type="submit" class="pr-save-btn" id="profileSaveBtn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M5 13l4 4L19 7"/>
+                      </svg>
+                      Save Changes
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div><!-- /personal info card -->
+
+            <!-- Change Password -->
+            <div class="pr-card">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="3" y="11" width="18" height="11" rx="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Change Password</div>
+                    <div class="pr-card-sub">Choose a strong password of at least 8 characters</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pr-card-body">
+                <form id="passwordForm" novalidate>
+                  <div class="pr-form-grid">
+
+                    <div class="pr-field span-2">
+                      <label class="pr-label" for="prCurrentPw">Current Password</label>
+                      <div class="pr-input-wrap">
+                        <input class="pr-input has-icon" type="password" id="prCurrentPw"
+                               placeholder="Enter current password" autocomplete="current-password">
+                        <button type="button" class="pr-eye-btn" data-target="prCurrentPw" aria-label="Show/hide">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <span class="pr-field-err" id="errCurrentPw"></span>
+                    </div>
+
+                    <div class="pr-field span-2">
+                      <label class="pr-label" for="prNewPw">New Password</label>
+                      <div class="pr-input-wrap">
+                        <input class="pr-input has-icon" type="password" id="prNewPw"
+                               placeholder="At least 8 characters" autocomplete="new-password">
+                        <button type="button" class="pr-eye-btn" data-target="prNewPw" aria-label="Show/hide">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="pr-pw-strength" id="prPwStrength" style="display:none">
+                        <div class="pr-pw-bars">
+                          <div class="pr-pw-bar" id="bar1"></div>
+                          <div class="pr-pw-bar" id="bar2"></div>
+                          <div class="pr-pw-bar" id="bar3"></div>
+                          <div class="pr-pw-bar" id="bar4"></div>
+                        </div>
+                        <span class="pr-pw-label" id="prPwLabel">Too short</span>
+                      </div>
+                      <span class="pr-field-err" id="errNewPw"></span>
+                    </div>
+
+                    <div class="pr-field span-2">
+                      <label class="pr-label" for="prConfirmPw">Confirm New Password</label>
+                      <div class="pr-input-wrap">
+                        <input class="pr-input has-icon" type="password" id="prConfirmPw"
+                               placeholder="Repeat new password" autocomplete="new-password">
+                        <button type="button" class="pr-eye-btn" data-target="prConfirmPw" aria-label="Show/hide">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <span class="pr-field-err" id="errConfirmPw"></span>
+                    </div>
+
+                  </div>
+
+                  <div class="pr-form-footer">
+                    <button type="submit" class="pr-save-btn" id="pwSaveBtn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="11" width="18" height="11" rx="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      Update Password
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div><!-- /change password card -->
+
+            <!-- ── Betting Statistics ───────────────────────────── -->
+            <div class="pr-card" id="prStatsCard">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 16l4-6 4 4 4-8"/></svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Betting Statistics</div>
+                    <div class="pr-card-sub">Your performance overview</div>
+                  </div>
+                </div>
+                <a href="history.html" class="button ghost small">Full History</a>
+              </div>
+              <div class="pr-card-body" id="prStatsBody">
+                <div class="pr-stats-grid" style="margin-bottom:16px">
+                  <div class="pr-stat-card"><div class="pr-stat-val" id="prStatTotal">–</div><div class="pr-stat-lbl">Total Bets</div></div>
+                  <div class="pr-stat-card"><div class="pr-stat-val" id="prStatWin" style="color:#4ade80">–</div><div class="pr-stat-lbl">Win Rate</div></div>
+                  <div class="pr-stat-card"><div class="pr-stat-val" id="prStatROI" style="color:#ffbd45">–</div><div class="pr-stat-lbl">ROI</div></div>
+                  <div class="pr-stat-card" style="grid-column:1/2"><div class="pr-stat-val" id="prStatWon" style="color:#4ade80">–</div><div class="pr-stat-lbl">Won</div></div>
+                  <div class="pr-stat-card"><div class="pr-stat-val" id="prStatLost" style="color:#ff5b70">–</div><div class="pr-stat-lbl">Lost</div></div>
+                  <div class="pr-stat-card"><div class="pr-stat-val" id="prStatPending" style="color:#ffbd45">–</div><div class="pr-stat-lbl">Pending</div></div>
+                </div>
+
+                <!-- Monthly chart (bar) -->
+                <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">Monthly Activity</div>
+                <div class="pr-bar-chart" id="prMonthlyChart">
+                  <div class="px-skel" style="height:12px;width:100%;margin-bottom:4px"></div>
+                  <div class="px-skel" style="height:12px;width:80%;margin-bottom:4px"></div>
+                  <div class="px-skel" style="height:12px;width:60%"></div>
+                </div>
+
+                <!-- Top markets -->
+                <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin:14px 0 8px">Favourite Markets</div>
+                <div class="pr-market-tags" id="prTopMarkets">
+                  <div class="px-skel" style="height:28px;width:80px"></div>
+                  <div class="px-skel" style="height:28px;width:100px"></div>
+                  <div class="px-skel" style="height:28px;width:70px"></div>
+                </div>
+              </div>
+            </div><!-- /betting stats -->
+
+            <!-- ── Favorites Summary ─────────────────────────────── -->
+            <div class="pr-card">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Favorites</div>
+                    <div class="pr-card-sub">Teams, leagues and players you follow</div>
+                  </div>
+                </div>
+                <a href="favorites.html" class="button ghost small">Manage</a>
+              </div>
+              <div class="pr-card-body" style="padding:14px 20px">
+                <div id="prFavsSummary">
+                  <div class="px-skel" style="height:42px;margin-bottom:8px"></div>
+                  <div class="px-skel" style="height:42px;margin-bottom:8px"></div>
+                  <div class="px-skel" style="height:42px"></div>
+                </div>
+              </div>
+            </div><!-- /favorites summary -->
+
+            <!-- ── Notification Preferences ─────────────────────── -->
+            <div class="pr-card">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Notifications</div>
+                    <div class="pr-card-sub">Choose what alerts you receive</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pr-card-body" style="padding:0">
+                <div id="prNotifPrefs">
+                  <!-- rendered by JS -->
+                </div>
+              </div>
+            </div><!-- /notifications -->
+
+            <!-- ── Responsible Gambling ──────────────────────────── -->
+            <div class="pr-card">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon" style="background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.18);color:#4ade80">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Responsible Gambling</div>
+                    <div class="pr-card-sub">Limits, time controls & self-exclusion</div>
+                  </div>
+                </div>
+                <a href="#" class="button ghost small" style="border-color:rgba(74,222,128,.2);color:#4ade80">Manage</a>
+              </div>
+              <div class="pr-card-body pr-rg-section">
+                <div class="pr-rg-item">
+                  <div class="pr-rg-item-hdr">
+                    <div class="pr-rg-item-title">Deposit Limits</div>
+                    <span class="pr-rg-item-tag none" id="rgDepositTag">Not Set</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted)">Set daily, weekly or monthly deposit limits to control your spending.</div>
+                </div>
+                <div class="pr-rg-item">
+                  <div class="pr-rg-item-hdr">
+                    <div class="pr-rg-item-title">Session Reminder</div>
+                    <span class="pr-rg-item-tag none" id="rgSessionTag">Not Set</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted)">Get reminders about how long you've been logged in.</div>
+                </div>
+                <div class="pr-rg-item">
+                  <div class="pr-rg-item-hdr">
+                    <div class="pr-rg-item-title">Self-Exclusion</div>
+                    <span class="pr-rg-item-tag none">Available</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Take a break from betting for a set period.</div>
+                  <a href="responsible-gambling.html" class="button ghost small" style="border-color:rgba(255,91,112,.3);color:#ff6b7d;font-size:10px">Open Responsible Gambling →</a>
+                </div>
+                <div style="margin-top:12px;padding:12px;background:rgba(74,222,128,.04);border:1px solid rgba(74,222,128,.12);border-radius:10px;font-size:11px;color:rgba(74,222,128,.7);line-height:1.5">
+                  🛡️ BETPRO is committed to responsible gambling. If you feel gambling is affecting you negatively, please contact <strong style="color:#4ade80">support@betpro.com</strong> or visit <strong style="color:#4ade80">GamCare</strong>.
+                </div>
+              </div>
+            </div><!-- /responsible gambling -->
+
+          </div><!-- /left col -->
+
+          <!-- Right column -->
+          <div class="pr-col-right">
+
+            <!-- Account Summary -->
+            <div class="pr-card">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="12" r="10"/>
+                      <path d="M12 6v6l4 2"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Account Summary</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pr-card-body" style="padding-top:14px;padding-bottom:14px">
+                <div class="pr-account-row">
+                  <span class="pr-row-lbl">Wallet Balance</span>
+                  <span class="pr-row-val green" id="prAccBalance">&#8358;0.00</span>
+                </div>
+                <div class="pr-account-row">
+                  <span class="pr-row-lbl">Account Status</span>
+                  <span class="pr-row-val" id="prAccStatus">&#8212;</span>
+                </div>
+                <div class="pr-account-row">
+                  <span class="pr-row-lbl">Member Since</span>
+                  <span class="pr-row-val" id="prAccMember">&#8212;</span>
+                </div>
+                <div class="pr-account-row">
+                  <span class="pr-row-lbl">Total Bets</span>
+                  <span class="pr-row-val" id="prAccBets">0</span>
+                </div>
+                <div class="pr-account-row">
+                  <span class="pr-row-lbl">Username</span>
+                  <span class="pr-row-val" id="prAccUsername" style="color:var(--muted)">Not set</span>
+                </div>
+
+                <div class="pr-quick-links">
+                  <a class="pr-quick-link" href="bet-history.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                      <path d="M3 3v5h5M12 7v5l3 2"/>
+                    </svg>
+                    Bet History
+                    <svg class="pr-quick-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                  </a>
+                  <a class="pr-quick-link" href="wallet.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+                      <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+                    </svg>
+                    Wallet
+                    <svg class="pr-quick-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                  </a>
+                  <a class="pr-quick-link" href="transaction.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/>
+                    </svg>
+                    Transactions
+                    <svg class="pr-quick-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div><!-- /account summary -->
+
+            <!-- Danger zone -->
+            <div class="pr-card pr-danger-card">
+              <div class="pr-card-head">
+                <div class="pr-card-head-left">
+                  <div class="pr-card-icon" style="background:rgba(255,91,112,.07);border-color:rgba(255,91,112,.18);color:#ff6b7d">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="pr-card-title">Session</div>
+                    <div class="pr-card-sub">Sign out of your account</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pr-card-body">
+                <button class="pr-logout-btn" id="logoutBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                  </svg>
+                  Sign Out
+                </button>
+              </div>
+            </div><!-- /danger zone -->
+
+          </div><!-- /right col -->
+        </div><!-- /pr-grid -->
+
+      </div><!-- /content -->
+    </main>
+  </div><!-- /app-shell -->
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-item" href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>
+          <path d="M9 21v-7h6v7"/>
+        </svg>
+        Home
+      </a>
+      <a class="mobile-nav-item" href="sports.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>
+        </svg>
+        Sports
+      </a>
+      <a class="mobile-nav-item" href="bet-history.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5M12 7v5l3 2"/>
+        </svg>
+        History
+      </a>
+      <a class="mobile-nav-item" href="wallet.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+          <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+        </svg>
+        Wallet
+      </a>
+      <a class="mobile-nav-item active" href="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21a8 8 0 0 1 16 0"/>
+        </svg>
+        Profile
+      </a>
+    </div>
+  </nav>
+
+  <script src="assets/js/personalization.js"></script>
+  <script src="assets/js/global-search.js"></script>
+  <script>
+  'use strict';
+
+  const API = 'http://127.0.0.1:3000/api';
+
+  /* ─── Helpers ───────────────────────────────────────────────── */
+  const money = (v) =>
+    new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      .format(Number(v) || 0);
+
+  const esc = (s) =>
+    String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  const getToken = () =>
+    localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+
+  const getStoredUser = () => {
+    try {
+      return JSON.parse(localStorage.getItem('betproUser') || 'null') ||
+             JSON.parse(localStorage.getItem('user')      || 'null');
+    } catch { return null; }
+  };
+
+  const updateStoredUser = (u) => {
+    const merged = Object.assign(getStoredUser() || {}, u);
+    localStorage.setItem('betproUser', JSON.stringify(merged));
+    localStorage.setItem('user',       JSON.stringify(merged));
+    if (typeof u.balance === 'number') {
+      localStorage.setItem('balance', String(u.balance));
+    }
+  };
+
+  const initials = (name, email) => {
+    const src = name || email || '?';
+    return src.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
+  };
+
+  /* ─── Banner ─────────────────────────────────────────────────── */
+  let bannerTimer = null;
+  const showBanner = (type, msg) => {
+    const el   = document.getElementById('prBanner');
+    const icon = document.getElementById('prBannerIcon');
+    const txt  = document.getElementById('prBannerMsg');
+    el.className = `pr-banner pr-banner--${type} visible`;
+    txt.textContent = msg;
+    if (type === 'success') {
+      icon.innerHTML = '<path d="M5 13l4 4L19 7"/>';
+    } else {
+      icon.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>';
+    }
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => el.classList.remove('visible'), 6000);
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  document.getElementById('prBannerClose').addEventListener('click', () => {
+    document.getElementById('prBanner').classList.remove('visible');
+  });
+
+  /* ─── Field errors ───────────────────────────────────────────── */
+  const setFieldErr = (id, msg) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle('visible', !!msg);
+    /* Find the input anywhere in the same .pr-field container */
+    const field = el.closest('.pr-field');
+    const input = field?.querySelector('input, select, textarea');
+    if (input?.classList) input.classList.toggle('has-error', !!msg);
+  };
+
+  const clearFieldErrs = (...ids) =>
+    ids.forEach(id => setFieldErr(id, ''));
+
+  /* ─── Auth guard ─────────────────────────────────────────────── */
+  const storedUser = getStoredUser();
+  if (!storedUser || !storedUser.id) {
+    window.location.href = 'login.html';
+  }
+
+  /* ─── Avatar rendering ───────────────────────────────────────── */
+  const renderAvatar = (name, email) => {
+    const ini  = initials(name, email);
+    const img  = document.getElementById('prAvatarImg');
+    const span = document.getElementById('prAvatarInitials');
+    const src  = localStorage.getItem('profileAvatar') || '';
+
+    if (src) {
+      img.src = src;
+      img.style.display = '';
+      span.style.display = 'none';
+    } else {
+      img.style.display = 'none';
+      span.style.display = '';
+      span.textContent = ini;
+    }
+
+    /* Also update topbar avatar */
+    const topAv = document.getElementById('topbarAvatar');
+    if (topAv) {
+      if (src) {
+        topAv.style.backgroundImage = `url(${src})`;
+        topAv.style.backgroundSize  = 'cover';
+        topAv.textContent = '';
+      } else {
+        topAv.style.backgroundImage = '';
+        topAv.textContent = ini;
+      }
+    }
+  };
+
+  /* ─── Populate hero and sidebar from user data ───────────────── */
+  const populateUI = (u) => {
+    /* Topbar */
+    const ini = initials(u.full_name, u.email);
+    document.getElementById('topbarAvatar').textContent = ini;
+    document.getElementById('topbarName').textContent   = u.full_name || u.email || '—';
+    document.getElementById('topbarEmail').textContent  = u.email || '—';
+    document.getElementById('topbarBalance').textContent = '₦' + money(u.balance);
+
+    /* Hero */
+    document.getElementById('prHeroName').textContent    = u.full_name || '—';
+    document.getElementById('prHeroEmail').textContent   = u.email    || '—';
+    document.getElementById('prHeroBalance').textContent = '₦' + money(u.balance);
+
+    const statusEl = document.getElementById('prHeroStatus');
+    const isActive = String(u.status || '').toLowerCase() === 'active';
+    statusEl.textContent  = isActive ? 'Active' : (u.status || 'Unknown');
+    statusEl.className    = 'pr-status-badge ' +
+      (isActive ? 'pr-status-badge--active' : 'pr-status-badge--suspended');
+
+    const ts = u.created_at ? new Date(u.created_at) : null;
+    const memberStr = ts ? ts.toLocaleDateString('en-NG', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+    document.getElementById('prHeroMember').textContent = 'Member since ' + memberStr;
+
+    /* Account summary (right rail) */
+    document.getElementById('prAccBalance').textContent = '₦' + money(u.balance);
+    document.getElementById('prAccStatus').textContent  = u.status || '—';
+    document.getElementById('prAccStatus').style.color  = isActive ? '#4ade80' : '#ff5b70';
+    document.getElementById('prAccMember').textContent  = memberStr;
+    document.getElementById('prAccUsername').textContent = u.username || 'Not set';
+    document.getElementById('prAccUsername').style.color = u.username ? '' : 'var(--muted)';
+
+    /* Bet count from localStorage */
+    try {
+      const bets = JSON.parse(localStorage.getItem('betHistory') || '[]');
+      const cnt  = bets.length;
+      document.getElementById('prHeroBets').textContent = cnt;
+      document.getElementById('prAccBets').textContent  = cnt;
+    } catch { /* ignore */ }
+
+    /* Form fields */
+    document.getElementById('prFullName').value = u.full_name    || '';
+    document.getElementById('prUsername').value = u.username     || '';
+    document.getElementById('prEmail').value    = u.email        || '';
+    document.getElementById('prPhone').value    = u.phone_number || '';
+    setCountry(u.country);
+
+    renderAvatar(u.full_name, u.email);
+  };
+
+  const setCountry = (val) => {
+    const sel = document.getElementById('prCountry');
+    if (!val) { sel.value = ''; return; }
+    /* Try exact match first */
+    for (const opt of sel.options) {
+      if (opt.value === val) { sel.value = val; return; }
+    }
+    /* Fallback: case-insensitive */
+    const lower = val.toLowerCase();
+    for (const opt of sel.options) {
+      if (opt.value.toLowerCase() === lower) { sel.value = opt.value; return; }
+    }
+  };
+
+  /* ─── Fetch fresh data from server ──────────────────────────── */
+  const loadProfile = async () => {
+    const token = getToken();
+    if (!token) { window.location.href = 'login.html'; return; }
+
+    try {
+      const resp = await fetch(`${API}/auth/me`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+
+      if (resp.status === 401) { window.location.href = 'login.html'; return; }
+
+      const data = await resp.json();
+      if (data.success && data.user) {
+        updateStoredUser(data.user);
+        populateUI(data.user);
+      } else {
+        /* Fall back to localStorage data */
+        const u = getStoredUser();
+        if (u) populateUI(u);
+      }
+    } catch {
+      /* Offline — use localStorage cache */
+      const u = getStoredUser();
+      if (u) populateUI(u);
+    } finally {
+      document.getElementById('loadingShield').classList.add('hidden');
+    }
+  };
+
+  /* ─── Avatar upload ──────────────────────────────────────────── */
+  document.getElementById('prAvatar').addEventListener('click', () => {
+    document.getElementById('prAvatarInput').click();
+  });
+
+  document.getElementById('prAvatarInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showBanner('error', 'Please select an image file (JPG, PNG, GIF, WebP).');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showBanner('error', 'Image must be under 2 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      localStorage.setItem('profileAvatar', ev.target.result);
+      const u = getStoredUser();
+      renderAvatar(u?.full_name, u?.email);
+      showBanner('success', 'Profile photo updated.');
+    };
+    reader.readAsDataURL(file);
+    /* Reset so re-selecting the same file triggers change again */
+    e.target.value = '';
+  });
+
+  /* ─── Eye toggle for password fields ────────────────────────── */
+  document.querySelectorAll('.pr-eye-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      const isText = input.type === 'text';
+      input.type = isText ? 'password' : 'text';
+      btn.innerHTML = isText
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    });
+  });
+
+  /* ─── Password strength meter ────────────────────────────────── */
+  const checkStrength = (pw) => {
+    if (!pw || pw.length < 4) return 0;
+    let score = 0;
+    if (pw.length >= 8)  score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return Math.min(4, score);
+  };
+
+  const STRENGTH_CONFIG = [
+    { label: 'Too short', cls: '' },
+    { label: 'Weak',      cls: 'weak'   },
+    { label: 'Fair',      cls: 'fair'   },
+    { label: 'Good',      cls: 'good'   },
+    { label: 'Strong',    cls: 'strong' },
+  ];
+
+  document.getElementById('prNewPw').addEventListener('input', (e) => {
+    const val      = e.target.value;
+    const strength = document.getElementById('prPwStrength');
+    const lbl      = document.getElementById('prPwLabel');
+    if (!val) { strength.style.display = 'none'; return; }
+    strength.style.display = '';
+    const score  = checkStrength(val);
+    const config = STRENGTH_CONFIG[score];
+    ['bar1','bar2','bar3','bar4'].forEach((id, i) => {
+      const bar = document.getElementById(id);
+      bar.className = 'pr-pw-bar';
+      if (i < score && config.cls) bar.classList.add(config.cls);
+    });
+    lbl.textContent = config.label;
+    lbl.className   = 'pr-pw-label ' + config.cls;
+    clearFieldErrs('errNewPw');
+  });
+
+  /* ─── Profile form — save ────────────────────────────────────── */
+  const PROFILE_RULES = {
+    prFullName: (v) => {
+      if (!v || v.trim().length < 2) return 'Full name must be at least 2 characters.';
+      if (v.trim().length > 100)     return 'Full name must be under 100 characters.';
+      return '';
+    },
+    prUsername: (v) => {
+      if (!v) return '';
+      if (!/^[a-zA-Z0-9_]{3,30}$/.test(v))
+        return 'Username: 3–30 characters, letters, numbers and underscores only.';
+      return '';
+    },
+    prPhone: (v) => {
+      if (!v) return '';
+      if (!/^\+?[\d\s\-().]{7,20}$/.test(v)) return 'Enter a valid phone number.';
+      return '';
+    },
+  };
+
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearFieldErrs('errFullName', 'errUsername', 'errPhone');
+
+    const fullName = document.getElementById('prFullName').value;
+    const username = document.getElementById('prUsername').value.trim();
+    const phone    = document.getElementById('prPhone').value.trim();
+    const country  = document.getElementById('prCountry').value;
+
+    /* Client-side validation */
+    let hasErr = false;
+    for (const [id, rule] of Object.entries(PROFILE_RULES)) {
+      const errId = 'err' + id.slice(2); /* prFullName → errFullName */
+      const msg   = rule(document.getElementById(id)?.value);
+      if (msg) { setFieldErr(errId, msg); hasErr = true; }
+    }
+    if (hasErr) return;
+
+    const btn = document.getElementById('profileSaveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spin-ring" style="width:18px;height:18px;border-width:2px;margin:0"></div> Saving…';
+
+    try {
+      const resp = await fetch(`${API}/auth/profile`, {
+        method:  'PATCH',
+        headers: {
+          'Content-Type':  'application/json',
+          'Authorization': `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({
+          full_name:    fullName.trim(),
+          username:     username || null,
+          phone_number: phone    || null,
+          country:      country  || null,
+        }),
+      });
+
+      if (resp.status === 401) { window.location.href = 'login.html'; return; }
+      const data = await resp.json();
+
+      if (resp.ok && data.success) {
+        updateStoredUser(data.user);
+        populateUI(data.user);
+        showBanner('success', 'Profile updated successfully!');
+      } else {
+        showBanner('error', data.message || 'Update failed. Please try again.');
+      }
+    } catch {
+      showBanner('error', 'Cannot reach server. Check your connection.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg> Save Changes';
+    }
+  });
+
+  /* ─── Password form — change password ───────────────────────── */
+  document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearFieldErrs('errCurrentPw', 'errNewPw', 'errConfirmPw');
+
+    const currentPw = document.getElementById('prCurrentPw').value;
+    const newPw     = document.getElementById('prNewPw').value;
+    const confirmPw = document.getElementById('prConfirmPw').value;
+
+    /* Validate */
+    let hasErr = false;
+    if (!currentPw) {
+      setFieldErr('errCurrentPw', 'Enter your current password.');
+      hasErr = true;
+    }
+    if (!newPw || newPw.length < 8) {
+      setFieldErr('errNewPw', 'New password must be at least 8 characters.');
+      hasErr = true;
+    }
+    if (newPw && confirmPw !== newPw) {
+      setFieldErr('errConfirmPw', 'Passwords do not match.');
+      hasErr = true;
+    }
+    if (hasErr) return;
+
+    const btn = document.getElementById('pwSaveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spin-ring" style="width:18px;height:18px;border-width:2px;margin:0"></div> Updating…';
+
+    try {
+      const resp = await fetch(`${API}/auth/change-password`, {
+        method:  'POST',
+        headers: {
+          'Content-Type':  'application/json',
+          'Authorization': `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ current_password: currentPw, new_password: newPw }),
+      });
+
+      if (resp.status === 401) { window.location.href = 'login.html'; return; }
+      const data = await resp.json();
+
+      if (resp.ok && data.success) {
+        document.getElementById('passwordForm').reset();
+        document.getElementById('prPwStrength').style.display = 'none';
+        showBanner('success', 'Password changed successfully! Please log in again if you switch devices.');
+      } else {
+        /* Map known server errors to field-level errors */
+        const msg = data.message || '';
+        if (msg.toLowerCase().includes('current password')) {
+          setFieldErr('errCurrentPw', msg);
+        } else if (msg.toLowerCase().includes('8 characters')) {
+          setFieldErr('errNewPw', msg);
+        } else {
+          showBanner('error', msg || 'Password change failed.');
+        }
+      }
+    } catch {
+      showBanner('error', 'Cannot reach server. Check your connection.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Update Password';
+    }
+  });
+
+  /* ─── Blur validation for profile fields ────────────────────── */
+  [
+    ['prFullName', 'errFullName', PROFILE_RULES.prFullName],
+    ['prUsername', 'errUsername', PROFILE_RULES.prUsername],
+    ['prPhone',    'errPhone',    PROFILE_RULES.prPhone],
+  ].forEach(([inputId, errId, rule]) => {
+    const el = document.getElementById(inputId);
+    el.addEventListener('blur',  () => setFieldErr(errId, rule(el.value)));
+    el.addEventListener('focus', () => setFieldErr(errId, ''));
+  });
+
+  /* ─── Logout ─────────────────────────────────────────────────── */
+  const doLogout = () => {
+    ['user','betproUser','betproLoggedIn','loggedIn','token','authToken',
+     'username','balance','profileAvatar'].forEach(k => localStorage.removeItem(k));
+    window.location.href = 'login.html';
+  };
+  document.getElementById('logoutBtn').addEventListener('click', doLogout);
+  document.getElementById('sidebarLogout').addEventListener('click', doLogout);
+
+  /* ─── Mobile menu toggle ─────────────────────────────────────── */
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    document.querySelector('.sidebar')?.classList.toggle('open');
+  });
+
+  /* ─── Boot ───────────────────────────────────────────────────── */
+  if (storedUser) populateUI(storedUser);
+  loadProfile();
+
+  /* ─── Personalization sections ────────────────────────────────── */
+  loadBettingStats();
+  loadFavsSummary();
+  renderNotifPrefs();
+
+  async function loadBettingStats() {
+    try {
+      const res  = await fetch('http://127.0.0.1:3000/api/personalization/stats', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error();
+      const { data: d } = await res.json();
+
+      document.getElementById('prStatTotal').textContent   = d.total;
+      document.getElementById('prStatWin').textContent     = d.win_pct + '%';
+      document.getElementById('prStatROI').textContent     = (d.roi >= 0 ? '+' : '') + d.roi + '%';
+      document.getElementById('prStatWon').textContent     = d.won;
+      document.getElementById('prStatLost').textContent    = d.lost;
+      document.getElementById('prStatPending').textContent = d.pending;
+
+      /* Monthly bar chart */
+      const chart = document.getElementById('prMonthlyChart');
+      if (d.monthly && d.monthly.length) {
+        const maxStake = Math.max(...d.monthly.map(m => Number(m.stake) || 0), 1);
+        chart.innerHTML = d.monthly.map(m => {
+          const pct = ((Number(m.stake) || 0) / maxStake * 100).toFixed(1);
+          const label = m.month ? m.month.slice(5) : '';
+          return `<div class="pr-bar-row">
+            <div class="pr-bar-lbl">${label}</div>
+            <div class="pr-bar-track"><div class="pr-bar-fill" style="width:${pct}%"></div></div>
+            <div class="pr-bar-val" style="font-size:10px">₦${(Number(m.stake)/1000).toFixed(1)}K</div>
+          </div>`;
+        }).join('');
+      } else {
+        chart.innerHTML = `<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">No betting history yet</div>`;
+      }
+
+      /* Top markets */
+      const mktEl = document.getElementById('prTopMarkets');
+      if (d.top_markets && d.top_markets.length) {
+        mktEl.innerHTML = d.top_markets.map(m =>
+          `<span class="pr-market-tag">${m.market} <span style="opacity:.6;font-size:9px">(${m.cnt})</span></span>`
+        ).join('');
+      } else {
+        /* Fallback to pref-based markets */
+        const prefs = window.Personalization ? Personalization.getAllPrefs() : {};
+        const markets = prefs.favorite_markets || ['1X2', 'Over/Under 2.5', 'BTTS'];
+        mktEl.innerHTML = markets.map(m => `<span class="pr-market-tag">${m}</span>`).join('');
+      }
+    } catch {
+      document.getElementById('prStatTotal').textContent   = '–';
+      document.getElementById('prStatWin').textContent     = '–';
+      document.getElementById('prStatROI').textContent     = '–';
+      document.getElementById('prMonthlyChart').innerHTML  = `<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">Connect to see stats</div>`;
+    }
+  }
+
+  function loadFavsSummary() {
+    const el = document.getElementById('prFavsSummary');
+    if (!el) return;
+    if (window.Personalization) {
+      const render = () => {
+        const favs = Personalization.getFavs().slice(0, 5);
+        if (!favs.length) {
+          el.innerHTML = `<div style="text-align:center;padding:12px;color:var(--muted);font-size:12px">No favorites yet · <a href="favorites.html" style="color:var(--brand);font-weight:700;text-decoration:none">Add some →</a></div>`;
+          return;
+        }
+        const ICONS = { football:'⚽', basketball:'🏀', tennis:'🎾', cricket:'🏏', ufc:'🥊', f1:'🏎', esports:'🎮' };
+        el.innerHTML = favs.map(f => `
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+            <div style="font-size:18px">${ICONS[f.item_sport]||'⭐'}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12.5px;font-weight:700;color:#e8edf4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.item_name}</div>
+              <div style="font-size:10px;color:var(--muted);text-transform:capitalize">${f.type} · ${f.item_sport}</div>
+            </div>
+            <span style="font-size:10px;padding:2px 7px;background:${f.notify?'rgba(184,243,29,.1)':'rgba(255,255,255,.05)'};border-radius:5px;color:${f.notify?'#b8f31d':'var(--muted)'};font-weight:700">
+              ${f.notify ? '🔔 On' : 'Off'}
+            </span>
+          </div>`).join('')
+          + `<a href="favorites.html" style="display:block;text-align:center;color:var(--brand);font-size:11px;font-weight:700;text-decoration:none;padding:10px 0">Manage Favorites →</a>`;
+      };
+      Personalization.on('favs:loaded',  render);
+      Personalization.on('favs:updated', render);
+      render();
+    }
+  }
+
+  function renderNotifPrefs() {
+    const el = document.getElementById('prNotifPrefs');
+    if (!el || !window.Personalization) return;
+    const prefs = Personalization.getPref('notif_settings') || {};
+    const NOTIFS = [
+      { key:'fav_team_live', label:'Favorite team goes live', icon:'🟢' },
+      { key:'fav_team_goal', label:'Favorite team scores',    icon:'⚽' },
+      { key:'odds_change',   label:'Significant odds change', icon:'📈' },
+      { key:'promotions',    label:'New promotions',          icon:'🎁' },
+      { key:'bet_settled',   label:'Bet settled',             icon:'✅' },
+    ];
+    el.innerHTML = NOTIFS.map(n => `
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.05)">
+        <span style="font-size:16px">${n.icon}</span>
+        <span style="flex:1;font-size:12.5px;font-weight:600;color:#e8edf4">${n.label}</span>
+        <label class="fav-toggle">
+          <input type="checkbox" class="pref-notif-tog" data-key="${n.key}" ${prefs[n.key]!==false?'checked':''}>
+          <span class="fav-toggle-slider"></span>
+        </label>
+      </div>`).join('');
+
+    el.querySelectorAll('.pref-notif-tog').forEach(tog => {
+      tog.addEventListener('change', () => {
+        const current = Personalization.getPref('notif_settings') || {};
+        current[tog.dataset.key] = tog.checked;
+        Personalization.setPref('notif_settings', current);
+      });
+    });
+  }
+
+  </script>
+</body>
+</html>

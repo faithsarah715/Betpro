@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BETPRO Live Match</title>
+
+<style>
+
+body{
+margin:0;
+background:#0f172a;
+font-family:Arial,sans-serif;
+color:white;
+padding:20px;
+}
+
+.header{
+background:#162336;
+padding:20px;
+border-radius:18px;
+text-align:center;
+margin-bottom:20px;
+}
+
+.live{
+display:inline-block;
+background:#ff2d55;
+padding:6px 12px;
+border-radius:20px;
+font-weight:bold;
+animation:pulse 1s infinite;
+}
+
+.score{
+font-size:40px;
+font-weight:bold;
+color:#d4ff00;
+margin:15px 0;
+}
+
+.stats{
+
+background:#162336;
+
+padding:20px;
+
+border-radius:18px;
+
+margin-bottom:20px;
+
+}
+
+.row{
+
+display:flex;
+
+justify-content:space-between;
+
+padding:12px 0;
+
+border-bottom:1px solid #24344d;
+
+}
+
+.odds{
+
+display:grid;
+
+grid-template-columns:repeat(3,1fr);
+
+gap:15px;
+
+margin-top:20px;
+
+}
+
+.odd{
+
+background:#24344d;
+
+padding:15px;
+
+border-radius:12px;
+
+text-align:center;
+
+cursor:pointer;
+
+}
+
+.commentary{
+
+background:#162336;
+
+padding:20px;
+
+border-radius:18px;
+
+margin-top:20px;
+
+}
+
+.comment{
+
+padding:12px 0;
+
+border-bottom:1px solid #24344d;
+
+}
+
+@keyframes pulse{
+
+0%{opacity:1;}
+
+50%{opacity:.4;}
+
+100%{opacity:1;}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<div class="live">
+
+LIVE 72'
+
+</div>
+
+<h2>
+
+Liverpool vs Chelsea
+
+</h2>
+
+<div class="score">
+
+2 - 1
+
+</div>
+
+</div>
+
+<div class="stats">
+
+<h3>Match Statistics</h3>
+
+<div class="row"><span>Possession</span><span>58% - 42%</span></div>
+
+<div class="row"><span>Shots</span><span>13 - 8</span></div>
+
+<div class="row"><span>Corners</span><span>9 - 4</span></div>
+
+<div class="row"><span>Yellow Cards</span><span>2 - 1</span></div>
+
+</div>
+
+<h3>Live Odds</h3>
+
+<div class="odds">
+
+<div class="odd">Home<br>1.92</div>
+
+<div class="odd">Draw<br>3.60</div>
+
+<div class="odd">Away<br>4.80</div>
+
+</div>
+
+<div class="commentary">
+
+<h3>Match Commentary</h3>
+
+<div class="comment">72' Liverpool controlling possession.</div>
+
+<div class="comment">68' Chelsea substitution.</div>
+
+<div class="comment">64' Corner to Liverpool.</div>
+
+<div class="comment">60' Great save by Chelsea goalkeeper.</div>
+
+</div>
+
+</body>
+
+</html>

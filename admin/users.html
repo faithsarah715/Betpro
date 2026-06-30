@@ -1,0 +1,249 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html"><div class="admin-brand-mark">B</div><div class="admin-brand-text">BET<span>PRO</span></div><span class="admin-brand-badge">Admin</span></a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Matches &amp; Odds</a>
+      <a href="bets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>Bets</a>
+      <a href="users.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement History</a><a href="affiliates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a><a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC Verification</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deposits</a>
+      <a href="withdrawals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Withdrawals</a>
+      <a href="transactions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>Transactions</a>
+      <a href="payments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Gateway Payments</a>
+      <span class="nav-section">System</span>
+      <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>System Health</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div><div class="topbar-kicker">BETPRO Admin</div><div class="topbar-title">User Management</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-chip"><div class="admin-avatar" id="adminAv">A</div><span class="admin-chip-name" id="adminName">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div><h1>Users</h1><p id="userCount">Loading…</p></div>
+      </div>
+
+      <div class="err-bar" id="errBar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="errMsg">Could not load users.</span>
+        <button class="retry" id="retryBtn">Retry</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></span>
+          <input class="search-input" id="searchInput" placeholder="Search by name or email…">
+        </div>
+        <select class="filter-select" id="statusFilter">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Confirm Status Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <div class="modal-body" style="padding:28px 24px 20px;text-align:center">
+      <div class="confirm-icon warn" id="confirmIcon" style="width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin:0 auto 16px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+      </div>
+      <h3 style="font-size:16px;margin-bottom:6px" id="confirmTitle">Change Status?</h3>
+      <p style="color:var(--muted);font-size:13px" id="confirmMsg"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button class="btn btn-brand" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(() => {
+  'use strict';
+  const token = localStorage.getItem('adminToken');
+  if (!token) { window.location.href = 'login.html'; }
+  const email = localStorage.getItem('adminEmail') || 'admin@betpro.com';
+  document.getElementById('adminAv').textContent   = email[0].toUpperCase();
+  document.getElementById('adminName').textContent = email;
+
+  const API = 'http://127.0.0.1:3000/api/admin';
+  const api = async (path, opts = {}) => {
+    const res = await fetch(`${API}${path}`, { ...opts, headers:{ 'Content-Type':'application/json','Authorization':`Bearer ${token}`,...(opts.headers||{}) } });
+    if (res.status===401){ localStorage.removeItem('adminToken'); window.location.href='login.html'; }
+    return res.json();
+  };
+
+  const esc   = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const money = v => '₦'+new Intl.NumberFormat('en-NG',{minimumFractionDigits:2}).format(Number(v)||0);
+  const fmtDate = d => new Date(d).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'});
+
+  const toast = (msg,type='info') => {
+    const el=document.createElement('div'); el.className=`toast ${type}`;
+    el.innerHTML=`<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>${esc(msg)}</span>`;
+    document.getElementById('toastStack').appendChild(el); setTimeout(()=>el.remove(),3500);
+  };
+
+  document.getElementById('menuBtn').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('logoutBtn').addEventListener('click', ()=>{ localStorage.removeItem('adminToken'); window.location.href='login.html'; });
+
+  let allUsers=[]; let page=1; const PER=20;
+  let pendingUserId=null; let pendingStatus=null;
+
+  const getFiltered = () => {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const s = document.getElementById('statusFilter').value;
+    return allUsers.filter(u => {
+      if (s!=='all' && u.status!==s) return false;
+      if (q && !`${u.full_name} ${u.email}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  };
+
+  const render = () => {
+    const filtered = getFiltered();
+    const pages = Math.max(1, Math.ceil(filtered.length/PER));
+    if (page>pages) page=1;
+    const slice = filtered.slice((page-1)*PER, page*PER);
+    document.getElementById('userCount').textContent = `${filtered.length} user${filtered.length!==1?'s':''}`;
+
+    const tbody = document.getElementById('usersTbody');
+    if (!slice.length) {
+      tbody.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="26" height="26"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><h3>No users found</h3></div></td></tr>`;
+      document.getElementById('pagination').innerHTML=''; return;
+    }
+
+    tbody.innerHTML = slice.map(u => {
+      const isActive = u.status === 'active';
+      const badge = isActive
+        ? `<span class="badge badge-green">Active</span>`
+        : `<span class="badge badge-red">Suspended</span>`;
+      const btn = isActive
+        ? `<button class="btn btn-sm btn-red" onclick="changeStatus(${u.id},'suspended')">Suspend</button>`
+        : `<button class="btn btn-sm btn-green" onclick="changeStatus(${u.id},'active')">Activate</button>`;
+      return `<tr>
+        <td class="td-mono">#${u.id}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:30px;height:30px;border-radius:9px;background:var(--brand-dim);display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--brand);flex-shrink:0">${(u.full_name||'?')[0].toUpperCase()}</div>
+            <div style="font-weight:700">${esc(u.full_name)}</div>
+          </div>
+        </td>
+        <td class="td-mono">${esc(u.email)}</td>
+        <td>${money(u.balance)}</td>
+        <td>${badge}</td>
+        <td style="font-size:11px;color:var(--muted)">${fmtDate(u.created_at)}</td>
+        <td><div style="display:flex;gap:5px;justify-content:flex-end">${btn}</div></td>
+      </tr>`;
+    }).join('');
+
+    if (pages<=1){document.getElementById('pagination').innerHTML='';return;}
+    let pg=`<button class="pg-btn" onclick="goPg(${page-1})" ${page===1?'disabled':''}>‹</button>`;
+    for(let i=1;i<=pages;i++) pg+=`<button class="pg-btn${i===page?' active':''}" onclick="goPg(${i})">${i}</button>`;
+    pg+=`<button class="pg-btn" onclick="goPg(${page+1})" ${page===pages?'disabled':''}>›</button>`;
+    document.getElementById('pagination').innerHTML=pg;
+  };
+
+  window.goPg = n => { page=n; render(); };
+
+  window.changeStatus = (id, status) => {
+    const u = allUsers.find(x=>x.id===id); if(!u) return;
+    pendingUserId=id; pendingStatus=status;
+    const isSuspend = status==='suspended';
+    document.getElementById('confirmIcon').className = `confirm-icon ${isSuspend?'red':'green'}`;
+    document.getElementById('confirmTitle').textContent = isSuspend ? 'Suspend User?' : 'Activate User?';
+    document.getElementById('confirmMsg').textContent = `${isSuspend?'Suspend':'Activate'} "${u.full_name}" (${u.email})?`;
+    document.getElementById('confirmOk').className = `btn ${isSuspend?'btn-red':'btn-green'}`;
+    document.getElementById('confirmOk').textContent = isSuspend?'Suspend':'Activate';
+    document.getElementById('confirmModal').classList.add('open');
+  };
+
+  document.getElementById('confirmCancel').addEventListener('click',()=>document.getElementById('confirmModal').classList.remove('open'));
+  document.getElementById('confirmModal').addEventListener('click',e=>{ if(e.target.id==='confirmModal') document.getElementById('confirmModal').classList.remove('open'); });
+
+  document.getElementById('confirmOk').addEventListener('click', async () => {
+    if (!pendingUserId||!pendingStatus) return;
+    const btn=document.getElementById('confirmOk');
+    btn.disabled=true; btn.textContent='…';
+    try {
+      const data = await api(`/users/${pendingUserId}/status`,{method:'PATCH',body:JSON.stringify({status:pendingStatus})});
+      if (!data.success) throw new Error(data.message);
+      toast(data.message,'success');
+      document.getElementById('confirmModal').classList.remove('open');
+      await load();
+    } catch(err){toast(err.message,'error');}
+    finally{btn.disabled=false;}
+  });
+
+  const load = async () => {
+    document.getElementById('errBar').classList.remove('visible');
+    try{
+      const data = await api('/users');
+      if(!data.success) throw new Error(data.message);
+      allUsers=data.users;
+      render();
+    }catch(err){
+      document.getElementById('errMsg').textContent=err.message;
+      document.getElementById('errBar').classList.add('visible');
+    }
+  };
+
+  document.getElementById('retryBtn').addEventListener('click',load);
+  document.getElementById('searchInput').addEventListener('input',()=>{page=1;render();});
+  document.getElementById('statusFilter').addEventListener('change',()=>{page=1;render();});
+
+  load();
+})();
+</script>
+</body>
+</html>

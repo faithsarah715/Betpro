@@ -1,0 +1,376 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .chart-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .chart-card h3 { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: .6px; }
+    .chart-wrap { position: relative; height: 180px; }
+    canvas { width: 100% !important; }
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 20px; }
+    .quick-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+    .quick-card h4 { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px; }
+    .quick-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+      font-size: 12px;
+    }
+    .quick-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .pending-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--warn); animation: livePulse 1.8s infinite;
+    }
+    @keyframes livePulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-top: 14px; }
+    @media(max-width:900px){ .charts-row{ grid-template-columns:1fr; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="admin-shell">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html">
+      <div class="admin-brand-mark">B</div>
+      <div class="admin-brand-text">BET<span>PRO</span></div>
+      <span class="admin-brand-badge">Admin</span>
+    </a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+        Matches &amp; Odds
+      </a>
+      <a href="bets.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>
+        Bets
+      </a>
+      <a href="users.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Users
+      </a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement History</a><a href="affiliates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a><a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC Verification</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Deposits
+        <span class="nav-badge" id="nbDep">0</span>
+      </a>
+      <a href="withdrawals.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        Withdrawals
+        <span class="nav-badge danger" id="nbWd">0</span>
+      </a>
+      <a href="transactions.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>
+        Transactions
+      </a>
+      <a href="payments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Gateway Payments</a>
+      <span class="nav-section">System</span>
+      <a href="settings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+      <a href="health.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        System Health
+      </a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div>
+          <div class="topbar-kicker">BETPRO Admin</div>
+          <div class="topbar-title">Dashboard</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="refreshBtn" title="Refresh">
+          <svg id="refreshIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+        </button>
+        <div class="admin-chip">
+          <div class="admin-avatar" id="adminAv">A</div>
+          <span class="admin-chip-name" id="adminName">Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <div class="err-bar" id="errBar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="errMsg"></span>
+        <button class="retry" id="retryBtn">Retry</button>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="stat-grid" id="statGrid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Charts row -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Betting Volume — Last 7 Days</h3>
+          <div class="chart-wrap"><canvas id="betChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Wallet Flow</h3>
+          <div class="chart-wrap"><canvas id="walletChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="quick-grid">
+        <div class="quick-card">
+          <h4>⚡ Quick Actions</h4>
+          <div class="quick-row">
+            <span>Add a new match</span>
+            <a href="matches.html" class="btn btn-sm btn-brand">Go</a>
+          </div>
+          <div class="quick-row">
+            <span>Pending deposits</span>
+            <a href="deposits.html" class="btn btn-sm btn-ghost" id="qaDep">0</a>
+          </div>
+          <div class="quick-row">
+            <span>Pending withdrawals</span>
+            <a href="withdrawals.html" class="btn btn-sm btn-ghost" id="qaWd">0</a>
+          </div>
+          <div class="quick-row">
+            <span>Settle match results</span>
+            <a href="bets.html" class="btn btn-sm btn-ghost">Go</a>
+          </div>
+        </div>
+        <div class="quick-card">
+          <h4>📊 Bet Summary</h4>
+          <div class="quick-row">
+            <span>Total bets</span>
+            <strong id="qTotalBets">—</strong>
+          </div>
+          <div class="quick-row">
+            <span>Pending bets</span>
+            <span style="display:flex;align-items:center;gap:6px"><span class="pending-dot"></span><strong id="qPendingBets">—</strong></span>
+          </div>
+          <div class="quick-row">
+            <span>Total revenue</span>
+            <strong id="qRevenue" style="color:var(--brand)">—</strong>
+          </div>
+          <div class="quick-row">
+            <span>Total deposits</span>
+            <strong id="qDeps" style="color:var(--green)">—</strong>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.admin-content -->
+  </main>
+</div><!-- /.admin-shell -->
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ── Auth ── */
+  const token = localStorage.getItem('adminToken');
+  if (!token) { window.location.href = 'login.html'; }
+
+  const email = localStorage.getItem('adminEmail') || 'admin@betpro.com';
+  document.getElementById('adminAv').textContent   = email[0].toUpperCase();
+  document.getElementById('adminName').textContent = email;
+
+  /* ── API helper ── */
+  const API = 'http://127.0.0.1:3000/api/admin';
+  const api = async (path, opts = {}) => {
+    const res = await fetch(`${API}${path}`, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...(opts.headers || {}) },
+    });
+    if (res.status === 401) { localStorage.removeItem('adminToken'); window.location.href = 'login.html'; }
+    return res.json();
+  };
+
+  const money = v => '₦' + new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2 }).format(Number(v) || 0);
+
+  /* ── Toast ── */
+  const toast = (msg, type = 'info') => {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>${msg}</span>`;
+    document.getElementById('toastStack').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  };
+
+  /* ── Sidebar toggle ── */
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminEmail');
+    window.location.href = 'login.html';
+  });
+
+  /* ── Charts ── */
+  let betChartInst = null;
+  let walletChartInst = null;
+
+  const renderCharts = (data) => {
+    const chartOpts = (label, color) => ({
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [{ label, data: data[label === 'Bet Stakes' ? 'stakes' : 'deposits'],
+          backgroundColor: color + '33', borderColor: color,
+          borderWidth: 2, borderRadius: 6, borderSkipped: false }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#8d9aab', font: { size: 10 } } },
+          y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#8d9aab', font: { size: 10 }, callback: v => '₦' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v) } },
+        },
+      },
+    });
+
+    if (betChartInst) betChartInst.destroy();
+    betChartInst = new Chart(document.getElementById('betChart'), chartOpts('Bet Stakes', '#b8f31d'));
+
+    const depData = { labels: data.labels, deposits: data.deposits, withdrawals: data.withdrawals };
+    if (walletChartInst) walletChartInst.destroy();
+    walletChartInst = new Chart(document.getElementById('walletChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Deposits', 'Withdrawals'],
+        datasets: [{
+          data: [data.deposits.reduce((a,b)=>a+b,0), data.withdrawals.reduce((a,b)=>a+b,0)],
+          backgroundColor: ['rgba(74,222,128,.3)', 'rgba(248,113,113,.3)'],
+          borderColor: ['#4ade80', '#f87171'], borderWidth: 2,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#8d9aab', font: { size: 11 } } },
+          tooltip: { callbacks: { label: ctx => ' ₦' + Number(ctx.raw).toLocaleString() } },
+        },
+        cutout: '68%',
+      },
+    });
+  };
+
+  /* ── Stat cards definition ── */
+  const STATS_DEF = [
+    { key: 'totalUsers',         label: 'Total Users',          icon: 'users',    cls: 'blue',   fmt: v => v },
+    { key: 'activeUsers',        label: 'Active Users',         icon: 'user-ok',  cls: 'green',  fmt: v => v },
+    { key: 'totalMatches',       label: 'Total Matches',        icon: 'ball',     cls: 'brand',  fmt: v => v },
+    { key: 'totalBets',          label: 'Total Bets',           icon: 'list',     cls: 'purple', fmt: v => v },
+    { key: 'pendingBets',        label: 'Pending Bets',         icon: 'clock',    cls: 'warn',   fmt: v => v },
+    { key: 'totalDeposits',      label: 'Total Deposits',       icon: 'dep',      cls: 'green',  fmt: money },
+    { key: 'totalWithdrawals',   label: 'Total Withdrawals',    icon: 'wd',       cls: 'red',    fmt: money },
+    { key: 'totalRevenue',       label: 'Net Revenue',          icon: 'rev',      cls: 'brand',  fmt: money },
+    { key: 'pendingDeposits',    label: 'Pending Deposits',     icon: 'dep-pend', cls: 'warn',   fmt: v => v },
+    { key: 'pendingWithdrawals', label: 'Pending Withdrawals',  icon: 'wd-pend',  cls: 'red',    fmt: v => v },
+  ];
+
+  const ICONS = {
+    users:    `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>`,
+    'user-ok':`<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>`,
+    ball:     `<circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>`,
+    list:     `<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/>`,
+    clock:    `<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>`,
+    dep:      `<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>`,
+    wd:       `<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>`,
+    rev:      `<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>`,
+    'dep-pend':`<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>`,
+    'wd-pend': `<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>`,
+  };
+
+  const buildStatGrid = (stats) => {
+    document.getElementById('statGrid').innerHTML = STATS_DEF.map(d => `
+      <div class="stat-card">
+        <div class="stat-icon ${d.cls}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ICONS[d.icon]}</svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-val">${d.fmt(stats[d.key] ?? 0)}</div>
+          <div class="stat-lbl">${d.label}</div>
+        </div>
+      </div>`).join('');
+  };
+
+  /* ── Load data ── */
+  const load = async () => {
+    document.getElementById('refreshIco').classList.add('spinning');
+    document.getElementById('errBar').classList.remove('visible');
+
+    try {
+      const [statsData, chartsData] = await Promise.all([
+        api('/stats'),
+        api('/charts'),
+      ]);
+
+      if (!statsData.success) throw new Error(statsData.message);
+      const s = statsData.stats;
+
+      buildStatGrid(s);
+
+      // Update nav badges
+      document.getElementById('nbDep').textContent = s.pendingDeposits;
+      document.getElementById('nbWd').textContent  = s.pendingWithdrawals;
+
+      // Quick stats
+      document.getElementById('qaDep').textContent   = s.pendingDeposits + ' pending';
+      document.getElementById('qaWd').textContent    = s.pendingWithdrawals + ' pending';
+      document.getElementById('qTotalBets').textContent   = s.totalBets;
+      document.getElementById('qPendingBets').textContent = s.pendingBets;
+      document.getElementById('qRevenue').textContent     = money(s.totalRevenue);
+      document.getElementById('qDeps').textContent        = money(s.totalDeposits);
+
+      if (chartsData.success) renderCharts(chartsData);
+
+    } catch (err) {
+      document.getElementById('errMsg').textContent = err.message || 'Failed to load stats.';
+      document.getElementById('errBar').classList.add('visible');
+    } finally {
+      document.getElementById('refreshIco').classList.remove('spinning');
+    }
+  };
+
+  document.getElementById('refreshBtn').addEventListener('click', () => load());
+  document.getElementById('retryBtn').addEventListener('click', () => load());
+
+  load();
+})();
+</script>
+</body>
+</html>

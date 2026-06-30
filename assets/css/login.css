@@ -1,0 +1,208 @@
+/* ── Password toggle ──────────────────────────────────────── */
+.field-pw {
+  position: relative;
+}
+.field-pw input {
+  padding-right: 48px;
+}
+.pw-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  transition: color .15s;
+}
+.pw-toggle:hover { color: var(--text); }
+
+/* ── Spinner ──────────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(10, 15, 7, .25);
+  border-top-color: #0a0f07;
+  border-radius: 50%;
+  animation: spin .65s linear infinite;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Button states ────────────────────────────────────────── */
+.auth-button { transition: background .15s, opacity .15s; }
+.auth-button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Shake animation ──────────────────────────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60%  { transform: translateX(-7px); }
+  40%, 80%  { transform: translateX(7px); }
+}
+.shake { animation: shake .38s ease; }
+
+/* ── Error message ────────────────────────────────────────── */
+.error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 20px;
+  margin-bottom: 10px;
+  color: #ff7385;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.error:empty { visibility: hidden; }
+
+/* ── Remember / forgot row ────────────────────────────────── */
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 18px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+.checkbox input[type="checkbox"] {
+  accent-color: var(--brand);
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+}
+
+/* ── Welcome / success state ──────────────────────────────── */
+.welcome-state {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0 16px;
+  text-align: center;
+}
+.welcome-state.visible { display: flex; }
+
+.avatar-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(184, 243, 29, .1);
+  border: 2px solid rgba(184, 243, 29, .35);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--brand);
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+
+.welcome-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+  color: var(--text);
+}
+.welcome-email {
+  font-size: 11px;
+  color: var(--muted);
+}
+.welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  padding: 4px 10px;
+  background: rgba(184, 243, 29, .08);
+  border: 1px solid rgba(184, 243, 29, .22);
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brand);
+  letter-spacing: .4px;
+}
+
+.redirect-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, .06);
+  border-radius: 3px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+.redirect-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--brand);
+  border-radius: 3px;
+  transition: width 2s linear;
+}
+.redirect-note {
+  font-size: 10px;
+  color: rgba(184, 243, 29, .6);
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+/* ── Divider ──────────────────────────────────────────────── */
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  color: rgba(255, 255, 255, .18);
+  font-size: 10px;
+}
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ── Auth form override: tighten header ───────────────────── */
+.auth-form h2 { font-size: 32px; }
+.auth-form .sub {
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 850px) {
+  .auth-visual {
+    min-height: 240px;
+    padding: 24px 22px;
+  }
+  .visual-copy h1 {
+    font-size: 36px;
+    letter-spacing: -2px;
+  }
+  .visual-copy p,
+  .trust-grid { display: none; }
+  .auth-panel { padding: 36px 20px 56px; }
+}
+
+@media (max-width: 480px) {
+  .auth-form { width: 100%; }
+}

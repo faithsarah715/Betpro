@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports · Admin · BETPRO</title>
+<link rel="stylesheet" href="assets/css/admin-phase6.css">
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">BET<span style="color:#fff">PRO</span></div>
+    <div class="gate-sub">Admin Access Required</div>
+    <input class="gate-input" id="gateInput" type="password" placeholder="Admin key…" autocomplete="off">
+    <button class="gate-btn" id="gateBtn">Unlock Panel</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+</div>
+
+<div id="adminApp" style="display:none;width:100%;display:none">
+  <aside class="a6-sidebar">
+    <div class="a6-sidebar-logo">BET<span>PRO</span> <span style="font-size:11px;color:var(--muted);font-weight:500">Admin</span></div>
+    <div class="a6-sidebar-section">Core</div>
+    <a href="admin.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a>
+    <a href="users.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Users</span></a>
+    <a href="admin-deposits.html"    class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>Deposits</span></a>
+    <a href="admin-withdrawals.html" class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Withdrawals</span></a>
+    <div class="a6-sidebar-section">Production</div>
+    <a href="admin-health.html"      class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>System Health</span></a>
+    <a href="admin-audit.html"       class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Audit Logs</span></a>
+    <a href="admin-fraud.html"       class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Fraud Detection</span></a>
+    <a href="admin-errors.html"      class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Error Reports</span></a>
+    <a href="admin-reports.html"     class="a6-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Reports</span></a>
+    <button class="a6-sidebar-logout" id="logoutBtn">🔒 Lock Panel</button>
+  </aside>
+
+  <div class="a6-main">
+    <div class="a6-topbar">
+      <div>
+        <div class="a6-page-title">📊 Reports</div>
+        <div class="a6-page-sub">Generate and export financial & activity reports</div>
+      </div>
+    </div>
+
+    <div class="a6-content">
+
+      <!-- Controls -->
+      <div class="a6-card" style="margin-bottom:16px">
+        <div class="a6-card-head"><div class="a6-card-title">Generate Report</div></div>
+        <div style="padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Period</div>
+            <select class="a6-filter-select" id="rPeriod" style="min-width:130px">
+              <option value="daily">Daily (Today)</option>
+              <option value="weekly">Weekly (Last 7 days)</option>
+              <option value="monthly" selected>Monthly (Last 30 days)</option>
+              <option value="custom">Custom Range</option>
+            </select>
+          </div>
+          <div id="customRange" style="display:none;gap:8px;display:none">
+            <div>
+              <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">From</div>
+              <input class="a6-filter-input" id="rFrom" type="date">
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">To</div>
+              <input class="a6-filter-input" id="rTo" type="date">
+            </div>
+          </div>
+          <button class="btn btn-brand" id="generateBtn">⚡ Generate</button>
+        </div>
+      </div>
+
+      <!-- Report output -->
+      <div id="reportOutput" style="display:none">
+
+        <!-- Summary KPIs -->
+        <div class="report-grid" id="reportSummary"></div>
+
+        <!-- Export buttons -->
+        <div style="display:flex;gap:10px;margin-bottom:16px">
+          <button class="btn btn-success btn-sm" id="exportCSV">⬇ Export CSV</button>
+          <button class="btn btn-success btn-sm" id="exportExcel">📊 Export Excel</button>
+          <button class="btn btn-ghost btn-sm" id="exportPDF">🖨️ Print / PDF</button>
+        </div>
+
+        <!-- Top users -->
+        <div class="a6-card" style="margin-bottom:14px">
+          <div class="a6-card-head"><div class="a6-card-title">Top Users by Stake</div></div>
+          <div class="a6-table-wrap">
+            <table class="a6-table">
+              <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Bets</th><th>Total Stake</th></tr></thead>
+              <tbody id="topUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sport breakdown + Bet results -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+          <div class="a6-card">
+            <div class="a6-card-head"><div class="a6-card-title">Sport Breakdown</div></div>
+            <div class="a6-table-wrap">
+              <table class="a6-table">
+                <thead><tr><th>Sport</th><th>Bets</th><th>Stake</th></tr></thead>
+                <tbody id="sportBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="a6-card">
+            <div class="a6-card-head"><div class="a6-card-title">Bet Results</div></div>
+            <div class="a6-table-wrap">
+              <table class="a6-table">
+                <thead><tr><th>Result</th><th>Count</th><th>Stake</th></tr></thead>
+                <tbody id="betResultsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily trend (simple bar chart) -->
+        <div class="a6-card" style="margin-bottom:14px">
+          <div class="a6-card-head"><div class="a6-card-title">Daily Betting Trend</div></div>
+          <div style="padding:16px;overflow-x:auto">
+            <div id="trendChart" style="display:flex;align-items:flex-end;gap:5px;height:120px"></div>
+            <div id="trendLabels" style="display:flex;gap:5px;margin-top:4px"></div>
+          </div>
+        </div>
+
+        <!-- Fraud stats -->
+        <div class="a6-card" style="margin-bottom:14px">
+          <div class="a6-card-head"><div class="a6-card-title">Fraud Alerts (Period)</div></div>
+          <div class="a6-table-wrap">
+            <table class="a6-table">
+              <thead><tr><th>Alert Type</th><th>Severity</th><th>Count</th></tr></thead>
+              <tbody id="fraudBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /reportOutput -->
+
+      <!-- Backup section -->
+      <div class="a6-card">
+        <div class="a6-card-head">
+          <div>
+            <div class="a6-card-title">💾 Backup Management</div>
+            <div class="a6-card-sub">Manage database and file backups</div>
+          </div>
+          <div class="a6-card-actions">
+            <button class="btn btn-brand btn-sm" onclick="runBackup('all')">⚡ Full Backup</button>
+            <button class="btn btn-ghost btn-sm" onclick="runBackup('database')">DB Only</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadBackupLogs()">↻ Refresh</button>
+          </div>
+        </div>
+        <div class="a6-table-wrap">
+          <table class="a6-table">
+            <thead><tr><th>Time</th><th>Type</th><th>Filename</th><th>Size</th><th>Duration</th><th>Status</th></tr></thead>
+            <tbody id="backupLogsBody">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Loading backup history…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="a6Toast"></div>
+
+<script>
+const API    = 'http://127.0.0.1:3000/api';
+const SS_KEY = 'bp_admin_key';
+let adminKey = sessionStorage.getItem(SS_KEY) || '';
+let curReport = null;
+
+const gate = document.getElementById('gate');
+const app  = document.getElementById('adminApp');
+
+function unlock(k) {
+  adminKey = k; sessionStorage.setItem(SS_KEY, k);
+  gate.classList.add('hidden'); app.style.display = 'flex';
+  loadBackupLogs();
+}
+document.getElementById('gateBtn').addEventListener('click', async () => {
+  const k = document.getElementById('gateInput').value.trim();
+  if (!k) return;
+  const err = document.getElementById('gateError'); err.textContent = '';
+  try {
+    const r = await fetch(`${API}/admin/health`, { headers: { 'x-admin-key': k } });
+    if (r.status === 403) { err.textContent = 'Wrong admin key.'; return; }
+    unlock(k);
+  } catch { err.textContent = 'Cannot reach server.'; }
+});
+document.getElementById('gateInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gateBtn').click(); });
+if (adminKey) unlock(adminKey);
+document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(SS_KEY); adminKey = ''; gate.classList.remove('hidden'); app.style.display = 'none'; });
+
+/* Period selector toggle */
+document.getElementById('rPeriod').addEventListener('change', function() {
+  document.getElementById('customRange').style.display = this.value === 'custom' ? 'flex' : 'none';
+});
+
+/* Generate report */
+document.getElementById('generateBtn').addEventListener('click', async () => {
+  const period = document.getElementById('rPeriod').value;
+  const from   = document.getElementById('rFrom').value;
+  const to     = document.getElementById('rTo').value;
+  const params = new URLSearchParams({ period });
+  if (period === 'custom') { params.set('from', from); params.set('to', to); }
+
+  document.getElementById('reportOutput').style.display = 'none';
+  toast('Generating report…');
+
+  try {
+    const r = await fetch(`${API}/admin/reports/generate?${params}`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) { toast(j.message, 'err'); return; }
+    curReport = j.data;
+    renderReport(j.data);
+    document.getElementById('reportOutput').style.display = 'block';
+    toast('Report ready');
+  } catch { toast('Generation failed', 'err'); }
+});
+
+function renderReport(r) {
+  const s = r.summary;
+  const fmt = n => Number(n||0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+
+  /* Summary KPIs */
+  document.getElementById('reportSummary').innerHTML = [
+    { val: s.bets_count,         lbl: 'Total Bets',     suf: '' },
+    { val: '₦' + fmt(s.total_stake), lbl: 'Total Stake', suf: '' },
+    { val: '₦' + fmt(s.ggr),    lbl: 'GGR',            suf: '' },
+    { val: s.margin_pct + '%',   lbl: 'Margin',         suf: '' },
+    { val: '₦' + fmt(s.deposits),lbl: 'Deposits',       suf: '' },
+    { val: '₦' + fmt(s.withdrawals), lbl: 'Withdrawals',suf: '' },
+    { val: '₦' + fmt(s.net_revenue), lbl: 'Net Revenue',suf: '' },
+    { val: s.new_users,          lbl: 'New Users',      suf: '' },
+  ].map(x => `<div class="report-stat"><div class="report-stat-val">${x.val}</div><div class="report-stat-lbl">${x.lbl}</div></div>`).join('');
+
+  /* Top users */
+  document.getElementById('topUsersBody').innerHTML = !r.top_users?.length
+    ? '<tr><td colspan="5" style="text-align:center;color:var(--muted)">No data</td></tr>'
+    : r.top_users.map((u, i) => `
+        <tr>
+          <td style="color:var(--muted)">#${i+1}</td>
+          <td style="font-weight:700">${u.full_name||'–'}</td>
+          <td style="color:var(--muted);font-size:11px">${u.email||''}</td>
+          <td>${u.bets}</td>
+          <td style="color:var(--brand);font-weight:800">₦${fmt(u.stake)}</td>
+        </tr>`).join('');
+
+  /* Sport breakdown */
+  document.getElementById('sportBody').innerHTML = !r.sport_breakdown?.length
+    ? '<tr><td colspan="3" style="text-align:center;color:var(--muted)">No data</td></tr>'
+    : r.sport_breakdown.map(s => `<tr><td style="text-transform:capitalize;font-weight:600">${s.sport}</td><td>${s.bets}</td><td style="color:var(--brand)">₦${fmt(s.stake)}</td></tr>`).join('');
+
+  /* Bet results */
+  const RESULT_COLOR = { won:'var(--success)', lost:'var(--danger)', pending:'var(--warning)' };
+  document.getElementById('betResultsBody').innerHTML = !r.bet_results?.length
+    ? '<tr><td colspan="3" style="text-align:center;color:var(--muted)">No data</td></tr>'
+    : r.bet_results.map(b => `<tr><td style="font-weight:700;color:${RESULT_COLOR[b.result]||'var(--muted)'};text-transform:capitalize">${b.result||'unknown'}</td><td>${b.cnt}</td><td>₦${fmt(b.stake)}</td></tr>`).join('');
+
+  /* Daily trend bar chart */
+  const trend = r.daily_trend || [];
+  if (trend.length) {
+    const maxStake = Math.max(...trend.map(t => Number(t.stake||0)), 1);
+    document.getElementById('trendChart').innerHTML = trend.map(t => {
+      const h = Math.max(4, Math.round((Number(t.stake||0) / maxStake) * 110));
+      return `<div style="display:flex;flex-direction:column;align-items:center;flex:1;min-width:20px">
+        <div title="₦${fmt(t.stake)} · ${t.bets} bets" style="width:100%;height:${h}px;background:linear-gradient(to top,#b8f31d,rgba(184,243,29,.4));border-radius:4px 4px 0 0;cursor:default"></div>
+      </div>`;
+    }).join('');
+    document.getElementById('trendLabels').innerHTML = trend.map(t => {
+      const d = new Date(t.day);
+      const lbl = (d.getMonth()+1) + '/' + d.getDate();
+      return `<div style="flex:1;text-align:center;font-size:9px;color:var(--muted)">${lbl}</div>`;
+    }).join('');
+  } else {
+    document.getElementById('trendChart').innerHTML = '<div style="color:var(--muted);font-size:12px;align-self:center">No trend data</div>';
+  }
+
+  /* Fraud stats */
+  document.getElementById('fraudBody').innerHTML = !r.fraud_stats?.length
+    ? '<tr><td colspan="3" style="text-align:center;color:var(--muted)">No fraud alerts in period ✅</td></tr>'
+    : r.fraud_stats.map(f => `<tr><td>${f.alert_type.replace(/_/g,' ')}</td><td><span class="badge sev-${f.severity}">${f.severity}</span></td><td style="font-weight:800">${f.cnt}</td></tr>`).join('');
+}
+
+/* Exports */
+function exportParams() {
+  const period = document.getElementById('rPeriod').value;
+  const p = new URLSearchParams({ period });
+  if (period === 'custom') { p.set('from', document.getElementById('rFrom').value); p.set('to', document.getElementById('rTo').value); }
+  return p;
+}
+
+document.getElementById('exportCSV').addEventListener('click', () => {
+  window.open(`${API}/admin/reports/export/csv?${exportParams()}&_key=${encodeURIComponent(adminKey)}`);
+});
+document.getElementById('exportExcel').addEventListener('click', () => {
+  window.open(`${API}/admin/reports/export/excel?${exportParams()}&_key=${encodeURIComponent(adminKey)}`);
+});
+document.getElementById('exportPDF').addEventListener('click', () => {
+  window.open(`${API}/admin/reports/export/pdf?${exportParams()}&_key=${encodeURIComponent(adminKey)}`);
+});
+
+/* Backups */
+async function runBackup(type) {
+  toast(`Starting ${type} backup…`);
+  try {
+    const r = await fetch(`${API}/admin/reports/backup/run`, {
+      method: 'POST',
+      headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type }),
+    });
+    const j = await r.json();
+    if (j.success) {
+      const ok = Object.values(j.data).every(v => v?.success);
+      toast(ok ? '✅ Backup complete' : '⚠️ Backup partial — check logs', ok ? 'ok' : 'err');
+      loadBackupLogs();
+    } else {
+      toast(j.message, 'err');
+    }
+  } catch { toast('Backup failed', 'err'); }
+}
+
+async function loadBackupLogs() {
+  const body = document.getElementById('backupLogsBody');
+  try {
+    const r = await fetch(`${API}/admin/reports/backup/logs`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success || !j.data.length) {
+      body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No backup history yet</td></tr>';
+      return;
+    }
+    const fmt2 = n => n ? (n / 1024).toFixed(1) + ' KB' : '–';
+    body.innerHTML = j.data.map(b => `
+      <tr>
+        <td class="mono" style="font-size:10px">${_time(b.created_at)}</td>
+        <td><span class="badge badge-brand">${b.backup_type}</span></td>
+        <td class="mono" style="font-size:10px;color:var(--muted)">${b.filename}</td>
+        <td>${fmt2(b.file_size)}</td>
+        <td style="color:var(--muted)">${b.duration_ms ? b.duration_ms + 'ms' : '–'}</td>
+        <td>${b.status==='success'
+          ? '<span class="badge badge-success">✓ OK</span>'
+          : `<span class="badge badge-danger" title="${b.error_message||''}">✗ Failed</span>`}</td>
+      </tr>
+    `).join('');
+  } catch {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Could not load backup history</td></tr>';
+  }
+}
+
+function _time(ts) { const d = new Date(ts); return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = `a6-toast ${type}`; el.textContent = msg;
+  document.getElementById('a6Toast').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Dashboard · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    @keyframes shimmer {
+      0%   { background-position: -600px 0; }
+      100% { background-position:  600px 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 10px;
+    }
+    .loading-shield {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 18px; background: var(--bg);
+    }
+    .loading-shield.hidden { display: none; }
+    .spin-ring {
+      width: 44px; height: 44px;
+      border: 3px solid rgba(184,243,29,.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-shield p { color: var(--muted); font-size: 13px; }
+
+    .api-error-bar {
+      display: none; align-items: center; gap: 10px;
+      margin-bottom: 16px; padding: 12px 15px;
+      background: rgba(255,91,112,.07);
+      border: 1px solid rgba(255,91,112,.2);
+      border-radius: 12px; color: #ff8b99; font-size: 12px;
+    }
+    .api-error-bar.visible { display: flex; }
+    .api-error-bar button {
+      margin-left: auto; padding: 4px 10px;
+      background: rgba(255,91,112,.12);
+      border: 1px solid rgba(255,91,112,.25);
+      border-radius: 7px; color: #ff8b99; font-size: 11px; cursor: pointer;
+    }
+
+    .welcome-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 20px 24px; margin-bottom: 16px;
+      background: radial-gradient(circle at 80% 30%, rgba(184,243,29,.14), transparent 40%),
+                  linear-gradient(120deg, #111c29 0%, #0d151f 60%, #141e0c 100%);
+      border: 1px solid rgba(184,243,29,.14); border-radius: 18px;
+    }
+    .welcome-left { display: flex; align-items: center; gap: 14px; }
+    .welcome-avatar {
+      width: 52px; height: 52px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--brand), #dfff82);
+      border-radius: 16px; font-size: 19px; font-weight: 900;
+      color: #0b1006; flex-shrink: 0;
+    }
+    .welcome-text small {
+      display: block; color: rgba(184,243,29,.7);
+      font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
+      text-transform: uppercase; margin-bottom: 3px;
+    }
+    .welcome-text h2 { margin: 0; font-size: clamp(17px,2.5vw,22px); letter-spacing: -.5px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; letter-spacing: .3px; margin-top: 6px;
+    }
+    .status-pill.active  { color: var(--success); background: rgba(74,222,128,.08);  border: 1px solid rgba(74,222,128,.18); }
+    .status-pill.suspended { color: var(--danger); background: rgba(255,91,112,.08); border: 1px solid rgba(255,91,112,.18); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .balance-hero {
+      position: relative; overflow: hidden;
+      padding: 24px 26px 20px;
+      background: linear-gradient(135deg, #141e2c, #1a2f10);
+      border: 1px solid rgba(184,243,29,.18); border-radius: 18px; margin-bottom: 14px;
+    }
+    .balance-hero::after {
+      content: ''; position: absolute; width: 240px; height: 240px;
+      right: -70px; top: -90px; border: 38px solid rgba(184,243,29,.06);
+      border-radius: 50%; pointer-events: none;
+    }
+    .balance-label {
+      position: relative; z-index: 1; font-size: 10px; font-weight: 800;
+      color: rgba(184,243,29,.65); letter-spacing: 1.4px;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .balance-amount {
+      position: relative; z-index: 1;
+      font-size: clamp(30px,4.5vw,48px); font-weight: 900;
+      letter-spacing: -2px; line-height: 1; color: #fff; margin-bottom: 4px;
+    }
+    .balance-amount span { color: var(--brand); }
+    .balance-sub {
+      position: relative; z-index: 1;
+      color: rgba(255,255,255,.35); font-size: 10px; margin-bottom: 20px;
+    }
+    .balance-actions { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .action-grid {
+      display: grid; grid-template-columns: repeat(5,1fr);
+      gap: 10px; margin-bottom: 16px;
+    }
+    .action-card {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px; padding: 20px 10px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; cursor: pointer; text-align: center;
+      transition: border-color .2s, background .2s, transform .2s;
+      text-decoration: none; color: var(--text);
+    }
+    .action-card:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(0,0,0,.3); }
+    .action-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; font-size: 19px; }
+    .action-card strong { font-size: 12px; font-weight: 800; }
+    .action-card small  { color: var(--muted); font-size: 9px; }
+    .ac-deposit  { border-color: rgba(184,243,29,.15); }
+    .ac-deposit:hover  { border-color: rgba(184,243,29,.4); background: linear-gradient(180deg,rgba(184,243,29,.05),var(--surface)); }
+    .ac-deposit  .action-icon { background: rgba(184,243,29,.1);  color: var(--brand); }
+    .ac-withdraw { border-color: rgba(59,130,246,.15); }
+    .ac-withdraw:hover { border-color: rgba(59,130,246,.4); background: linear-gradient(180deg,rgba(59,130,246,.05),var(--surface)); }
+    .ac-withdraw .action-icon { background: rgba(59,130,246,.1);  color: #60a5fa; }
+    .ac-bet      { border-color: rgba(167,139,250,.15); }
+    .ac-bet:hover      { border-color: rgba(167,139,250,.4); background: linear-gradient(180deg,rgba(167,139,250,.05),var(--surface)); }
+    .ac-bet      .action-icon { background: rgba(167,139,250,.1); color: #a78bfa; }
+    .ac-history  { border-color: rgba(251,146,60,.15); }
+    .ac-history:hover  { border-color: rgba(251,146,60,.4); background: linear-gradient(180deg,rgba(251,146,60,.05),var(--surface)); }
+    .ac-history  .action-icon { background: rgba(251,146,60,.1);  color: #fb923c; }
+    .ac-logout   { border-color: rgba(255,91,112,.15); }
+    .ac-logout:hover   { border-color: rgba(255,91,112,.4); background: linear-gradient(180deg,rgba(255,91,112,.05),var(--surface)); }
+    .ac-logout   .action-icon { background: rgba(255,91,112,.1);  color: #ff6b7d; }
+
+    .detail-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .detail-card-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+    .detail-card-head h3 { margin: 0; font-size: 12px; font-weight: 800; }
+    .detail-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .detail-row:last-child { border-bottom: 0; }
+    .detail-key { color: var(--muted); font-size: 10px; }
+    .detail-val { font-size: 11px; font-weight: 700; text-align: right; }
+    .refresh-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; background: none; border: 1px solid var(--line);
+      border-radius: 7px; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; transition: .2s;
+    }
+    .refresh-btn:hover { color: var(--brand); border-color: rgba(184,243,29,.3); }
+    .refresh-btn svg { width: 12px; height: 12px; }
+    .refresh-btn.spinning svg { animation: spin .6s linear infinite; }
+
+    @media (max-width: 900px) {
+      .action-grid { grid-template-columns: repeat(3,1fr); }
+    }
+    @media (max-width: 600px) {
+      .action-grid { grid-template-columns: repeat(2,1fr); }
+      .welcome-banner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body data-page="wallet">
+
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading your dashboard…</p>
+  </div>
+
+  <div class="app-shell">
+
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item active" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item" href="wallet.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+            <span class="nav-label">Wallet</span>
+          </a>
+          <a class="nav-item" href="history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            <span class="nav-label">Bet History</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="favorites.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="nav-label">Favorites</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main App ──────────────────────────────────────────── -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">Dashboard</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div id="topbarDt" style="font-size:10px;color:var(--muted);line-height:1.4;text-align:right;display:none"></div>
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">₦0.00</strong>
+          </div>
+          <button class="icon-button" id="notifBellBtn" aria-label="Notifications" style="position:relative">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="topbarNotifBadge" style="display:none;position:absolute;top:3px;right:3px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid var(--bg)"></span>
+          </button>
+          <button class="icon-button" id="refreshTopBtn" title="Refresh">
+            <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+          </button>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">Loading…</strong>
+              <small id="topbarEmail">—</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- API error bar -->
+        <div class="api-error-bar" id="apiErrorBar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="apiErrorMsg">Could not refresh data. Showing cached info.</span>
+          <button id="retryBtn">Retry</button>
+        </div>
+
+        <!-- Welcome banner -->
+        <div class="welcome-banner">
+          <div class="welcome-left">
+            <div class="welcome-avatar" id="welcomeAvatar">?</div>
+            <div class="welcome-text">
+              <small>Welcome back</small>
+              <h2 id="welcomeName">Loading…</h2>
+              <div id="statusPill" class="status-pill active">
+                <span class="status-dot"></span>
+                <span id="statusText">Active</span>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-size:13px;font-weight:700" id="wbDate"></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px" id="wbTime"></div>
+            <a href="sports.html" class="button" style="margin-top:10px;font-size:11px;padding:8px 16px;display:inline-flex">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+              Place Bet Now
+            </a>
+          </div>
+        </div>
+
+        <!-- Balance hero -->
+        <div class="balance-hero">
+          <div class="balance-label">Wallet Balance</div>
+          <div class="balance-amount"><span>₦</span><span id="balanceDisplay">0.00</span></div>
+          <div class="balance-sub" id="balanceSub">Last updated just now</div>
+          <div class="balance-actions">
+            <a href="wallet.html" class="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Deposit</a>
+            <a href="wallet.html" class="button secondary"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg>Withdraw</a>
+            <a href="history.html" class="button ghost"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Bet History</a>
+          </div>
+        </div>
+
+        <!-- 8 Stat Cards -->
+        <div id="statsGrid8" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">
+          <div class="stat" style="border-color:rgba(184,243,29,.2)">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(184,243,29,.1);color:var(--brand)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg></span></div>
+            <div id="s-balance" style="font-size:20px;font-weight:900;letter-spacing:-.5px;margin:3px 0 1px;color:var(--brand)">₦0.00</div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Wallet Balance</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(59,130,246,.1);color:#60a5fa"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/></svg></span></div>
+            <div class="skel" id="s-active" style="height:26px;margin:3px 0 1px;min-width:36px"></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Active Bets</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(74,222,128,.1);color:var(--success)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg></span></div>
+            <div class="skel" id="s-won" style="height:26px;margin:3px 0 1px;min-width:36px"></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Won Bets</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(255,91,112,.1);color:var(--danger)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+            <div class="skel" id="s-lost" style="height:26px;margin:3px 0 1px;min-width:36px"></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Lost Bets</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(255,189,69,.1);color:var(--warn)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-opacity=".4"/><path d="M12 8v4M12 16h.01"/></svg></span></div>
+            <div class="skel" id="s-pending" style="height:26px;margin:3px 0 1px;min-width:36px"></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Pending Bets</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(74,222,128,.08);color:var(--success)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span></div>
+            <div class="skel" id="s-dep" style="height:26px;margin:3px 0 1px;min-width:60px"></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Total Deposits</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(59,130,246,.08);color:#60a5fa"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 19l-7-7 7-7"/></svg></span></div>
+            <div class="skel" id="s-wd" style="height:26px;margin:3px 0 1px;min-width:60px"></div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Total Withdrawals</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="stat-icon" style="background:rgba(167,139,250,.1);color:#a78bfa"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span></div>
+            <div style="font-size:20px;font-weight:900;letter-spacing:-.5px;margin:3px 0 1px;color:#a78bfa">₦0.00</div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600">Bonus Balance</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="action-grid">
+          <a class="action-card ac-deposit" href="wallet.html">
+            <div class="action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+            <strong>Deposit</strong><small>Add funds</small>
+          </a>
+          <a class="action-card ac-withdraw" href="wallet.html">
+            <div class="action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 19l-7-7 7-7"/></svg></div>
+            <strong>Withdraw</strong><small>Cash out</small>
+          </a>
+          <a class="action-card ac-bet" href="sports.html">
+            <div class="action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg></div>
+            <strong>Place Bet</strong><small>Sports betting</small>
+          </a>
+          <a class="action-card ac-history" href="history.html">
+            <div class="action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
+            <strong>Bet History</strong><small>View bets</small>
+          </a>
+          <button class="action-card ac-logout" id="logoutBtn">
+            <div class="action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></div>
+            <strong>Logout</strong><small>Sign out</small>
+          </button>
+        </div>
+
+        <!-- 2-column layout: main + right sidebar -->
+        <div id="dashLayout" style="display:grid;grid-template-columns:1fr 290px;gap:14px;align-items:start">
+
+          <!-- Left: main content -->
+          <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+
+            <!-- Live Betting -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3 style="display:flex;align-items:center;gap:8px">
+                  <span id="liveBadge" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:rgba(255,91,112,.1);color:var(--danger);border:1px solid rgba(255,91,112,.22);border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.8px">
+                    <span style="width:5px;height:5px;border-radius:50%;background:var(--danger);animation:lp 1.4s ease-in-out infinite;display:inline-block"></span>
+                    LIVE
+                  </span>
+                  Live Betting
+                </h3>
+                <a href="sports.html" class="button ghost small">View All</a>
+              </div>
+
+              <!-- Premier League -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+                  <span style="font-size:11px;font-weight:800;flex:1;letter-spacing:.2px">Premier League</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">78'</span></div><div class="lt">Arsenal <span class="ls">1</span></div><div class="lt">Chelsea <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.10</button><button class="ob"><span class="ol">X</span>3.40</button><button class="ob"><span class="ol">2</span>3.50</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">32'</span></div><div class="lt">Man City <span class="ls">0</span></div><div class="lt">Liverpool <span class="ls" style="color:var(--muted)">0</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>1.85</button><button class="ob"><span class="ol">X</span>3.60</button><button class="ob"><span class="ol">2</span>4.20</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">HT</span></div><div class="lt">Tottenham <span class="ls">2</span></div><div class="lt">Man Utd <span class="ls" style="color:var(--muted)">0</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>1.45</button><button class="ob"><span class="ol">X</span>4.10</button><button class="ob"><span class="ol">2</span>6.50</button></div></div>
+              </div>
+
+              <!-- La Liga -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🇪🇸</span>
+                  <span style="font-size:11px;font-weight:800;flex:1;letter-spacing:.2px">La Liga</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">67'</span></div><div class="lt">Real Madrid <span class="ls">2</span></div><div class="lt">Barcelona <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>1.70</button><button class="ob"><span class="ol">X</span>3.50</button><button class="ob"><span class="ol">2</span>4.80</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">23'</span></div><div class="lt">Atletico Madrid <span class="ls">0</span></div><div class="lt">Sevilla <span class="ls" style="color:var(--muted)">0</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.30</button><button class="ob"><span class="ol">X</span>3.10</button><button class="ob"><span class="ol">2</span>3.20</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">45+2'</span></div><div class="lt">Valencia <span class="ls">1</span></div><div class="lt">Villarreal <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.80</button><button class="ob"><span class="ol">X</span>3.20</button><button class="ob"><span class="ol">2</span>2.55</button></div></div>
+              </div>
+
+              <!-- Serie A -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🇮🇹</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">Serie A</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">55'</span></div><div class="lt">Inter Milan <span class="ls">1</span></div><div class="lt">AC Milan <span class="ls" style="color:var(--muted)">0</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.25</button><button class="ob"><span class="ol">X</span>3.40</button><button class="ob"><span class="ol">2</span>3.10</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">80'</span></div><div class="lt">Juventus <span class="ls">2</span></div><div class="lt">Napoli <span class="ls" style="color:var(--muted)">2</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.60</button><button class="ob"><span class="ol">X</span>3.20</button><button class="ob"><span class="ol">2</span>2.80</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">12'</span></div><div class="lt">Roma <span class="ls">0</span></div><div class="lt">Lazio <span class="ls" style="color:var(--muted)">0</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.40</button><button class="ob"><span class="ol">X</span>3.30</button><button class="ob"><span class="ol">2</span>2.95</button></div></div>
+              </div>
+
+              <!-- Bundesliga -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🇩🇪</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">Bundesliga</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">71'</span></div><div class="lt">Bayern Munich <span class="ls">3</span></div><div class="lt">Bor. Dortmund <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>1.55</button><button class="ob"><span class="ol">X</span>4.00</button><button class="ob"><span class="ol">2</span>5.50</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">38'</span></div><div class="lt">Leverkusen <span class="ls">1</span></div><div class="lt">RB Leipzig <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.10</button><button class="ob"><span class="ol">X</span>3.20</button><button class="ob"><span class="ol">2</span>3.60</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">HT</span></div><div class="lt">Frankfurt <span class="ls">0</span></div><div class="lt">Wolfsburg <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>1.90</button><button class="ob"><span class="ol">X</span>3.50</button><button class="ob"><span class="ol">2</span>4.00</button></div></div>
+              </div>
+
+              <!-- Champions League -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🏆</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">Champions League</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">62'</span></div><div class="lt">PSG <span class="ls">1</span></div><div class="lt">Bayern Munich <span class="ls" style="color:var(--muted)">2</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.40</button><button class="ob"><span class="ol">X</span>3.50</button><button class="ob"><span class="ol">2</span>2.90</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">44'</span></div><div class="lt">Man City <span class="ls">0</span></div><div class="lt">Real Madrid <span class="ls" style="color:var(--muted)">0</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.10</button><button class="ob"><span class="ol">X</span>3.40</button><button class="ob"><span class="ol">2</span>3.30</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">85'</span></div><div class="lt">Arsenal <span class="ls">1</span></div><div class="lt">Inter Milan <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.60</button><button class="ob"><span class="ol">X</span>3.20</button><button class="ob"><span class="ol">2</span>2.70</button></div></div>
+              </div>
+
+              <!-- Europa League -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🌍</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">Europa League</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">50'</span></div><div class="lt">Roma <span class="ls">0</span></div><div class="lt">Sevilla <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.20</button><button class="ob"><span class="ol">X</span>3.40</button><button class="ob"><span class="ol">2</span>3.30</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">29'</span></div><div class="lt">Ajax <span class="ls">2</span></div><div class="lt">Feyenoord <span class="ls" style="color:var(--muted)">1</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.00</button><button class="ob"><span class="ol">X</span>3.30</button><button class="ob"><span class="ol">2</span>3.80</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin">75'</span></div><div class="lt">Lyon <span class="ls">1</span></div><div class="lt">Porto <span class="ls" style="color:var(--muted)">0</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.15</button><button class="ob"><span class="ol">X</span>3.25</button><button class="ob"><span class="ol">2</span>3.55</button></div></div>
+              </div>
+
+              <!-- NBA -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🏀</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">NBA Basketball</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#60a5fa">Q3 5:23</span></div><div class="lt">LA Lakers <span class="ls">78</span></div><div class="lt">Boston Celtics <span class="ls" style="color:var(--muted)">82</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>1.95</button><button class="ob"><span class="ol">2</span>1.85</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#60a5fa">Q2 2:11</span></div><div class="lt">Golden State <span class="ls">54</span></div><div class="lt">Milwaukee <span class="ls" style="color:var(--muted)">51</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>1.75</button><button class="ob"><span class="ol">2</span>2.10</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#60a5fa">Q4 1:45</span></div><div class="lt">Miami Heat <span class="ls">101</span></div><div class="lt">Brooklyn Nets <span class="ls" style="color:var(--muted)">99</span></div></div><div class="orow"><button class="ob"><span class="ol">1</span>2.20</button><button class="ob"><span class="ol">2</span>1.65</button></div></div>
+              </div>
+
+              <!-- Tennis -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🎾</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">Tennis — ATP / WTA</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#a78bfa">S2 4-3</span></div><div class="lt">N. Djokovic <span class="ls">1</span><small style="color:var(--muted);font-size:9px;margin-left:3px">set</small></div><div class="lt">C. Alcaraz <span class="ls" style="color:var(--muted)">0</span><small style="color:var(--muted);font-size:9px;margin-left:3px">set</small></div></div><div class="orow"><button class="ob"><span class="ol">P1</span>1.50</button><button class="ob"><span class="ol">P2</span>2.60</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#a78bfa">S1 6-4</span></div><div class="lt">J. Sinner <span class="ls">1</span><small style="color:var(--muted);font-size:9px;margin-left:3px">set</small></div><div class="lt">D. Medvedev <span class="ls" style="color:var(--muted)">0</span><small style="color:var(--muted);font-size:9px;margin-left:3px">set</small></div></div><div class="orow"><button class="ob"><span class="ol">P1</span>1.80</button><button class="ob"><span class="ol">P2</span>2.05</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#a78bfa">S3 5-5</span></div><div class="lt">I. Swiatek <span class="ls">1</span><small style="color:var(--muted);font-size:9px;margin-left:3px">set</small></div><div class="lt">A. Sabalenka <span class="ls" style="color:var(--muted)">1</span><small style="color:var(--muted);font-size:9px;margin-left:3px">set</small></div></div><div class="orow"><button class="ob"><span class="ol">P1</span>1.65</button><button class="ob"><span class="ol">P2</span>2.25</button></div></div>
+              </div>
+
+              <!-- UFC -->
+              <div style="border-bottom:1px solid rgba(255,255,255,.05)">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🥊</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">UFC / MMA</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:var(--danger)">Rd 3</span></div><div class="lt">J. Jones</div><div class="lt">S. Miocic</div></div><div class="orow"><button class="ob"><span class="ol">F1</span>1.30</button><button class="ob"><span class="ol">F2</span>3.50</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:var(--danger)">Rd 2</span></div><div class="lt">D. Poirier</div><div class="lt">M. Holloway</div></div><div class="orow"><button class="ob"><span class="ol">F1</span>1.95</button><button class="ob"><span class="ol">F2</span>1.90</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:var(--danger)">Rd 1</span></div><div class="lt">Z. Zhang</div><div class="lt">V. Shevchenko</div></div><div class="orow"><button class="ob"><span class="ol">F1</span>1.75</button><button class="ob"><span class="ol">F2</span>2.10</button></div></div>
+              </div>
+
+              <!-- eSports -->
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(255,255,255,.015)">
+                  <span style="font-size:15px">🎮</span>
+                  <span style="font-size:11px;font-weight:800;flex:1">eSports — CS2 / Valorant</span>
+                  <span style="font-size:9px;font-weight:800;color:var(--danger);padding:2px 6px;background:rgba(255,91,112,.08);border-radius:4px">3 LIVE</span>
+                </div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#22d3ee">Map 2</span></div><div class="lt">Team Liquid <span class="ls">15</span></div><div class="lt">NAVI <span class="ls" style="color:var(--muted)">12</span></div></div><div class="orow"><button class="ob"><span class="ol">T1</span>2.20</button><button class="ob"><span class="ol">T2</span>1.70</button></div></div>
+                <div class="lmatch"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#22d3ee">Map 1</span></div><div class="lt">Fnatic <span class="ls">8</span></div><div class="lt">G2 Esports <span class="ls" style="color:var(--muted)">5</span></div></div><div class="orow"><button class="ob"><span class="ol">T1</span>2.55</button><button class="ob"><span class="ol">T2</span>1.50</button></div></div>
+                <div class="lmatch" style="border-bottom:0"><div class="lml"><div class="lmeta"><span class="lbadge"><span class="ldot"></span>LIVE</span><span class="lmin" style="color:#22d3ee">Map 3</span></div><div class="lt">Cloud9 <span class="ls">14</span></div><div class="lt">FaZe Clan <span class="ls" style="color:var(--muted)">16</span></div></div><div class="orow"><button class="ob"><span class="ol">T1</span>1.85</button><button class="ob"><span class="ol">T2</span>1.95</button></div></div>
+              </div>
+            </div><!-- /live betting -->
+
+            <!-- Recent Transactions -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3>Recent Transactions</h3>
+                <a href="transaction.html" class="button ghost small">View All</a>
+              </div>
+              <div id="txWrap">
+                <div class="skel" style="height:42px;margin:10px 14px;border-radius:8px"></div>
+                <div class="skel" style="height:42px;margin:0 14px 10px;border-radius:8px"></div>
+                <div class="skel" style="height:42px;margin:0 14px 10px;border-radius:8px"></div>
+              </div>
+            </div>
+
+            <!-- My Bets -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3>My Bets</h3>
+                <a href="history.html" class="button ghost small">Full History</a>
+              </div>
+              <div id="myBetsTabs" style="display:flex;gap:4px;padding:10px 14px;border-bottom:1px solid var(--line)">
+                <button class="btab active" data-panel="bp-active">Active</button>
+                <button class="btab" data-panel="bp-settled">Settled</button>
+                <button class="btab" data-panel="bp-winning">Winning</button>
+              </div>
+              <div id="bp-active" class="bpanel">
+                <div id="myBetsActive"><div class="skel" style="height:48px;margin:10px 14px;border-radius:8px"></div><div class="skel" style="height:48px;margin:0 14px 10px;border-radius:8px"></div></div>
+              </div>
+              <div id="bp-settled" class="bpanel" style="display:none">
+                <div id="myBetsSettled"><div class="empty-state" style="padding:22px"><div class="empty-icon">🎯</div><p>No settled bets</p></div></div>
+              </div>
+              <div id="bp-winning" class="bpanel" style="display:none">
+                <div id="myBetsWinning"><div class="empty-state" style="padding:22px"><div class="empty-icon">🏆</div><p>No winning bets yet</p></div></div>
+              </div>
+            </div>
+
+            <!-- Promotions -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3>Promotions</h3>
+                <span style="font-size:10px;color:var(--brand);font-weight:800;letter-spacing:.4px">4 ACTIVE</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px">
+                <div style="padding:14px;border:1px solid rgba(184,243,29,.2);border-radius:12px;background:var(--bg)">
+                  <div style="font-size:22px;margin-bottom:8px">🎁</div>
+                  <div style="font-size:11px;font-weight:800;margin-bottom:4px">Welcome Bonus</div>
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:10px;line-height:1.5">100% match up to ₦50,000 on your first deposit</div>
+                  <a href="wallet.html" class="button" style="font-size:10px;padding:7px 12px">Claim Now</a>
+                </div>
+                <div style="padding:14px;border:1px solid rgba(59,130,246,.2);border-radius:12px;background:var(--bg)">
+                  <div style="font-size:22px;margin-bottom:8px">💰</div>
+                  <div style="font-size:11px;font-weight:800;margin-bottom:4px">Weekly Cashback</div>
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:10px;line-height:1.5">Get 10% cashback on net losses every Monday</div>
+                  <a href="#" class="button secondary" style="font-size:10px;padding:7px 12px">Learn More</a>
+                </div>
+                <div style="padding:14px;border:1px solid rgba(255,189,69,.2);border-radius:12px;background:var(--bg)">
+                  <div style="font-size:22px;margin-bottom:8px">⚡</div>
+                  <div style="font-size:11px;font-weight:800;margin-bottom:4px">Accumulator Bonus</div>
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:10px;line-height:1.5">Up to 500% extra on accumulators of 5+ selections</div>
+                  <a href="sports.html" class="button ghost" style="font-size:10px;padding:7px 12px;border-color:rgba(255,189,69,.3);color:var(--warn)">Bet Now</a>
+                </div>
+                <div style="padding:14px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:var(--bg)">
+                  <div style="font-size:22px;margin-bottom:8px">👥</div>
+                  <div style="font-size:11px;font-weight:800;margin-bottom:4px">Referral Bonus</div>
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:10px;line-height:1.5">Earn ₦5,000 for every friend you refer to BETPRO</div>
+                  <a href="#" class="button ghost" style="font-size:10px;padding:7px 12px;border-color:rgba(167,139,250,.3);color:#a78bfa">Share Now</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3>Notifications</h3>
+                <span id="dashNotifBadge" style="display:none;background:var(--danger);color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:999px"></span>
+              </div>
+              <div id="notifListMain">
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)">
+                  <div style="width:30px;height:30px;border-radius:9px;background:rgba(74,222,128,.1);color:var(--success);display:grid;place-items:center;flex-shrink:0;font-size:13px;font-weight:800">✓</div>
+                  <div><div style="font-size:11px;font-weight:700;margin-bottom:2px">Deposit Confirmed</div><div style="font-size:10px;color:var(--muted)">Your deposit of ₦10,000 has been confirmed · 2h ago</div></div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)">
+                  <div style="width:30px;height:30px;border-radius:9px;background:rgba(184,243,29,.1);color:var(--brand);display:grid;place-items:center;flex-shrink:0;font-size:14px">🏆</div>
+                  <div><div style="font-size:11px;font-weight:700;margin-bottom:2px">Bet Won!</div><div style="font-size:10px;color:var(--muted)">Your Arsenal vs Chelsea bet won ₦4,500 · 5h ago</div></div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)">
+                  <div style="width:30px;height:30px;border-radius:9px;background:rgba(59,130,246,.1);color:#60a5fa;display:grid;place-items:center;flex-shrink:0;font-size:13px;font-weight:800">ℹ</div>
+                  <div><div style="font-size:11px;font-weight:700;margin-bottom:2px">Account Activity</div><div style="font-size:10px;color:var(--muted)">New login detected from Lagos, Nigeria · Yesterday</div></div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)">
+                  <div style="width:30px;height:30px;border-radius:9px;background:rgba(255,189,69,.1);color:var(--warn);display:grid;place-items:center;flex-shrink:0;font-size:14px">⚠</div>
+                  <div><div style="font-size:11px;font-weight:700;margin-bottom:2px">Withdrawal Processing</div><div style="font-size:10px;color:var(--muted)">Your withdrawal of ₦5,000 is being processed · 2 days ago</div></div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px">
+                  <div style="width:30px;height:30px;border-radius:9px;background:rgba(167,139,250,.1);color:#a78bfa;display:grid;place-items:center;flex-shrink:0;font-size:14px">🎁</div>
+                  <div><div style="font-size:11px;font-weight:700;margin-bottom:2px">Bonus Credited</div><div style="font-size:10px;color:var(--muted)">Weekly cashback of ₦1,200 has been credited · 3 days ago</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Recommended For You ───────────────────────────── -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3 style="display:flex;align-items:center;gap:7px">
+                  <span style="font-size:16px">🎯</span> Recommended For You
+                </h3>
+                <a href="sports.html" class="button ghost small">View All</a>
+              </div>
+              <div id="dashRecs" style="padding:0 14px 4px"></div>
+            </div>
+
+            <!-- ── Trending Now ──────────────────────────────────── -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3 style="display:flex;align-items:center;gap:7px">
+                  <span style="font-size:16px">🔥</span> Trending Now
+                </h3>
+              </div>
+              <div id="dashTrending"></div>
+            </div>
+
+            <!-- ── Sports News ───────────────────────────────────── -->
+            <div class="table-card">
+              <div class="section-head">
+                <h3 style="display:flex;align-items:center;gap:7px">
+                  <span style="font-size:16px">📰</span> Sports News
+                </h3>
+                <span style="font-size:10px;color:var(--brand);font-weight:800">LIVE</span>
+              </div>
+              <div id="dashNews" style="padding:0"></div>
+            </div>
+
+          </div><!-- /dash-main -->
+
+          <!-- Right sidebar -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+
+            <!-- Betting Slip -->
+            <div class="card">
+              <div class="card-head">
+                <h3>Betting Slip</h3>
+                <span id="slipCount" style="font-size:10px;color:var(--muted)">0 selections</span>
+              </div>
+              <div id="slipBody">
+                <div style="display:flex;flex-direction:column;align-items:center;padding:22px 16px;color:var(--muted);gap:6px;font-size:11px">
+                  <span style="font-size:26px">🎯</span>
+                  <span>Click any odds to add to slip</span>
+                </div>
+              </div>
+              <div id="slipFooter" style="display:none;padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Total Stake</div>
+                  <div style="font-size:15px;font-weight:900;color:var(--brand)">₦0.00</div>
+                </div>
+                <button class="button" style="padding:9px 18px">Place Bet</button>
+              </div>
+            </div>
+
+            <!-- Today's Top Matches -->
+            <div class="card">
+              <div class="card-head">
+                <h3>Today's Top Matches</h3>
+                <span style="font-size:9px;font-weight:800;color:var(--brand);letter-spacing:.4px">TODAY</span>
+              </div>
+              <div class="card-body" style="padding:0 16px">
+                <div style="padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><div style="font-size:11px;font-weight:700">Real Madrid vs Barcelona</div><div style="font-size:10px;color:var(--muted);margin-top:1px">La Liga · 18:00</div></div>
+                  <div style="text-align:right"><div style="font-size:13px;font-weight:900;color:var(--brand)">1.70</div><div style="font-size:9px;color:var(--muted)">Home</div></div>
+                </div>
+                <div style="padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><div style="font-size:11px;font-weight:700">Man City vs Liverpool</div><div style="font-size:10px;color:var(--muted);margin-top:1px">Premier League · 20:00</div></div>
+                  <div style="text-align:right"><div style="font-size:13px;font-weight:900;color:var(--brand)">1.85</div><div style="font-size:9px;color:var(--muted)">Home</div></div>
+                </div>
+                <div style="padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><div style="font-size:11px;font-weight:700">PSG vs Bayern Munich</div><div style="font-size:10px;color:var(--muted);margin-top:1px">UCL · 21:00</div></div>
+                  <div style="text-align:right"><div style="font-size:13px;font-weight:900;color:var(--brand)">2.40</div><div style="font-size:9px;color:var(--muted)">Home</div></div>
+                </div>
+                <div style="padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><div style="font-size:11px;font-weight:700">Lakers vs Celtics</div><div style="font-size:10px;color:var(--muted);margin-top:1px">NBA · 02:30</div></div>
+                  <div style="text-align:right"><div style="font-size:13px;font-weight:900;color:var(--brand)">1.95</div><div style="font-size:9px;color:var(--muted)">Home</div></div>
+                </div>
+                <div style="padding:9px 0;display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <div><div style="font-size:11px;font-weight:700">Djokovic vs Alcaraz</div><div style="font-size:10px;color:var(--muted);margin-top:1px">Wimbledon · 14:00</div></div>
+                  <div style="text-align:right"><div style="font-size:13px;font-weight:900;color:var(--brand)">1.50</div><div style="font-size:9px;color:var(--muted)">P1 Win</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- My Account (keeps all required IDs for existing JS) -->
+            <div class="card">
+              <div class="card-head">
+                <h3>My Account</h3>
+                <button class="refresh-btn" id="refreshDetailBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+                  Refresh
+                </button>
+              </div>
+              <div class="card-body" style="padding:0">
+                <div class="detail-row"><span class="detail-key">Name</span><span class="detail-val" id="detailName">—</span></div>
+                <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val" id="detailEmail" style="font-size:10px">—</span></div>
+                <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val" id="detailStatus">—</span></div>
+                <div class="detail-row"><span class="detail-key">Member Since</span><span class="detail-val" id="detailSince">—</span></div>
+                <div class="detail-row" style="border-bottom:0"><span class="detail-key">User ID</span><span class="detail-val" id="detailId" style="color:var(--muted)">—</span></div>
+              </div>
+            </div>
+
+            <!-- My Favorites -->
+            <div class="card">
+              <div class="card-head">
+                <h3>My Favorites ❤️</h3>
+                <a href="favorites.html" class="button ghost small">Manage</a>
+              </div>
+              <div style="padding:0 14px 4px" id="dashFavsSidebar"></div>
+            </div>
+
+            <!-- Responsible Gambling -->
+            <div style="background:rgba(255,91,112,.04);border:1px solid rgba(255,91,112,.14);border-radius:14px;padding:16px">
+              <div style="font-size:11px;font-weight:800;color:#ff8b99;margin-bottom:6px">⚠ Responsible Gambling</div>
+              <p style="font-size:10px;color:var(--muted);margin:0 0 10px;line-height:1.6">Gambling should be fun. Set limits, take breaks, and never bet more than you can afford to lose.</p>
+              <a href="#" class="button ghost" style="font-size:10px;padding:8px;width:100%;justify-content:center;border-color:rgba(255,91,112,.25);color:#ff8b99;display:flex">Set Deposit Limit</a>
+              <div style="margin-top:8px;font-size:9px;color:var(--muted);text-align:center;line-height:1.5">18+ · GamCare · BeGambleAware · NCPG</div>
+            </div>
+
+          </div><!-- /dash-right -->
+
+        </div><!-- /dashLayout -->
+
+      </div><!-- /.content -->
+
+      <script>
+      (function () {
+        'use strict';
+
+        /* ── Inject CSS ──────────────────────────────────────── */
+        var _css = document.createElement('style');
+        _css.textContent = [
+          '@keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}',
+          '.lmatch{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.035)}',
+          '.lmatch:hover{background:rgba(255,255,255,.015)}',
+          '.lml{min-width:0}',
+          '.lmeta{display:flex;align-items:center;gap:6px;margin-bottom:3px}',
+          '.lbadge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;background:rgba(255,91,112,.1);color:var(--danger);border:1px solid rgba(255,91,112,.2);border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.7px}',
+          '.ldot{width:4px;height:4px;border-radius:50%;background:var(--danger);animation:lp 1.4s ease-in-out infinite;flex-shrink:0}',
+          '.lmin{font-size:10px;color:var(--warn);font-weight:700}',
+          '.lt{font-size:11px;font-weight:600;margin:1px 0;display:flex;align-items:center;gap:5px}',
+          '.ls{color:var(--brand);font-weight:900;font-size:12px}',
+          '.orow{display:flex;gap:4px}',
+          '.ob{min-width:44px;padding:5px 7px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:7px;color:var(--text);font-size:11px;font-weight:800;cursor:pointer;transition:.15s;text-align:center;line-height:1}',
+          '.ob:hover,.ob.sel{background:rgba(184,243,29,.1);border-color:rgba(184,243,29,.35);color:var(--brand)}',
+          '.ol{display:block;font-size:8px;font-weight:600;color:var(--muted);margin-bottom:1px}',
+          '.btab{padding:5px 13px;background:none;border:1px solid transparent;border-radius:7px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;transition:.15s}',
+          '.btab.active{background:rgba(184,243,29,.08);border-color:rgba(184,243,29,.2);color:var(--brand)}',
+          '.bpanel{}',
+          '.dtbl{width:100%;border-collapse:collapse;font-size:11px}',
+          '.dtbl th{padding:8px 14px;text-align:left;font-size:9px;font-weight:800;color:var(--muted);letter-spacing:.6px;border-bottom:1px solid var(--line);text-transform:uppercase;white-space:nowrap}',
+          '.dtbl td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}',
+          '.dtbl tr:last-child td{border-bottom:0}',
+          '.dtbl tr:hover td{background:rgba(255,255,255,.012)}',
+          '.bs{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}',
+          '.bs-ok{background:rgba(74,222,128,.1);color:var(--success)}',
+          '.bs-pend{background:rgba(255,189,69,.1);color:var(--warn)}',
+          '.bs-fail{background:rgba(255,91,112,.1);color:var(--danger)}',
+          '@media(max-width:1100px){#dashLayout{grid-template-columns:1fr!important}#dashLayout>div:last-child{display:none!important}}',
+          '@media(max-width:800px){#statsGrid8{grid-template-columns:repeat(2,1fr)!important}}',
+          '@media(max-width:900px){#topbarDt{display:none!important}}',
+          '@media(min-width:900px){#topbarDt{display:block!important}}',
+        ].join('');
+        document.head.appendChild(_css);
+
+        /* ── Datetime ticker ─────────────────────────────────── */
+        var DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        function tickDt() {
+          var n = new Date();
+          var ds = DAYS[n.getDay()] + ', ' + n.getDate() + ' ' + MONTHS[n.getMonth()] + ' ' + n.getFullYear();
+          var ts = n.toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+          var el = document.getElementById('topbarDt');
+          if (el) el.innerHTML = ds + '<br>' + ts;
+          var wd = document.getElementById('wbDate'); if (wd) wd.textContent = ds;
+          var wt = document.getElementById('wbTime'); if (wt) wt.textContent = ts;
+        }
+        tickDt();
+        setInterval(tickDt, 1000);
+
+        /* ── Odds button toggle ──────────────────────────────── */
+        document.querySelectorAll('.ob').forEach(function(btn) {
+          btn.addEventListener('click', function() { btn.classList.toggle('sel'); });
+        });
+
+        /* ── My Bets tabs ────────────────────────────────────── */
+        document.querySelectorAll('.btab').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var panelId = btn.getAttribute('data-panel');
+            var wrap = btn.closest('.table-card') || btn.closest('.card');
+            if (!wrap) return;
+            wrap.querySelectorAll('.btab').forEach(function(b) { b.classList.remove('active'); });
+            wrap.querySelectorAll('.bpanel').forEach(function(p) { p.style.display = 'none'; });
+            btn.classList.add('active');
+            var panel = document.getElementById(panelId);
+            if (panel) panel.style.display = '';
+          });
+        });
+
+        /* ── Helpers ─────────────────────────────────────────── */
+        var API = 'http://127.0.0.1:3000/api';
+        function token()  { return localStorage.getItem('authToken') || ''; }
+        function userId() { try { return JSON.parse(localStorage.getItem('betproUser')||'{}').id||null; } catch(e){return null;} }
+        function auth()   { return { Authorization: token() }; }
+        var fmt = function(v) { return new Intl.NumberFormat('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v)||0); };
+        function ago(iso) {
+          if (!iso) return '';
+          try {
+            var m = Math.floor((Date.now()-new Date(iso))/60000);
+            if (m<1) return 'just now'; if (m<60) return m+'m ago';
+            var h = Math.floor(m/60); if (h<24) return h+'h ago';
+            return Math.floor(h/24)+'d ago';
+          } catch(e){return '';}
+        }
+        function setStat(id, val, color) {
+          var el = document.getElementById(id); if (!el) return;
+          el.classList.remove('skel'); el.removeAttribute('style');
+          el.style.color = color||''; el.textContent = val;
+        }
+
+        /* ── Sync balance stat ───────────────────────────────── */
+        function syncBalanceStat() {
+          var stored = localStorage.getItem('betproUser');
+          if (!stored) return;
+          try {
+            var u = JSON.parse(stored);
+            var el = document.getElementById('s-balance');
+            if (el) { el.textContent = '₦'+fmt(u.balance||0); }
+          } catch(e){}
+        }
+        syncBalanceStat();
+
+        /* ── Bet stats ───────────────────────────────────────── */
+        function loadBetStats() {
+          var uid = userId(); if (!uid) { clearStats(); return; }
+          fetch(API+'/bets/user/'+uid,{headers:auth()})
+            .then(function(r){return r.ok?r.json():Promise.reject();})
+            .then(function(d){
+              var bets = Array.isArray(d.bets)?d.bets:(Array.isArray(d)?d:[]);
+              function c(s){return bets.filter(function(b){return String(b.status).toLowerCase()===s;}).length;}
+              setStat('s-active',  c('pending')+c('active'), '#60a5fa');
+              setStat('s-won',     c('won'),    'var(--success)');
+              setStat('s-lost',    c('lost'),   'var(--danger)');
+              setStat('s-pending', c('pending'),'var(--warn)');
+              renderBets('myBetsActive',  bets.filter(function(b){var s=String(b.status).toLowerCase();return s==='pending'||s==='active';}), '⚡');
+              renderBets('myBetsSettled', bets.filter(function(b){var s=String(b.status).toLowerCase();return s==='won'||s==='lost';}), '🎯');
+              renderBets('myBetsWinning', bets.filter(function(b){return String(b.status).toLowerCase()==='won';}), '🏆');
+            })
+            .catch(clearStats);
+        }
+        function clearStats() {
+          ['s-active','s-won','s-lost','s-pending'].forEach(function(id){setStat(id,'0','var(--muted)');});
+          ['myBetsActive','myBetsSettled','myBetsWinning'].forEach(function(id){
+            var el=document.getElementById(id);
+            if(el) el.innerHTML='<div class="empty-state" style="padding:20px"><div class="empty-icon">🎯</div><p>No bets found</p></div>';
+          });
+        }
+        function renderBets(id, bets, icon) {
+          var el = document.getElementById(id); if (!el) return;
+          if (!bets.length) { el.innerHTML='<div class="empty-state" style="padding:20px"><div class="empty-icon">'+icon+'</div><p>No bets in this category</p></div>'; return; }
+          el.innerHTML = bets.slice(0,5).map(function(b){
+            var sc  = String(b.status||'pending').toLowerCase();
+            var cls = sc==='won'?'bs-ok':sc==='lost'?'bs-fail':'bs-pend';
+            return '<div class="detail-row"><div>'
+              +'<div style="font-size:11px;font-weight:700">'+(b.selection||b.match||'Bet #'+b.id)+'</div>'
+              +'<div style="font-size:10px;color:var(--muted);margin-top:2px">Stake: ₦'+fmt(b.stake||b.amount||0)+(b.potential_win?' · Potential: ₦'+fmt(b.potential_win):'')+'</div>'
+              +'</div><span class="bs '+cls+'">'+sc+'</span></div>';
+          }).join('');
+        }
+
+        /* ── Transactions ────────────────────────────────────── */
+        function loadTransactions() {
+          var uid = userId(); if (!uid) { txEmpty(); return; }
+          Promise.all([
+            fetch(API+'/deposits/user/'+uid,{headers:auth()}),
+            fetch(API+'/withdrawals/user/'+uid,{headers:auth()})
+          ]).then(function(rs){
+            return Promise.all([rs[0].ok?rs[0].json():Promise.resolve({}), rs[1].ok?rs[1].json():Promise.resolve({})]);
+          }).then(function(data){
+            var deps = (Array.isArray(data[0].deposits)?data[0].deposits:[]).map(function(d){return Object.assign({},d,{_t:'deposit'});});
+            var wds  = (Array.isArray(data[1].withdrawals)?data[1].withdrawals:[]).map(function(w){return Object.assign({},w,{_t:'withdrawal'});});
+            var totalDep = deps.filter(function(d){var s=String(d.status).toLowerCase();return s==='completed'||s==='approved';}).reduce(function(s,d){return s+Number(d.amount||0);},0);
+            var totalWd  = wds.filter(function(w){var s=String(w.status).toLowerCase();return s==='completed'||s==='approved';}).reduce(function(s,w){return s+Number(w.amount||0);},0);
+            setStat('s-dep', '₦'+fmt(totalDep), 'var(--success)');
+            setStat('s-wd',  '₦'+fmt(totalWd),  '#60a5fa');
+            var rows = deps.concat(wds).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,8);
+            if (!rows.length) { txEmpty(); return; }
+            var el = document.getElementById('txWrap'); if (!el) return;
+            var h = '<div style="overflow-x:auto"><table class="dtbl"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>';
+            rows.forEach(function(t){
+              var dep = t._t==='deposit';
+              var sc  = String(t.status||'pending').toLowerCase();
+              var cls = (sc==='completed'||sc==='approved')?'bs-ok':(sc==='failed'||sc==='rejected')?'bs-fail':'bs-pend';
+              var dt  = t.created_at?new Date(t.created_at).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}):'—';
+              h += '<tr><td style="color:var(--muted);white-space:nowrap">'+dt+'</td>'
+                  +'<td><span style="font-weight:700;color:'+(dep?'var(--success)':'#60a5fa')+'">'+(dep?'Deposit':'Withdrawal')+'</span></td>'
+                  +'<td style="font-weight:800;color:'+(dep?'var(--success)':'var(--danger)')+';white-space:nowrap">'+(dep?'+':'−')+'₦'+fmt(t.amount)+'</td>'
+                  +'<td><span class="bs '+cls+'">'+sc+'</span></td></tr>';
+            });
+            h += '</tbody></table></div>';
+            el.innerHTML = h;
+          }).catch(txEmpty);
+        }
+        function txEmpty() {
+          var el=document.getElementById('txWrap');
+          if(el) el.innerHTML='<div class="empty-state" style="padding:22px"><div class="empty-icon">💸</div><p>No transactions yet</p></div>';
+        }
+
+        /* ── Notifications via API ───────────────────────────── */
+        function loadNotifications() {
+          fetch(API+'/notifications',{headers:auth()})
+            .then(function(r){return r.ok?r.json():Promise.reject();})
+            .then(function(d){
+              var notifs = Array.isArray(d.notifications)?d.notifications:(Array.isArray(d)?d:[]);
+              var unread = notifs.filter(function(n){return !n.is_read&&!n.read;}).length;
+              if (unread>0) {
+                var nb = document.getElementById('topbarNotifBadge'); if(nb) nb.style.display='';
+                var db = document.getElementById('dashNotifBadge'); if(db){db.textContent=unread>9?'9+':String(unread);db.style.display='';}
+              }
+              if (!notifs.length) return;
+              var el=document.getElementById('notifListMain'); if(!el) return;
+              el.innerHTML = notifs.slice(0,5).map(function(n){
+                return '<div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)">'
+                  +'<div style="width:30px;height:30px;border-radius:9px;background:rgba(184,243,29,.08);color:var(--brand);display:grid;place-items:center;flex-shrink:0;font-size:13px">🔔</div>'
+                  +'<div><div style="font-size:11px;font-weight:700;margin-bottom:2px">'+(n.title||n.subject||'Notification')+'</div>'
+                  +'<div style="font-size:10px;color:var(--muted)">'+(n.body||n.message||'')+' '+ago(n.created_at)+'</div></div></div>';
+              }).join('');
+            })
+            .catch(function(){/* keep static sample notifications */});
+        }
+
+        /* ── Boot ────────────────────────────────────────────── */
+        function boot() {
+          syncBalanceStat();
+          loadBetStats();
+          loadTransactions();
+          loadNotifications();
+        }
+        if (document.readyState==='loading') {
+          document.addEventListener('DOMContentLoaded', boot);
+        } else {
+          boot();
+        }
+
+      })();
+      </script>
+
+    </main>
+  </div>
+
+  <!-- ── Mobile Bottom Nav ─────────────────────────────────── -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+      Home
+    </a>
+    <a href="sports.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+      Sports
+    </a>
+    <a href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+      Wallet
+    </a>
+    <a href="history.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+      Bets
+    </a>
+    <a href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <script>
+  (function () {
+    const API = 'http://127.0.0.1:3000/api/user';
+
+    const loadingShield   = document.getElementById('loadingShield');
+    const apiErrorBar     = document.getElementById('apiErrorBar');
+    const apiErrorMsg     = document.getElementById('apiErrorMsg');
+    const retryBtn        = document.getElementById('retryBtn');
+    const refreshTopBtn   = document.getElementById('refreshTopBtn');
+    const refreshDetailBtn= document.getElementById('refreshDetailBtn');
+    const refreshIcon     = document.getElementById('refreshIcon');
+    const logoutBtn       = document.getElementById('logoutBtn');
+    const sidebarLogout   = document.getElementById('sidebarLogout');
+
+    const topbarBalance   = document.getElementById('topbarBalance');
+    const topbarAvatar    = document.getElementById('topbarAvatar');
+    const topbarName      = document.getElementById('topbarName');
+    const topbarEmail     = document.getElementById('topbarEmail');
+
+    const welcomeAvatar   = document.getElementById('welcomeAvatar');
+    const welcomeName     = document.getElementById('welcomeName');
+    const statusPill      = document.getElementById('statusPill');
+    const statusText      = document.getElementById('statusText');
+
+    const balanceDisplay  = document.getElementById('balanceDisplay');
+    const balanceSub      = document.getElementById('balanceSub');
+
+    const detailName      = document.getElementById('detailName');
+    const detailEmail     = document.getElementById('detailEmail');
+    const detailStatus    = document.getElementById('detailStatus');
+    const detailSince     = document.getElementById('detailSince');
+    const detailId        = document.getElementById('detailId');
+
+    const money = v =>
+      new Intl.NumberFormat('en-NG', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(Number(v) || 0);
+
+    function initials(name) {
+      return String(name || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try { return new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso)); }
+      catch { return '—'; }
+    }
+
+    function getStoredUser() {
+      try {
+        const raw = localStorage.getItem('betproUser') || sessionStorage.getItem('betproUser');
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function logout() {
+      ['betproUser','betproLoggedIn','loggedIn','username','balance',
+       'authToken','betHistory','transactions','betSlipDraft'].forEach(k => {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      });
+      window.location.href = 'login.html';
+    }
+
+    function populateUI(user) {
+      const ini = initials(user.full_name);
+      const bal = money(user.balance);
+      const isActive = String(user.status).toLowerCase() === 'active';
+
+      topbarAvatar.textContent  = ini;
+      topbarName.textContent    = user.full_name;
+      topbarEmail.textContent   = user.email;
+      topbarBalance.textContent = '₦' + bal;
+
+      welcomeAvatar.textContent = ini;
+      welcomeName.textContent   = user.full_name;
+      statusPill.className      = 'status-pill ' + (isActive ? 'active' : 'suspended');
+      statusText.textContent    = isActive ? 'Active' : 'Suspended';
+
+      balanceDisplay.textContent = bal;
+      balanceSub.textContent     = 'Updated ' + new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
+
+      const sbEl = document.getElementById('s-balance');
+      if (sbEl) sbEl.textContent = '₦' + bal;
+
+      detailName.textContent   = user.full_name;
+      detailEmail.textContent  = user.email;
+      detailId.textContent     = '#' + user.id;
+      detailStatus.innerHTML   = `<span class="status-pill ${isActive ? 'active' : 'suspended'}" style="font-size:10px"><span class="status-dot"></span>${isActive ? 'Active' : 'Suspended'}</span>`;
+      detailSince.textContent  = formatDate(user.created_at) || '—';
+
+      localStorage.setItem('betproUser', JSON.stringify(user));
+      localStorage.setItem('balance',    String(user.balance));
+      localStorage.setItem('username',   user.full_name);
+    }
+
+    function setRefreshing(on) {
+      refreshIcon.style.animation = on ? 'spin .6s linear infinite' : '';
+      refreshTopBtn.disabled = on;
+      if (refreshDetailBtn) {
+        refreshDetailBtn.classList.toggle('spinning', on);
+        refreshDetailBtn.disabled = on;
+      }
+    }
+
+    function showError(msg) {
+      apiErrorMsg.textContent = msg || 'Could not refresh data. Showing cached info.';
+      apiErrorBar.classList.add('visible');
+    }
+
+    function hideError() {
+      apiErrorBar.classList.remove('visible');
+    }
+
+    async function fetchUser(userId) {
+      setRefreshing(true);
+      hideError();
+      try {
+        const res  = await fetch(`${API}/${userId}`);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.user) {
+          populateUI(data.user);
+        } else {
+          showError(data.message || 'Server returned an error.');
+        }
+      } catch (err) {
+        if (err.message && err.message.toLowerCase().includes('failed to fetch')) {
+          showError('Cannot reach server on port 3000. Showing cached data.');
+        } else {
+          showError('Unexpected error. Showing cached data.');
+        }
+      } finally {
+        setRefreshing(false);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const stored = getStoredUser();
+      if (!stored || !stored.id) { window.location.href = 'login.html'; return; }
+      populateUI(stored);
+      loadingShield.classList.add('hidden');
+      await fetchUser(stored.id);
+    });
+
+    logoutBtn.addEventListener('click', logout);
+    sidebarLogout.addEventListener('click', logout);
+
+    async function doRefresh() {
+      const stored = getStoredUser();
+      if (stored?.id) await fetchUser(stored.id);
+    }
+    refreshTopBtn.addEventListener('click', doRefresh);
+    refreshDetailBtn.addEventListener('click', doRefresh);
+    retryBtn.addEventListener('click', doRefresh);
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      const sidebar = document.querySelector('.sidebar');
+      const isOpen  = sidebar.style.display === 'flex';
+      sidebar.style.display = isOpen ? '' : 'flex';
+    });
+
+  })();
+  </script>
+
+  <!-- Personalization & Search -->
+  <link rel="stylesheet" href="assets/css/personalization.css">
+  <script src="assets/js/personalization.js"></script>
+  <script src="assets/js/global-search.js"></script>
+  <script src="assets/js/error-reporter.js"></script>
+  <script>
+  (function() {
+    /* Wire personalization sections once Personalization is ready */
+    function initPersonalization() {
+      /* Recommendations */
+      Personalization.renderRecs('dashRecs');
+
+      /* Trending */
+      Personalization.renderTrending('dashTrending');
+
+      /* News */
+      Personalization.renderNews('dashNews');
+
+      /* Favorites sidebar */
+      Personalization.renderFavsSidebar('dashFavsSidebar');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPersonalization);
+    } else {
+      initPersonalization();
+    }
+  })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>BETPRO Admin - Matches</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+display:flex;
+}
+
+.sidebar{
+width:240px;
+height:100vh;
+background:#162336;
+padding:20px;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:#d4ff00;
+margin-bottom:30px;
+}
+
+.sidebar a{
+display:block;
+padding:14px;
+margin-bottom:8px;
+color:white;
+text-decoration:none;
+border-radius:10px;
+}
+
+.sidebar a:hover{
+background:#22334c;
+}
+
+.main{
+flex:1;
+padding:30px;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+.add-btn{
+
+background:#d4ff00;
+
+color:black;
+
+border:none;
+
+padding:14px 22px;
+
+border-radius:10px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+background:#162336;
+
+border-radius:15px;
+
+overflow:hidden;
+
+}
+
+th{
+
+background:#1d2f48;
+
+padding:18px;
+
+}
+
+td{
+
+padding:16px;
+
+text-align:center;
+
+border-top:1px solid #24344d;
+
+}
+
+.edit{
+
+background:#2f80ed;
+
+color:white;
+
+border:none;
+
+padding:8px 14px;
+
+border-radius:8px;
+
+cursor:pointer;
+
+}
+
+.delete{
+
+background:#ef4444;
+
+color:white;
+
+border:none;
+
+padding:8px 14px;
+
+border-radius:8px;
+
+cursor:pointer;
+
+margin-left:8px;
+
+}
+
+/* Modal */
+
+.modal{
+
+display:none;
+
+position:fixed;
+
+left:0;
+
+top:0;
+
+width:100%;
+
+height:100%;
+
+background:rgba(0,0,0,.65);
+
+justify-content:center;
+
+align-items:center;
+
+z-index:999;
+
+}
+
+.modal-box{
+
+width:500px;
+
+background:#162336;
+
+padding:30px;
+
+border-radius:16px;
+
+display:flex;
+
+flex-direction:column;
+
+gap:15px;
+
+}
+
+.modal-box h2{
+
+margin-bottom:10px;
+
+color:#d4ff00;
+
+}
+
+.modal-box input{
+
+padding:14px;
+
+border:none;
+
+border-radius:10px;
+
+background:#22334c;
+
+color:white;
+
+font-size:15px;
+
+}
+
+.modal-buttons{
+
+display:flex;
+
+gap:12px;
+
+margin-top:10px;
+
+}
+
+.save-btn{
+
+flex:1;
+
+background:#d4ff00;
+
+border:none;
+
+padding:14px;
+
+border-radius:10px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+.close-btn{
+
+flex:1;
+
+background:#ef4444;
+
+border:none;
+
+padding:14px;
+
+border-radius:10px;
+
+color:white;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+
+BETPRO ADMIN
+
+</div>
+
+<a href="index.html">📊 Dashboard</a>
+
+<a href="matches.html">⚽ Matches</a>
+
+</div>
+
+<div class="main">
+
+<div class="top">
+
+<h1>Matches</h1>
+
+<button class="add-btn" onclick="openModal()">
+
++ Add Match
+
+</button>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>League</th>
+
+<th>Home</th>
+
+<th>Away</th>
+
+<th>Time</th>
+
+<th>Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="matchesTable">
+
+<tr>
+
+<td>Premier League</td>
+
+<td>Arsenal</td>
+
+<td>Chelsea</td>
+
+<td>19:30</td>
+
+<td>
+
+<button class="edit" onclick="editMatch(this)">
+Edit
+</button>
+
+<button class="delete" onclick="deleteMatch(this)">Delete</button>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+<!-- ADD MATCH MODAL -->
+
+<div id="matchModal" class="modal">
+
+  <div class="modal-box">
+
+    <h2>Add New Match</h2>
+
+    <input type="text" placeholder="League">
+
+    <input type="text" placeholder="Home Team">
+
+    <input type="text" placeholder="Away Team">
+
+    <input type="time">
+
+    <input type="number" step="0.01" placeholder="Home Odd">
+
+    <input type="number" step="0.01" placeholder="Draw Odd">
+
+    <input type="number" step="0.01" placeholder="Away Odd">
+
+    <div class="modal-buttons">
+
+      <button class="save-btn" onclick="saveMatch()">
+
+        Save Match
+
+      </button>
+
+      <button class="close-btn"
+
+      onclick="closeModal()">
+
+        Cancel
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div id="deleteModal" class="modal">
+
+    <div class="modal-box">
+
+        <h2>Delete Match</h2>
+
+        <p style="margin:20px 0;color:#9ca3af;">
+            Are you sure you want to permanently delete this match?
+        </p>
+
+        <div class="modal-buttons">
+
+            <button class="close-btn"
+                    onclick="closeDeleteModal()">
+                Cancel
+            </button>
+
+            <button class="save-btn"
+                    onclick="confirmDelete()">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let matches = JSON.parse(localStorage.getItem("betproMatches")) || [];
+
+let editingRow = null;
+
+function renderMatches(){
+
+    const table =
+    document.getElementById("matchesTable");
+
+    table.innerHTML = "";
+
+    matches.forEach((match,index)=>{
+
+        table.innerHTML += `
+
+<tr>
+
+<td>${match.league}</td>
+
+<td>${match.home}</td>
+
+<td>${match.away}</td>
+
+<td>${match.time}</td>
+
+<td>
+
+<button class="edit"
+onclick="editMatchByIndex(${index})">
+
+Edit
+
+</button>
+
+<button class="delete"
+onclick="deleteMatchByIndex(${index})">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+    });
+
+}
+
+function saveMatches(){
+
+    localStorage.setItem(
+        "betproMatches",
+        JSON.stringify(matches)
+    );
+
+}
+
+function saveMatch(){
+
+const inputs=document.querySelectorAll("#matchModal input");
+
+const league=inputs[0].value;
+
+const home=inputs[1].value;
+
+const away=inputs[2].value;
+
+const time=inputs[3].value;
+
+if(
+league===""||
+home===""||
+away===""||
+time===""){
+alert("Please complete all required fields.");
+return;
+}
+
+if(editingRow !== null){
+
+    matches[editingRow] = {
+        league,
+        home,
+        away,
+        time,
+        homeOdd:inputs[4].value,
+        drawOdd:inputs[5].value,
+        awayOdd:inputs[6].value
+    };
+
+    editingRow = null;
+
+    saveMatches();
+
+    renderMatches();
+
+}else{
+
+    matches.push({
+
+        league,
+
+        home,
+
+        away,
+
+        time,
+
+        homeOdd:inputs[4].value,
+
+        drawOdd:inputs[5].value,
+
+        awayOdd:inputs[6].value
+
+    });
+
+    saveMatches();
+
+    renderMatches();
+
+}
+
+inputs.forEach(input=>input.value="");
+
+closeModal();
+
+}
+
+function openModal(){
+
+document.getElementById("matchModal").style.display="flex";
+
+}
+
+function closeModal(){
+
+document.getElementById("matchModal").style.display="none";
+
+}
+
+function editMatch(button){
+
+    editingRow = button.closest("tr");
+
+    const cells = editingRow.querySelectorAll("td");
+
+    const inputs = document.querySelectorAll("#matchModal input");
+
+    inputs[0].value = cells[0].innerText;
+    inputs[1].value = cells[1].innerText;
+    inputs[2].value = cells[2].innerText;
+    inputs[3].value = cells[3].innerText;
+
+    openModal();
+
+}
+
+let rowToDelete = null;
+
+function deleteMatch(button){
+
+    rowToDelete = button.closest("tr");
+
+    document
+        .getElementById("deleteModal")
+        .style.display = "flex";
+
+}
+
+function closeDeleteModal(){
+
+    document
+        .getElementById("deleteModal")
+        .style.display = "none";
+
+    rowToDelete = null;
+
+}
+
+function confirmDelete(){
+
+    if(rowToDelete){
+
+        rowToDelete.remove();
+
+    }
+
+    closeDeleteModal();
+
+}
+
+function deleteMatchByIndex(index){
+
+    matches.splice(index,1);
+
+    saveMatches();
+
+    renderMatches();
+
+}
+
+function editMatchByIndex(index){
+
+    const match = matches[index];
+
+    editingRow = index;
+
+    const inputs =
+    document.querySelectorAll("#matchModal input");
+
+    inputs[0].value = match.league;
+    inputs[1].value = match.home;
+    inputs[2].value = match.away;
+    inputs[3].value = match.time;
+    inputs[4].value = match.homeOdd;
+    inputs[5].value = match.drawOdd;
+    inputs[6].value = match.awayOdd;
+
+    openModal();
+
+}
+
+renderMatches();
+
+</script>
+
+</body>
+
+</html>

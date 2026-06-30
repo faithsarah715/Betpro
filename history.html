@@ -1,0 +1,1426 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>My Bets · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    /* ── Loading shield ─────────────────────────────────────────── */
+    .loading-shield {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 18px; background: var(--bg);
+    }
+    .loading-shield.hidden { display: none; }
+    .spin-ring {
+      width: 44px; height: 44px;
+      border: 3px solid rgba(184,243,29,.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-shield p { color: var(--muted); font-size: 13px; }
+
+    /* ── Stats bar ──────────────────────────────────────────────── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px;
+    }
+    .stat-card-val {
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-weight: 900; letter-spacing: -.6px;
+      line-height: 1.1; margin-bottom: 4px;
+    }
+    .stat-card-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .stat-card-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .val-won   { color: #4ade80; }
+    .val-lost  { color: #f87171; }
+    .val-pend  { color: #60a5fa; }
+    .val-brand { color: var(--brand); }
+
+    /* ── Bet tabs ───────────────────────────────────────────────── */
+    .bet-tabs {
+      display: flex; gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px; padding: 5px;
+      margin-bottom: 16px; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .bet-tabs::-webkit-scrollbar { display: none; }
+    .bet-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px;
+      background: none; border: none; border-radius: 10px;
+      color: rgba(255,255,255,.45);
+      font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: .15s; white-space: nowrap;
+    }
+    .bet-tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .bet-tab.active { background: rgba(184,243,29,.1); color: var(--brand); }
+    .bet-tab.active.tab-active   { background: rgba(96,165,250,.12); color: #60a5fa; }
+    .bet-tab.active.tab-won      { background: rgba(74,222,128,.12);  color: #4ade80; }
+    .bet-tab.active.tab-lost     { background: rgba(248,113,113,.12); color: #f87171; }
+    .bet-tab.active.tab-settled  { background: rgba(148,163,184,.1);  color: #94a3b8; }
+    .tab-count {
+      min-width: 18px; height: 18px; padding: 0 5px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,.08);
+      border-radius: 20px;
+      font-size: 10px; font-weight: 900;
+    }
+
+    /* ── Controls row ───────────────────────────────────────────── */
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .controls-left  { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .controls-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 320px; }
+    .search-ico {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 9px 34px 9px 36px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 11px; color: var(--text);
+      font-size: 13px; outline: none;
+      transition: border-color .2s; box-sizing: border-box;
+    }
+    .search-input:focus { border-color: rgba(184,243,29,.4); }
+    .search-input::placeholder { color: var(--muted); }
+    .search-clear {
+      position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.08); border: none;
+      border-radius: 5px; width: 18px; height: 18px;
+      display: none; place-items: center;
+      cursor: pointer; color: var(--muted); font-size: 10px;
+    }
+    .search-clear.visible { display: grid; }
+    .search-clear:hover { color: #fff; }
+
+    .sort-select {
+      height: 37px; padding: 0 28px 0 10px;
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238d9aab' stroke-width='1.8'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
+      border: 1px solid var(--line);
+      border-radius: 10px; color: var(--text);
+      font-size: 12px; font-weight: 700;
+      cursor: pointer; outline: none;
+      appearance: none; -webkit-appearance: none;
+      transition: border-color .2s;
+    }
+    .sort-select:focus { border-color: rgba(184,243,29,.35); }
+
+    .result-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    /* ── Notification bell ──────────────────────────────────────── */
+    .notif-bell-wrap { position: relative; }
+    .notif-count-badge {
+      position: absolute; top: -2px; right: -3px;
+      min-width: 16px; height: 16px; padding: 0 4px;
+      background: #f87171; color: #fff;
+      border-radius: 20px; font-size: 9px; font-weight: 900;
+      display: none; align-items: center; justify-content: center;
+      pointer-events: none; border: 2px solid var(--bg);
+    }
+    .notif-count-badge.visible { display: flex; }
+
+    /* ── Notification panel ─────────────────────────────────────── */
+    .notif-panel {
+      display: none; flex-direction: column; gap: 8px;
+      margin-bottom: 18px;
+    }
+    .notif-panel.visible { display: flex; }
+    .notif-panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .notif-panel-title { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .notif-mark-read {
+      font-size: 11px; font-weight: 800; color: var(--brand);
+      background: none; border: none; cursor: pointer; padding: 0;
+      transition: opacity .15s;
+    }
+    .notif-mark-read:hover { opacity: .7; }
+    .notif-item {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 12px 14px; border-radius: 13px;
+      border: 1px solid transparent; cursor: default;
+    }
+    .notif-item.won  { background: rgba(74,222,128,.07);  border-color: rgba(74,222,128,.15); }
+    .notif-item.lost { background: rgba(248,113,113,.07); border-color: rgba(248,113,113,.15); }
+    .notif-item.info { background: rgba(96,165,250,.06);  border-color: rgba(96,165,250,.15); }
+    .notif-ico {
+      width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px;
+      display: grid; place-items: center; font-size: 14px;
+    }
+    .notif-item.won  .notif-ico { background: rgba(74,222,128,.12);  color: #4ade80; }
+    .notif-item.lost .notif-ico { background: rgba(248,113,113,.12); color: #f87171; }
+    .notif-item.info .notif-ico { background: rgba(96,165,250,.1);   color: #60a5fa; }
+    .notif-msg  { flex: 1; font-size: 13px; font-weight: 500; line-height: 1.45; }
+    .notif-time { font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .notif-new-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--brand); flex-shrink: 0; margin-top: 5px;
+    }
+
+    /* ── Skeleton loader ────────────────────────────────────────── */
+    @keyframes shimmer {
+      0%   { background-position: -600px 0; }
+      100% { background-position:  600px 0; }
+    }
+    .skel-line {
+      background: linear-gradient(90deg,
+        rgba(255,255,255,.04) 25%,
+        rgba(255,255,255,.09) 50%,
+        rgba(255,255,255,.04) 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+    .skel-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px 12px;
+      margin-bottom: 8px;
+    }
+    .skel-head { display: flex; justify-content: space-between; margin-bottom: 14px; }
+    .skel-body { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .skel-foot { display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,.05); padding-top: 10px; }
+    .skel-foot-item { flex: 1; padding: 0 8px; }
+    .skel-foot-item + .skel-foot-item { border-left: 1px solid rgba(255,255,255,.06); }
+
+    /* ── Bet cards ──────────────────────────────────────────────── */
+    .bets-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .bet-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px; overflow: hidden;
+      cursor: pointer;
+      transition: border-color .15s, transform .12s, box-shadow .15s;
+    }
+    .bet-card:hover {
+      border-color: rgba(255,255,255,.14);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(0,0,0,.3);
+    }
+    .bet-card:active { transform: translateY(0); }
+
+    /* Left accent stripe by status */
+    .bet-card.active   { border-left: 3px solid #60a5fa; }
+    .bet-card.won      { border-left: 3px solid #4ade80; }
+    .bet-card.lost     { border-left: 3px solid #f87171; }
+    .bet-card.settled  { border-left: 3px solid #94a3b8; }
+
+    .bc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px 8px; gap: 12px;
+    }
+    .bc-head-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bc-ref {
+      font-size: 11px; font-weight: 900;
+      color: rgba(255,255,255,.5);
+      letter-spacing: .5px; font-family: monospace;
+    }
+    .bc-sel-count {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 6px;
+      font-size: 9px; font-weight: 800;
+      color: rgba(255,255,255,.35);
+      text-transform: uppercase; letter-spacing: .4px;
+    }
+    .bc-date { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 6px;
+      font-size: 10px; font-weight: 900; letter-spacing: .5px;
+      flex-shrink: 0;
+    }
+    .status-badge.active   { background: rgba(96,165,250,.1);  color: #60a5fa; border: 1px solid rgba(96,165,250,.2); }
+    .status-badge.won      { background: rgba(74,222,128,.1);  color: #4ade80; border: 1px solid rgba(74,222,128,.2); }
+    .status-badge.lost     { background: rgba(248,113,113,.1); color: #f87171; border: 1px solid rgba(248,113,113,.2); }
+    .status-badge.settled  { background: rgba(148,163,184,.08); color: #94a3b8; border: 1px solid rgba(148,163,184,.15); }
+    .status-badge .dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: currentColor;
+    }
+    .status-badge.active .dot { animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+
+    .bc-body { padding: 0 16px 8px; }
+    .bc-sel {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      font-size: 12px;
+    }
+    .bc-sel:last-child { border-bottom: none; }
+    .bc-sel-match { flex: 1; font-weight: 700; min-width: 0; }
+    .bc-sel-teams { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bc-sel-league { font-size: 9px; color: var(--muted); margin-top: 1px; }
+    .bc-sel-market {
+      padding: 2px 8px;
+      background: rgba(255,255,255,.05); border-radius: 5px;
+      font-size: 10px; font-weight: 800;
+      color: rgba(255,255,255,.5); white-space: nowrap;
+    }
+    .bc-sel-odd {
+      font-size: 13px; font-weight: 900;
+      color: var(--brand); white-space: nowrap;
+    }
+    .bc-sel-result {
+      width: 16px; height: 16px; flex-shrink: 0;
+      display: grid; place-items: center; border-radius: 5px;
+    }
+    .bc-sel-result.won  { background: rgba(74,222,128,.12); color: #4ade80; }
+    .bc-sel-result.lost { background: rgba(248,113,113,.12); color: #f87171; }
+    .bc-more {
+      font-size: 10px; color: var(--muted);
+      padding: 4px 0; font-style: italic;
+    }
+
+    .bc-foot {
+      display: flex;
+      padding: 9px 16px;
+      border-top: 1px solid rgba(255,255,255,.05);
+      background: rgba(255,255,255,.02);
+    }
+    .bc-foot-item { flex: 1; text-align: center; padding: 0 8px; }
+    .bc-foot-item + .bc-foot-item { border-left: 1px solid rgba(255,255,255,.06); }
+    .bc-foot-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 700; }
+    .bc-foot-val { font-size: 13px; font-weight: 900; margin-top: 2px; }
+    .bc-foot-win { color: #4ade80; font-size: 14px; }
+
+    /* ── Empty state ────────────────────────────────────────────── */
+    .empty-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 14px; padding: 70px 20px; text-align: center;
+    }
+    .empty-icon {
+      width: 64px; height: 64px;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 20px; color: rgba(255,255,255,.2);
+    }
+    .empty-state h3 { margin: 0; font-size: 16px; }
+    .empty-state p  { margin: 0; color: var(--muted); font-size: 13px; }
+    .empty-state a, .empty-state .go-bet {
+      margin-top: 4px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 18px;
+      background: var(--brand); color: #0a0f08;
+      border: 0; border-radius: 10px;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+      text-decoration: none; transition: .15s;
+    }
+    .empty-state a:hover, .empty-state .go-bet:hover { background: #c9ff37; }
+
+    /* ── Pagination ─────────────────────────────────────────────── */
+    .pagination {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; padding: 24px 0 8px; flex-wrap: wrap;
+    }
+    .page-btn {
+      min-width: 36px; height: 36px; padding: 0 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 9px; color: rgba(255,255,255,.6);
+      font-size: 12px; font-weight: 800; cursor: pointer; transition: .15s;
+    }
+    .page-btn:hover { border-color: rgba(255,255,255,.2); color: #fff; }
+    .page-btn.active { background: rgba(184,243,29,.1); border-color: var(--brand); color: var(--brand); }
+    .page-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+    /* ── Error bar ──────────────────────────────────────────────── */
+    .api-err {
+      display: none; align-items: center; gap: 10px;
+      margin-bottom: 16px; padding: 12px 15px;
+      background: rgba(255,91,112,.06);
+      border: 1px solid rgba(255,91,112,.2);
+      border-radius: 12px; color: #ff8b99; font-size: 12px;
+    }
+    .api-err.visible { display: flex; }
+    .err-retry {
+      margin-left: auto; padding: 4px 11px;
+      background: rgba(255,91,112,.12);
+      border: 1px solid rgba(255,91,112,.25);
+      border-radius: 7px; color: #ff8b99;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      transition: .15s;
+    }
+    .err-retry:hover { background: rgba(255,91,112,.22); }
+
+    /* ── Detail Modal ───────────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 400;
+      background: rgba(0,0,0,.68);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 90vh;
+      background: #090e16;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 22px; overflow: hidden;
+      display: flex; flex-direction: column;
+      animation: slideIn .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes slideIn { from { transform: scale(.94) translateY(10px); opacity:0; } to { transform:scale(1) translateY(0); opacity:1; } }
+
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.07); flex-shrink: 0;
+    }
+    .modal-header-left small {
+      display: block; font-size: 9px; font-weight: 900;
+      color: var(--brand); letter-spacing: 1.5px; text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .modal-header-left h3 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
+    .modal-close {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px; color: rgba(255,255,255,.5);
+      cursor: pointer; transition: .2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .modal-body {
+      overflow-y: auto; flex: 1; padding: 18px 22px 22px;
+    }
+    .modal-body::-webkit-scrollbar { width: 4px; }
+    .modal-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+    .modal-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px; flex-wrap: wrap; gap: 10px;
+    }
+    .modal-date { font-size: 12px; color: var(--muted); }
+    .modal-section-title {
+      font-size: 9px; font-weight: 900; color: rgba(255,255,255,.3);
+      text-transform: uppercase; letter-spacing: 1.5px;
+      margin-bottom: 10px; margin-top: 18px;
+    }
+    .modal-section-title:first-of-type { margin-top: 0; }
+    .modal-sel-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+    }
+    .modal-sel-card:last-child { margin-bottom: 0; }
+    .modal-sel-league { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 4px; }
+    .modal-sel-match  { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .modal-sel-foot   { display: flex; align-items: center; justify-content: space-between; }
+    .modal-sel-market {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; background: rgba(255,255,255,.06);
+      border-radius: 7px; font-size: 10px; font-weight: 800; color: rgba(255,255,255,.6);
+    }
+    .modal-sel-odd { font-size: 16px; font-weight: 900; color: var(--brand); }
+    .modal-sel-settled {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 7px;
+      font-size: 10px; font-weight: 800;
+    }
+    .modal-sel-settled.won     { background: rgba(74,222,128,.1); color: #4ade80; }
+    .modal-sel-settled.lost    { background: rgba(248,113,113,.1); color: #f87171; }
+    .modal-sel-settled.pending { background: rgba(96,165,250,.1); color: #60a5fa; }
+    .modal-summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .modal-sum-row {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .modal-sum-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 5px; }
+    .modal-sum-val { font-size: 18px; font-weight: 900; letter-spacing: -.5px; }
+    .modal-sum-val.green { color: #4ade80; }
+    .modal-sum-val.brand { color: var(--brand); }
+    .modal-sum-val.blue  { color: #60a5fa; }
+    .modal-win-banner {
+      background: linear-gradient(120deg, rgba(74,222,128,.08), rgba(184,243,29,.06));
+      border: 1px solid rgba(74,222,128,.2);
+      border-radius: 14px; padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 14px;
+    }
+    .modal-win-banner-lbl { font-size: 12px; color: rgba(255,255,255,.6); font-weight: 700; }
+    .modal-win-banner-val { font-size: 22px; font-weight: 900; color: #4ade80; letter-spacing: -.5px; }
+
+    /* ── Refresh spinner on topbar icon ────────────────────────── */
+    .spinning { animation: spin .7s linear infinite !important; }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 900px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) {
+      .stats-bar { grid-template-columns: repeat(2,1fr); gap: 8px; }
+      .controls-row { flex-direction: column; align-items: stretch; }
+      .controls-left { max-width: none; }
+      .search-wrap { max-width: none; }
+      .modal-summary-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .bc-sel-league { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading shield -->
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading your bets…</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ── Sidebar ───────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item" href="wallet.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+            <span class="nav-label">Wallet</span>
+          </a>
+          <a class="nav-item active" href="history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            <span class="nav-label">My Bets</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main ─────────────────────────────────────────────────── -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">My Bets</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">₦0.00</strong>
+          </div>
+          <button class="icon-button" id="refreshBtn" title="Refresh bets" aria-label="Refresh">
+            <svg id="refreshIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+          </button>
+          <div class="notif-bell-wrap">
+            <button class="icon-button" id="notifBellBtn" title="Notifications" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+            <span class="notif-count-badge" id="notifBadge">0</span>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">—</strong>
+              <small id="topbarEmail">—</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- Error bar with retry -->
+        <div class="api-err" id="apiErr" role="alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="apiErrMsg">Could not load bets.</span>
+          <button class="err-retry" id="retryBtn">Retry</button>
+        </div>
+
+        <!-- Notification panel -->
+        <div class="notif-panel" id="notifPanel">
+          <div class="notif-panel-head">
+            <span class="notif-panel-title">Notifications</span>
+            <button class="notif-mark-read" id="markAllReadBtn">Mark all as read</button>
+          </div>
+          <div id="notifList"></div>
+        </div>
+
+        <!-- Stats bar -->
+        <div class="stats-bar">
+          <div class="stat-card">
+            <div class="stat-card-val" id="sTotalBets">—</div>
+            <div class="stat-card-lbl">Total Bets</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-val val-pend" id="sActive">—</div>
+            <div class="stat-card-lbl">Active</div>
+            <div class="stat-card-sub" id="sActiveStake"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-val val-won" id="sWon">—</div>
+            <div class="stat-card-lbl">Won</div>
+            <div class="stat-card-sub" id="sWinRate">—% win rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-val val-brand" id="sTotalWon">—</div>
+            <div class="stat-card-lbl">Total Winnings</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bet-tabs" id="betTabs" role="tablist">
+          <button class="bet-tab active" data-tab="all" role="tab">
+            All <span class="tab-count" id="cntAll">0</span>
+          </button>
+          <button class="bet-tab tab-active" data-tab="active" role="tab">
+            Active <span class="tab-count" id="cntActive">0</span>
+          </button>
+          <button class="bet-tab tab-settled" data-tab="settled" role="tab">
+            Settled <span class="tab-count" id="cntSettled">0</span>
+          </button>
+          <button class="bet-tab tab-won" data-tab="won" role="tab">
+            Won <span class="tab-count" id="cntWon">0</span>
+          </button>
+          <button class="bet-tab tab-lost" data-tab="lost" role="tab">
+            Lost <span class="tab-count" id="cntLost">0</span>
+          </button>
+        </div>
+
+        <!-- Search + Sort + Count -->
+        <div class="controls-row">
+          <div class="controls-left">
+            <div class="search-wrap">
+              <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" class="search-input" id="searchInput"
+                     placeholder="Search by team, ref or league…" autocomplete="off">
+              <button class="search-clear" id="searchClear" aria-label="Clear">
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <select class="sort-select" id="sortSelect" aria-label="Sort bets">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="stake">Highest stake</option>
+              <option value="potwin">Highest potential win</option>
+            </select>
+          </div>
+          <div class="controls-right">
+            <span class="result-count" id="resultCount"></span>
+          </div>
+        </div>
+
+        <!-- Bet list -->
+        <div class="bets-list" id="betsList" role="list"></div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+
+      </div><!-- /.content -->
+    </main>
+  </div><!-- /.app-shell -->
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+      Home
+    </a>
+    <a href="sports.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+      Sports
+    </a>
+    <a href="wallet.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+      Wallet
+    </a>
+    <a href="history.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+      My Bets
+    </a>
+    <a href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <!-- Detail modal -->
+  <div class="modal-backdrop" id="betModal" role="dialog" aria-modal="true" aria-label="Bet Details">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <small>Bet Details</small>
+          <h3 id="modalRef">—</h3>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ─────────────────────────────────────────────────────────────
+     * Config
+     * ───────────────────────────────────────────────────────────── */
+    const API_BETS = 'http://127.0.0.1:3000/api/bets/user/';
+    const API_USER = 'http://127.0.0.1:3000/api/user/';
+    const PER_PAGE = 10;
+
+    /* ─────────────────────────────────────────────────────────────
+     * Auth guard — backend route needs userId, no JWT required
+     * ───────────────────────────────────────────────────────────── */
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem('user') || 'null') ||
+             JSON.parse(localStorage.getItem('betproUser') || 'null');
+    } catch (_) {}
+    if (!user?.id) { window.location.href = 'login.html'; }
+
+    /* ─────────────────────────────────────────────────────────────
+     * App state — single source of truth for UI state
+     * ───────────────────────────────────────────────────────────── */
+    const state = {
+      bets:   [],        // raw bets from API
+      tab:    'all',     // all | active | won | lost | settled
+      sort:   'newest',  // newest | oldest | stake | potwin
+      search: '',        // search query string
+      page:   1,         // current pagination page
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Helpers
+     * ───────────────────────────────────────────────────────────── */
+
+    /** Escape HTML to prevent XSS */
+    const esc = (s) =>
+      String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    /** Format number as ₦ with 2 decimal places */
+    const money = (v) =>
+      new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        .format(Number(v) || 0);
+
+    /** Full date + time string */
+    const fmtDate = (d) => {
+      const dt = new Date(d);
+      return dt.toLocaleDateString('en-NG', { day:'numeric', month:'short', year:'numeric' }) +
+             ' · ' + dt.toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit', hour12: true });
+    };
+
+    /** Short date — shows "Today HH:MM" for today, "DD Mon · HH:MM" otherwise */
+    const fmtShort = (d) => {
+      const dt  = new Date(d);
+      const now = new Date();
+      return dt.toDateString() === now.toDateString()
+        ? 'Today · ' + dt.toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit', hour12: true })
+        : dt.toLocaleDateString('en-NG', { day:'numeric', month:'short' }) +
+          ' · ' + dt.toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit', hour12: true });
+    };
+
+    /** Strip broken/encoding characters from league names */
+    const cleanLeague = (s) =>
+      String(s ?? '').replace(/^[^a-zA-Z0-9À-ɏ]+/, '').trim();
+
+    /**
+     * Map a backend result value to a display status.
+     * Backend uses "Pending" — we display that as "Active".
+     */
+    const toDisplayStatus = (result) => {
+      if (result === 'Pending') return 'active';
+      if (result === 'Won')     return 'won';
+      if (result === 'Lost')    return 'lost';
+      return 'settled';
+    };
+
+    /** Build a status badge HTML string */
+    const statusBadge = (result) => {
+      const cls   = toDisplayStatus(result);
+      const label = cls === 'active' ? 'Active' : result;
+      return `<span class="status-badge ${cls}"><span class="dot"></span>${label}</span>`;
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Topbar — populate user info
+     * ───────────────────────────────────────────────────────────── */
+    const populateTopbar = (u) => {
+      const ini = (u.full_name || u.email || '?').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('topbarAvatar').textContent  = ini;
+      document.getElementById('topbarName').textContent    = u.full_name || u.email;
+      document.getElementById('topbarEmail').textContent   = u.email || '';
+      document.getElementById('topbarBalance').textContent = `₦${money(u.balance ?? 0)}`;
+    };
+
+    populateTopbar(user);
+
+    /** Silently refresh balance from API after load */
+    const refreshUserBalance = async () => {
+      try {
+        const res  = await fetch(`${API_USER}${user.id}`);
+        const data = await res.json();
+        if (data.success && data.user) {
+          user = { ...user, ...data.user };
+          localStorage.setItem('user', JSON.stringify(user));
+          localStorage.setItem('betproUser', JSON.stringify(user));
+          populateTopbar(user);
+        }
+      } catch (_) {}
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Skeleton loader — shown while fetching bets
+     * ───────────────────────────────────────────────────────────── */
+    const showSkeletons = () => {
+      const list = document.getElementById('betsList');
+      list.innerHTML = [1, 2, 3].map(() => `
+        <div class="skel-card">
+          <div class="skel-head">
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="skel-line" style="width:60px;height:22px;border-radius:6px"></div>
+              <div class="skel-line" style="width:80px;height:14px"></div>
+            </div>
+            <div class="skel-line" style="width:70px;height:12px"></div>
+          </div>
+          <div class="skel-body">
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="skel-line" style="flex:1;height:13px"></div>
+              <div class="skel-line" style="width:55px;height:13px"></div>
+              <div class="skel-line" style="width:38px;height:13px"></div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="skel-line" style="flex:1;height:13px"></div>
+              <div class="skel-line" style="width:55px;height:13px"></div>
+              <div class="skel-line" style="width:38px;height:13px"></div>
+            </div>
+          </div>
+          <div class="skel-foot">
+            <div class="skel-foot-item"><div class="skel-line" style="width:60%;height:12px;margin:0 auto 6px"></div><div class="skel-line" style="width:80%;height:16px;margin:0 auto"></div></div>
+            <div class="skel-foot-item"><div class="skel-line" style="width:60%;height:12px;margin:0 auto 6px"></div><div class="skel-line" style="width:80%;height:16px;margin:0 auto"></div></div>
+            <div class="skel-foot-item"><div class="skel-line" style="width:60%;height:12px;margin:0 auto 6px"></div><div class="skel-line" style="width:80%;height:16px;margin:0 auto"></div></div>
+          </div>
+        </div>`).join('');
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Error bar helpers
+     * ───────────────────────────────────────────────────────────── */
+    const showError = (msg) => {
+      document.getElementById('apiErrMsg').textContent = `Could not load bets — ${msg}`;
+      document.getElementById('apiErr').classList.add('visible');
+    };
+    const hideError = () => document.getElementById('apiErr').classList.remove('visible');
+
+    /* ─────────────────────────────────────────────────────────────
+     * Stats bar — computed from all bets (not filtered view)
+     * ───────────────────────────────────────────────────────────── */
+    const updateStats = () => {
+      const total   = state.bets.length;
+      const active  = state.bets.filter(b => b.result === 'Pending').length;
+      const won     = state.bets.filter(b => b.result === 'Won').length;
+      const settled = state.bets.filter(b => b.result !== 'Pending').length;
+      const totalWon = state.bets
+        .filter(b => b.result === 'Won')
+        .reduce((s, b) => s + Number(b.actual_win || b.potential_win || 0), 0);
+      const winRate = settled > 0 ? Math.round(won / settled * 100) : 0;
+
+      document.getElementById('sTotalBets').textContent = total;
+      document.getElementById('sActive').textContent    = active;
+      document.getElementById('sWon').textContent       = won;
+      document.getElementById('sTotalWon').textContent  = `₦${money(totalWon)}`;
+      document.getElementById('sWinRate').textContent   = `${winRate}% win rate`;
+
+      const activeStake = state.bets
+        .filter(b => b.result === 'Pending')
+        .reduce((s, b) => s + Number(b.stake || 0), 0);
+      document.getElementById('sActiveStake').textContent =
+        active > 0 ? `₦${money(activeStake)} at stake` : '';
+    };
+
+    /** Update the count badges inside each tab button */
+    const updateTabCounts = () => {
+      const bets = state.bets;
+      document.getElementById('cntAll').textContent     = bets.length;
+      document.getElementById('cntActive').textContent  = bets.filter(b => b.result === 'Pending').length;
+      document.getElementById('cntSettled').textContent = bets.filter(b => b.result !== 'Pending').length;
+      document.getElementById('cntWon').textContent     = bets.filter(b => b.result === 'Won').length;
+      document.getElementById('cntLost').textContent    = bets.filter(b => b.result === 'Lost').length;
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Filter + sort — derives the current view from state
+     * ───────────────────────────────────────────────────────────── */
+    const getFiltered = () => {
+      let list = [...state.bets];
+
+      // Tab filter — "active" maps to backend "Pending"
+      if (state.tab === 'active')  list = list.filter(b => b.result === 'Pending');
+      if (state.tab === 'won')     list = list.filter(b => b.result === 'Won');
+      if (state.tab === 'lost')    list = list.filter(b => b.result === 'Lost');
+      if (state.tab === 'settled') list = list.filter(b => b.result === 'Won' || b.result === 'Lost');
+
+      // Search — matches against ref, team names, league, market
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        list = list.filter(b => {
+          const hay = [
+            b.ref ?? '',
+            ...(b.selections ?? []).flatMap(s => [s.home, s.away, s.league, s.market]),
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      // Sort
+      list.sort((a, b) => {
+        switch (state.sort) {
+          case 'oldest': return new Date(a.created_at) - new Date(b.created_at);
+          case 'stake':  return Number(b.stake) - Number(a.stake);
+          case 'potwin': return Number(b.potential_win) - Number(a.potential_win);
+          default:       return new Date(b.created_at) - new Date(a.created_at); // newest
+        }
+      });
+
+      return list;
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Card builder — builds one bet card HTML string
+     * ───────────────────────────────────────────────────────────── */
+    const selResultIcon = (sr) => {
+      if (sr === 'won')
+        return `<span class="bc-sel-result won"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>`;
+      if (sr === 'lost')
+        return `<span class="bc-sel-result lost"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg></span>`;
+      return '';
+    };
+
+    const buildCard = (bet) => {
+      const cls      = toDisplayStatus(bet.result);
+      const sels     = bet.selections ?? [];
+      const MAX_SHOW = 3;
+      const visible  = sels.slice(0, MAX_SHOW);
+      const extra    = sels.length - visible.length;
+
+      const selsHtml = visible.map(s => `
+        <div class="bc-sel">
+          <div class="bc-sel-match">
+            <div class="bc-sel-teams">${esc(s.home ?? '—')} vs ${esc(s.away ?? '—')}</div>
+            <div class="bc-sel-league">${esc(cleanLeague(s.league))}</div>
+          </div>
+          <span class="bc-sel-market">${esc(s.market ?? '—')}</span>
+          <span class="bc-sel-odd">×${Number(s.odd ?? 0).toFixed(2)}</span>
+          ${selResultIcon(s.settled_result)}
+        </div>`).join('') +
+        (extra > 0 ? `<div class="bc-more">+${extra} more selection${extra > 1 ? 's' : ''}</div>` : '');
+
+      const potVal  = bet.result === 'Won'
+        ? `<span class="bc-foot-win">₦${money(bet.actual_win || bet.potential_win)}</span>`
+        : `₦${money(bet.potential_win)}`;
+      const potLbl  = bet.result === 'Won' ? 'Won' : 'Potential Win';
+
+      return `
+        <div class="bet-card ${cls}" data-id="${bet.id}" tabindex="0" role="listitem" aria-label="Bet ${esc(bet.ref)}">
+          <div class="bc-head">
+            <div class="bc-head-left">
+              ${statusBadge(bet.result)}
+              <span class="bc-ref">${esc(bet.ref)}</span>
+              <span class="bc-sel-count">${sels.length} sel${sels.length !== 1 ? 's' : ''}</span>
+            </div>
+            <span class="bc-date">${esc(fmtShort(bet.created_at))}</span>
+          </div>
+          <div class="bc-body">${selsHtml}</div>
+          <div class="bc-foot">
+            <div class="bc-foot-item">
+              <div class="bc-foot-lbl">Stake</div>
+              <div class="bc-foot-val">₦${money(bet.stake)}</div>
+            </div>
+            <div class="bc-foot-item">
+              <div class="bc-foot-lbl">Total Odds</div>
+              <div class="bc-foot-val">×${Number(bet.total_odds).toFixed(2)}</div>
+            </div>
+            <div class="bc-foot-item">
+              <div class="bc-foot-lbl">${potLbl}</div>
+              <div class="bc-foot-val">${potVal}</div>
+            </div>
+          </div>
+        </div>`;
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Render — applies filters, builds cards, updates pagination
+     * ───────────────────────────────────────────────────────────── */
+    const render = () => {
+      const filtered = getFiltered();
+      const total    = filtered.length;
+      const pages    = Math.max(1, Math.ceil(total / PER_PAGE));
+      if (state.page > pages) state.page = 1;
+
+      const start = (state.page - 1) * PER_PAGE;
+      const slice = filtered.slice(start, start + PER_PAGE);
+
+      document.getElementById('resultCount').textContent =
+        `${total} bet${total !== 1 ? 's' : ''}` +
+        (total !== state.bets.length ? ` of ${state.bets.length}` : '');
+
+      const list = document.getElementById('betsList');
+
+      if (!slice.length) {
+        const isSearching = state.search.length > 0;
+        const hasAny      = state.bets.length > 0;
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <h3>${isSearching ? 'No matching bets' : hasAny ? 'Nothing in this tab' : 'No bets yet'}</h3>
+            <p>${isSearching
+              ? 'Try a different search term.'
+              : hasAny
+                ? 'Switch tabs to see your other bets.'
+                : 'Head to the Sports page and place your first bet.'}</p>
+            ${!hasAny ? `<a href="sports.html">Browse Sports →</a>` : ''}
+          </div>`;
+      } else {
+        list.innerHTML = slice.map(buildCard).join('');
+      }
+
+      renderPagination(pages);
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Pagination builder
+     * ───────────────────────────────────────────────────────────── */
+    const renderPagination = (totalPages) => {
+      const pg = document.getElementById('pagination');
+      if (totalPages <= 1) { pg.innerHTML = ''; return; }
+
+      const pageNums = (() => {
+        if (totalPages <= 7) return Array.from({ length: totalPages }, (_,i) => i+1);
+        const arr = [1];
+        if (state.page > 3) arr.push('…');
+        for (let i = Math.max(2, state.page - 1); i <= Math.min(totalPages - 1, state.page + 1); i++) arr.push(i);
+        if (state.page < totalPages - 2) arr.push('…');
+        arr.push(totalPages);
+        return arr;
+      })();
+
+      pg.innerHTML =
+        `<button class="page-btn" id="pgPrev" ${state.page === 1 ? 'disabled' : ''} aria-label="Previous page">
+           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+         </button>` +
+        pageNums.map(p =>
+          p === '…'
+            ? `<button class="page-btn" disabled>…</button>`
+            : `<button class="page-btn${p === state.page ? ' active' : ''}" data-page="${p}">${p}</button>`
+        ).join('') +
+        `<button class="page-btn" id="pgNext" ${state.page === totalPages ? 'disabled' : ''} aria-label="Next page">
+           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+         </button>`;
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * API — load bets with async/await
+     * ───────────────────────────────────────────────────────────── */
+    const loadBets = async (withSkeleton = true) => {
+      if (withSkeleton) showSkeletons();
+
+      const ico = document.getElementById('refreshIco');
+      ico.classList.add('spinning');
+
+      try {
+        const res  = await fetch(`${API_BETS}${user.id}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Server returned an error');
+
+        state.bets = Array.isArray(data.bets) ? data.bets : [];
+        state.page = 1;
+
+        hideError();
+        updateStats();
+        updateTabCounts();
+        render();
+
+      } catch (err) {
+        console.error('[MyBets] loadBets:', err.message);
+        showError(err.message);
+        // Show empty state with retry prompt instead of skeletons
+        document.getElementById('betsList').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>
+              </svg>
+            </div>
+            <h3>Could not load bets</h3>
+            <p>Check the backend is running on port 3000.</p>
+          </div>`;
+      } finally {
+        ico.classList.remove('spinning');
+        document.getElementById('loadingShield').classList.add('hidden');
+      }
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Modal — full bet detail view
+     * ───────────────────────────────────────────────────────────── */
+    const openModal = (bet) => {
+      document.getElementById('modalRef').textContent = bet.ref;
+      document.getElementById('modalBody').innerHTML  = buildModalBody(bet);
+      document.getElementById('betModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeModal = () => {
+      document.getElementById('betModal').classList.remove('open');
+      document.body.style.overflow = '';
+    };
+
+    const buildModalBody = (bet) => {
+      const sels = bet.selections ?? [];
+
+      // Status + date header
+      const meta = `
+        <div class="modal-meta">
+          ${statusBadge(bet.result)}
+          <span class="modal-date">${esc(fmtDate(bet.created_at))}</span>
+        </div>`;
+
+      // Each selection card
+      const selsHtml = `
+        <div class="modal-section-title">Selections (${sels.length})</div>
+        ${sels.map(s => {
+          const lg = cleanLeague(s.league);
+          const sr = s.settled_result ?? null;
+          const srBadge = sr
+            ? `<span class="modal-sel-settled ${sr}">
+                 ${sr === 'won'
+                   ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Won'
+                   : '<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg> Lost'}
+               </span>`
+            : `<span class="modal-sel-settled pending">● Pending</span>`;
+
+          return `
+            <div class="modal-sel-card">
+              <div class="modal-sel-league">${esc(lg)}</div>
+              <div class="modal-sel-match">
+                ${esc(s.home ?? '—')} <span style="color:var(--muted);font-weight:400">vs</span> ${esc(s.away ?? '—')}
+              </div>
+              <div class="modal-sel-foot">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="modal-sel-market">${esc(s.market ?? '—')}</span>
+                  ${srBadge}
+                </div>
+                <span class="modal-sel-odd">×${Number(s.odd ?? 0).toFixed(2)}</span>
+              </div>
+            </div>`;
+        }).join('')}`;
+
+      // Summary grid: Stake + Total Odds
+      const summaryHtml = `
+        <div class="modal-section-title">Summary</div>
+        <div class="modal-summary-grid">
+          <div class="modal-sum-row">
+            <div class="modal-sum-lbl">Bet ID</div>
+            <div class="modal-sum-val" style="font-size:13px;letter-spacing:0;font-family:monospace">${esc(bet.ref)}</div>
+          </div>
+          <div class="modal-sum-row">
+            <div class="modal-sum-lbl">Date</div>
+            <div class="modal-sum-val" style="font-size:12px;letter-spacing:0">${fmtShort(bet.created_at)}</div>
+          </div>
+          <div class="modal-sum-row">
+            <div class="modal-sum-lbl">Stake</div>
+            <div class="modal-sum-val">₦${money(bet.stake)}</div>
+          </div>
+          <div class="modal-sum-row">
+            <div class="modal-sum-lbl">Total Odds</div>
+            <div class="modal-sum-val brand">×${Number(bet.total_odds).toFixed(2)}</div>
+          </div>
+        </div>
+        ${bet.result === 'Won'
+          ? `<div class="modal-win-banner">
+               <span class="modal-win-banner-lbl">🏆 You Won!</span>
+               <span class="modal-win-banner-val">₦${money(bet.actual_win || bet.potential_win)}</span>
+             </div>`
+          : `<div class="modal-sum-row" style="margin-top:8px">
+               <div class="modal-sum-lbl">Potential Win</div>
+               <div class="modal-sum-val ${bet.result === 'Lost' ? 'val-lost' : 'blue'}">₦${money(bet.potential_win)}</div>
+             </div>`}`;
+
+      return meta + selsHtml + summaryHtml;
+    };
+
+    /* ─────────────────────────────────────────────────────────────
+     * Event listeners
+     * ───────────────────────────────────────────────────────────── */
+
+    // Tabs
+    document.getElementById('betTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-tab]');
+      if (!tab) return;
+      state.tab  = tab.dataset.tab;
+      state.page = 1;
+      document.querySelectorAll('.bet-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === state.tab);
+      });
+      render();
+    });
+
+    // Sort dropdown
+    document.getElementById('sortSelect').addEventListener('change', function () {
+      state.sort = this.value;
+      state.page = 1;
+      render();
+    });
+
+    // Search input — debounced 220ms
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', function () {
+      state.search = this.value.trim();
+      document.getElementById('searchClear').classList.toggle('visible', state.search.length > 0);
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.page = 1; render(); }, 220);
+    });
+
+    // Search clear button
+    document.getElementById('searchClear').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      state.search = '';
+      document.getElementById('searchClear').classList.remove('visible');
+      state.page = 1;
+      render();
+    });
+
+    // Pagination clicks (delegated)
+    document.getElementById('pagination').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-page]');
+      if (btn) { state.page = Number(btn.dataset.page); render(); window.scrollTo(0, 0); return; }
+      if (e.target.closest('#pgPrev')) { state.page--; render(); window.scrollTo(0, 0); }
+      if (e.target.closest('#pgNext')) { state.page++; render(); window.scrollTo(0, 0); }
+    });
+
+    // Bet card click → open modal
+    document.getElementById('betsList').addEventListener('click', (e) => {
+      const card = e.target.closest('.bet-card');
+      if (!card) return;
+      const bet = state.bets.find(b => b.id === Number(card.dataset.id));
+      if (bet) openModal(bet);
+    });
+    document.getElementById('betsList').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.bet-card');
+        if (card) { e.preventDefault(); card.click(); }
+      }
+    });
+
+    // Modal close
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('betModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('betModal')) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Refresh button (topbar)
+    document.getElementById('refreshBtn').addEventListener('click', () => loadBets(false));
+
+    // Error retry button
+    document.getElementById('retryBtn').addEventListener('click', () => loadBets(true));
+
+    // Logout
+    document.getElementById('sidebarLogout').addEventListener('click', () => {
+      ['user','betproUser','betproLoggedIn','loggedIn','token','authToken','username','balance']
+        .forEach(k => localStorage.removeItem(k));
+      window.location.href = 'login.html';
+    });
+
+    // Mobile hamburger menu
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      const sb = document.querySelector('.sidebar');
+      if (sb) sb.style.display = sb.style.display === 'flex' ? '' : 'flex';
+    });
+
+    /* ─────────────────────────────────────────────────────────────
+     * Notifications — load + render + mark-read
+     * ───────────────────────────────────────────────────────────── */
+    const API_NOTIF = 'http://127.0.0.1:3000/api/notifications';
+
+    const fmtRelTime = (d) => {
+      const diff = Date.now() - new Date(d).getTime();
+      const m = Math.floor(diff / 60000);
+      if (m < 1)  return 'Just now';
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      return new Date(d).toLocaleDateString('en-NG', { day:'numeric', month:'short' });
+    };
+
+    const notifIcon = (type) => {
+      if (type === 'bet_won')  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 13 4 4L19 7"/></svg>`;
+      if (type === 'bet_lost') return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>`;
+    };
+
+    const notifClass = (type) => type === 'bet_won' ? 'won' : type === 'bet_lost' ? 'lost' : 'info';
+
+    let notifData = [];
+    let notifPanelOpen = false;
+
+    const renderNotifPanel = () => {
+      const unread = notifData.filter(n => !n.is_read);
+      const badge  = document.getElementById('notifBadge');
+      if (unread.length > 0) {
+        badge.textContent = unread.length > 9 ? '9+' : unread.length;
+        badge.classList.add('visible');
+      } else {
+        badge.classList.remove('visible');
+      }
+
+      const panel = document.getElementById('notifPanel');
+      const list  = document.getElementById('notifList');
+
+      if (!notifPanelOpen) { panel.classList.remove('visible'); return; }
+      panel.classList.add('visible');
+
+      if (!notifData.length) {
+        list.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No notifications yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = notifData.slice(0, 10).map(n => `
+        <div class="notif-item ${notifClass(n.type)}">
+          <div class="notif-ico">${notifIcon(n.type)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="notif-msg">${esc(n.message)}</div>
+            <div class="notif-time">${fmtRelTime(n.created_at)}</div>
+          </div>
+          ${!n.is_read ? '<div class="notif-new-dot"></div>' : ''}
+        </div>`).join('');
+    };
+
+    const loadNotifications = async () => {
+      try {
+        const res  = await fetch(`${API_NOTIF}/user/${user.id}`);
+        const data = await res.json();
+        if (data.success) {
+          notifData = data.notifications || [];
+          renderNotifPanel();
+        }
+      } catch (_) {}
+    };
+
+    const markAllRead = async () => {
+      try {
+        await fetch(`${API_NOTIF}/read-all`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: user.id }),
+        });
+        notifData = notifData.map(n => ({ ...n, is_read: true }));
+        renderNotifPanel();
+      } catch (_) {}
+    };
+
+    document.getElementById('notifBellBtn').addEventListener('click', () => {
+      notifPanelOpen = !notifPanelOpen;
+      renderNotifPanel();
+    });
+
+    document.getElementById('markAllReadBtn').addEventListener('click', markAllRead);
+
+    /* ─────────────────────────────────────────────────────────────
+     * BroadcastChannel — auto-refresh when a bet is placed in
+     * another tab (e.g. the sports page) without a page reload.
+     * Also handles SETTLEMENT events from admin panel.
+     * ───────────────────────────────────────────────────────────── */
+    try {
+      const bc = new BroadcastChannel('betpro_channel');
+      bc.onmessage = (e) => {
+        if (e.data?.type === 'BET_PLACED') {
+          // Small delay so the DB has committed the new bet
+          setTimeout(() => loadBets(false), 600);
+        }
+        if (e.data?.type === 'SETTLEMENT') {
+          // Refresh bets + balance + notifications after admin settles a match
+          setTimeout(async () => {
+            await loadBets(false);
+            await refreshUserBalance();
+            await loadNotifications();
+          }, 800);
+        }
+      };
+    } catch (_) {
+      // BroadcastChannel not supported — graceful no-op
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+     * Boot
+     * ───────────────────────────────────────────────────────────── */
+    loadBets(true);
+    refreshUserBalance();
+    loadNotifications();
+
+  })();
+  </script>
+</body>
+</html>

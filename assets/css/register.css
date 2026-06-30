@@ -1,0 +1,180 @@
+/* ── Password toggle ──────────────────────────────────── */
+.field-pw {
+  position: relative;
+}
+.field-pw input {
+  padding-right: 46px;
+}
+.pw-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  width: 20px;
+  height: 20px;
+  transition: color .15s;
+}
+.pw-toggle:hover { color: var(--text); }
+
+/* ── Spinner ──────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(10,15,7,.3);
+  border-top-color: #0a0f07;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Button states ────────────────────────────────────── */
+.auth-button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Shake animation ──────────────────────────────────── */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%,60%  { transform: translateX(-6px); }
+  40%,80%  { transform: translateX(6px); }
+}
+.shake { animation: shake .35s ease; }
+
+/* ── Password strength bar ────────────────────────────── */
+.strength-wrap {
+  margin-top: 8px;
+}
+.strength-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+.strength-bar span {
+  height: 3px;
+  flex: 1;
+  border-radius: 3px;
+  background: rgba(255,255,255,.08);
+  transition: background .25s;
+}
+.strength-bar.s1 span:nth-child(1)    { background: #ff5e5e; }
+.strength-bar.s2 span:nth-child(-n+2) { background: #ffaa30; }
+.strength-bar.s3 span:nth-child(-n+3) { background: #f3e829; }
+.strength-bar.s4 span:nth-child(-n+4) { background: #b8f31d; }
+.strength-label {
+  font-size: 10px;
+  color: var(--muted);
+  transition: color .2s;
+}
+.strength-bar.s1 + .strength-label { color: #ff5e5e; }
+.strength-bar.s2 + .strength-label { color: #ffaa30; }
+.strength-bar.s3 + .strength-label { color: #f3e829; }
+.strength-bar.s4 + .strength-label { color: #b8f31d; }
+
+/* ── Field validation states ──────────────────────────── */
+.field input.invalid {
+  border-color: rgba(255,80,100,.55);
+  box-shadow: 0 0 0 3px rgba(255,80,100,.06);
+}
+.field input.valid {
+  border-color: rgba(184,243,29,.4);
+  box-shadow: 0 0 0 3px rgba(184,243,29,.06);
+}
+.field-hint {
+  font-size: 10px;
+  margin-top: 5px;
+  min-height: 14px;
+  color: transparent;
+  transition: color .15s;
+}
+.field-hint.err { color: #ff7385; }
+.field-hint.ok  { color: rgba(184,243,29,.7); }
+
+/* ── Success banner ───────────────────────────────────── */
+.success-banner {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: rgba(184,243,29,.07);
+  border: 1px solid rgba(184,243,29,.28);
+  border-radius: 12px;
+}
+.success-banner.visible { display: flex; }
+
+.success-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 700;
+}
+.success-top svg { flex-shrink: 0; }
+
+.redirect-note {
+  margin-top: 5px;
+  padding-left: 29px;
+  font-size: 10px;
+  color: rgba(184,243,29,.6);
+  font-weight: 500;
+}
+
+.redirect-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(255,255,255,.06);
+  border-radius: 3px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.redirect-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--brand);
+  border-radius: 3px;
+  transition: width 2s linear;
+}
+
+/* ── Terms row ────────────────────────────────────────── */
+.terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 4px 0 16px;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.terms-row input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--brand);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.terms-row a { color: var(--brand); font-weight: 700; }
+
+/* ── Divider ──────────────────────────────────────────── */
+.form-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 16px;
+  color: rgba(255,255,255,.2);
+  font-size: 10px;
+}
+.form-divider::before,
+.form-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}

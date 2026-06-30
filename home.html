@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="BETPRO — Nigeria's #1 sports betting platform. Best odds on football, basketball, tennis and more. Fast withdrawals. Bet now.">
+<title>BETPRO — Nigeria's #1 Sports Betting Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ───────────────────────── RESET & BASE ──────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b12;--surface:#0d131d;--surf2:#101720;--surf3:#18253a;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+  --text:#f4f7fb;--muted:#8d9aab;--muted2:rgba(141,154,171,.55);
+  --brand:#b8f31d;--brand-d:#8fc900;--brandg:rgba(184,243,29,.1);
+  --danger:#ff5b70;--warn:#ffbd45;--success:#4ade80;--blue:#60a5fa;
+  --radius:16px;--radius-sm:10px;
+}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+svg{display:block}
+img{max-width:100%}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+
+/* ─────────────────────────── ANIMATIONS ─────────────────────────── */
+@keyframes float    {0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes floatR   {0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}
+@keyframes marquee  {from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes pulse    {0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin     {to{transform:rotate(360deg)}}
+@keyframes glow     {0%,100%{box-shadow:0 0 18px rgba(184,243,29,.18)}50%{box-shadow:0 0 42px rgba(184,243,29,.5)}}
+@keyframes shimmer  {0%{background-position:-500px 0}100%{background-position:500px 0}}
+@keyframes fadeUp   {from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes countUp  {from{opacity:0}to{opacity:1}}
+@keyframes orbFloat {0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.05)}66%{transform:translate(-20px,15px) scale(.97)}}
+@keyframes slideIn  {from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* ─────────────────────────── REVEAL ─────────────────────────────── */
+.rev      {opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.rev-l    {opacity:0;transform:translateX(-28px);transition:opacity .65s ease,transform .65s ease}
+.rev-r    {opacity:0;transform:translateX(28px);transition:opacity .65s ease,transform .65s ease}
+.rev.on,.rev-l.on,.rev-r.on{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+.d4{transition-delay:.32s}.d5{transition-delay:.40s}.d6{transition-delay:.48s}
+
+/* ─────────────────────────── UTILITIES ──────────────────────────── */
+.wrap{max-width:1260px;margin:0 auto;padding:0 24px}
+.sec{padding:96px 0}
+.sec-sm{padding:64px 0}
+.eyebrow{font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+.sec-title{font-size:clamp(26px,3.8vw,44px);font-weight:900;letter-spacing:-.8px;line-height:1.05;margin-bottom:14px}
+.sec-sub{font-size:15px;color:var(--muted);max-width:560px;line-height:1.65}
+.sec-head{margin-bottom:50px}
+.sec-head.ctr{text-align:center}.sec-head.ctr .sec-sub{margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+.pill-live{background:rgba(255,91,112,.1);border:1px solid rgba(255,91,112,.3);color:#ff8096}
+.pill-brand{background:var(--brandg);border:1px solid rgba(184,243,29,.2);color:var(--brand)}
+.pill-blue{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.25);color:var(--blue)}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-r{background:var(--danger);animation:pulse 1.3s ease infinite}
+.dot-g{background:var(--brand);animation:pulse 1.3s ease infinite}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;font-size:14px;font-weight:900;background:var(--brand);color:#060a0e;transition:.18s;box-shadow:0 6px 28px rgba(184,243,29,.2)}
+.btn-primary:hover{background:#c9ff37;transform:translateY(-2px);box-shadow:0 10px 36px rgba(184,243,29,.32)}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:12px;font-size:14px;font-weight:800;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);color:var(--text);transition:.18s}
+.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+.btn-outline{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:800;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--text);transition:.18s}
+.btn-outline:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+
+/* ═══════════════════════════ NAVBAR ═════════════════════════════== */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;height:68px;
+  display:flex;align-items:center;
+  background:rgba(7,11,18,.8);backdrop-filter:blur(22px);
+  border-bottom:1px solid rgba(255,255,255,.05);transition:background .3s;
+}
+#navbar.solid{background:rgba(7,11,18,.97)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;max-width:1260px;margin:0 auto;padding:0 24px}
+.nav-logo{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:900;letter-spacing:-.5px;flex-shrink:0}
+.nav-logo-mark{width:35px;height:35px;border-radius:10px 10px 10px 3px;background:var(--brand);display:grid;place-items:center;font-size:16px;font-weight:900;color:#060a0e;box-shadow:0 0 22px rgba(184,243,29,.22)}
+.nav-logo span{color:var(--brand)}
+.nav-links{display:flex;align-items:center;gap:2px;list-style:none}
+.nav-links a{padding:8px 13px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);transition:.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:rgba(255,255,255,.06)}
+.nav-links .live-link{color:#ff8096}
+.nav-links .live-link::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--danger);animation:pulse 1.2s ease infinite;margin-right:5px;vertical-align:middle}
+.nav-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.btn-nav-login{padding:8px 16px;border-radius:9px;font-size:13px;font-weight:800;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);transition:.18s}
+.btn-nav-login:hover{background:rgba(255,255,255,.1)}
+.btn-nav-join{padding:9px 20px;border-radius:9px;font-size:13px;font-weight:900;background:var(--brand);color:#060a0e;transition:.15s}
+.btn-nav-join:hover{background:#c9ff37;transform:translateY(-1px)}
+.hamburger{display:none;width:36px;height:36px;border-radius:8px;flex-direction:column;justify-content:center;gap:5px;background:rgba(255,255,255,.06);padding:0 8px;cursor:pointer}
+.hamburger span{height:2px;background:var(--text);border-radius:2px;transition:.28s;display:block}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{display:none;position:fixed;top:68px;left:0;right:0;z-index:190;background:rgba(7,11,18,.98);border-bottom:1px solid var(--line);padding:16px 24px 24px;backdrop-filter:blur(20px)}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;padding:13px 0;font-size:15px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
+.mobile-menu a:last-child{border-bottom:none}
+.mobile-menu a:hover{color:var(--brand)}
+.mobile-menu .mm-btns{display:flex;gap:10px;margin-top:16px}
+.mobile-menu .mm-btns a{display:inline-flex;align-items:center;justify-content:center;flex:1;padding:13px;border-radius:11px;font-weight:900;text-align:center;border:none}
+
+/* ═══════════════════════════ HERO ═══════════════════════════════== */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);padding-top:68px}
+.hero-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat 14s ease-in-out infinite}
+.orb-1{width:700px;height:700px;top:-200px;right:-100px;background:radial-gradient(ellipse,rgba(184,243,29,.09),transparent 65%);animation-delay:-3s}
+.orb-2{width:600px;height:600px;bottom:-100px;left:-80px;background:radial-gradient(ellipse,rgba(96,165,250,.07),transparent 65%);animation-delay:-7s}
+.orb-3{width:400px;height:400px;top:40%;right:30%;background:radial-gradient(ellipse,rgba(167,139,250,.05),transparent 65%);animation-delay:-11s}
+.hero-pitch{position:absolute;inset:0;opacity:.055;overflow:hidden}
+.hero-pitch svg{width:100%;height:100%;object-fit:cover}
+.hero-grid{position:absolute;inset:0;opacity:.018;background-image:linear-gradient(rgba(255,255,255,.8) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.8) 1px,transparent 1px);background-size:52px 52px}
+.hero-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 95% 90% at 50% 50%,transparent 35%,rgba(7,11,18,.82) 100%)}
+.hero-inner{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;max-width:1260px;margin:0 auto;padding:64px 24px 80px;width:100%}
+.hero-content{}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,91,112,.08);border:1px solid rgba(255,91,112,.25);font-size:10px;font-weight:900;color:#ff8096;letter-spacing:1px;text-transform:uppercase;margin-bottom:22px;animation:fadeUp .6s ease both}
+.hero-h1{font-size:clamp(36px,5.5vw,68px);font-weight:900;letter-spacing:-2px;line-height:.98;margin-bottom:20px;animation:fadeUp .6s .1s ease both}
+.hero-h1 .gr{background:linear-gradient(130deg,var(--brand),#d4ff65,#a8e800);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:var(--muted);line-height:1.65;margin-bottom:34px;max-width:470px;animation:fadeUp .6s .2s ease both}
+.hero-ctas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:38px;animation:fadeUp .6s .3s ease both}
+.hero-trust{display:flex;align-items:center;gap:20px;flex-wrap:wrap;animation:fadeUp .6s .4s ease both}
+.trust-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.trust-item svg{width:14px;height:14px;color:var(--brand)}
+.hero-visual{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;animation:fadeUp .7s .2s ease both}
+/* Main floating card */
+.fcard{background:rgba(11,17,26,.96);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px 24px;width:100%;max-width:356px;backdrop-filter:blur(24px);box-shadow:0 28px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);animation:float 6.5s ease-in-out infinite}
+.fcard-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.fcard-league{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.fcard-time{font-size:11px;font-weight:900;color:var(--danger);display:flex;align-items:center;gap:5px}
+.fcard-team{display:flex;align-items:center;gap:10px;padding:9px 0}
+.fcard-tname{flex:1;font-size:13px;font-weight:800}
+.fcard-score{font-size:20px;font-weight:900;color:var(--brand);min-width:22px;text-align:center}
+.fcard-divider{height:1px;background:var(--line);margin:2px 0 12px}
+.fcard-markets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:14px}
+.odd-btn{padding:10px 4px;border-radius:9px;text-align:center;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.07);cursor:pointer;transition:.15s}
+.odd-btn:hover{background:var(--brandg);border-color:rgba(184,243,29,.3)}
+.odd-type{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:3px}
+.odd-val{font-size:14px;font-weight:900;color:var(--brand)}
+.fcard-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line)}
+.fcard-bets{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.fcard-bets svg{width:12px;height:12px;color:var(--brand)}
+.btn-bet{padding:8px 18px;border-radius:9px;font-size:12px;font-weight:900;background:var(--brand);color:#060a0e;transition:.15s}
+.btn-bet:hover{background:#c9ff37}
+/* Mini card */
+.fcard-mini{background:rgba(11,17,26,.9);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:13px 18px;width:100%;max-width:310px;backdrop-filter:blur(20px);box-shadow:0 14px 44px rgba(0,0,0,.45);display:flex;align-items:center;gap:13px;animation:floatR 5.5s ease-in-out infinite;align-self:flex-end}
+.fcard-mini-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.fcard-mini-lbl{font-size:10px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.fcard-mini-val{font-size:13px;font-weight:900}
+.fcard-mini-chg{margin-left:auto;font-size:11px;font-weight:900;color:var(--success);display:flex;align-items:center;gap:3px}
+
+/* ═══════════════════════════ TICKER ═════════════════════════════== */
+.ticker{background:rgba(184,243,29,.07);border-top:1px solid rgba(184,243,29,.12);border-bottom:1px solid rgba(184,243,29,.1);overflow:hidden;padding:11px 0}
+.ticker-track{display:flex;white-space:nowrap;animation:marquee 30s linear infinite}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 32px;font-size:12px;font-weight:800;color:rgba(184,243,29,.88);flex-shrink:0}
+.ticker-item::after{content:'⬥';opacity:.35;margin-left:8px}
+
+/* ═══════════════════════ LIVE MATCHES ═══════════════════════════== */
+.live-sec{background:var(--bg);padding:80px 0}
+.matches-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.08) transparent}
+.matches-row::-webkit-scrollbar{height:3px}
+.matches-row::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
+.mcard{flex-shrink:0;width:288px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;transition:.22s;cursor:pointer}
+.mcard:hover{border-color:rgba(184,243,29,.22);transform:translateY(-3px);box-shadow:0 16px 42px rgba(0,0,0,.32)}
+.mcard-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mcard-league{font-size:9px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard-live{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:900;color:var(--danger);text-transform:uppercase;letter-spacing:.5px}
+.mcard-soon{font-size:9px;font-weight:800;color:var(--muted)}
+.mcard-teams{margin-bottom:12px}
+.mcard-row{display:flex;align-items:center;gap:8px;padding:5px 0}
+.mcard-flag{font-size:17px;width:24px;text-align:center;flex-shrink:0}
+.mcard-tname{flex:1;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard-sc{font-size:15px;font-weight:900;color:var(--brand);min-width:18px;text-align:center}
+.mcard-sep{height:1px;background:var(--line);margin:2px 0}
+.mcard-odds{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.modd{display:flex;flex-direction:column;align-items:center;padding:7px 3px;border-radius:8px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.07);cursor:pointer;transition:.14s;gap:2px}
+.modd:hover{background:var(--brandg);border-color:rgba(184,243,29,.28)}
+.modd-t{font-size:8px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.modd-v{font-size:13px;font-weight:900;color:var(--brand)}
+.mcard-timer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted)}
+.mcard-timer .cdown{color:var(--brand);font-weight:900;font-family:monospace;font-size:12px}
+.mcard-timer svg{width:12px;height:12px}
+.skel{pointer-events:none}
+.sk{border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.04) 75%);background-size:500px 100%;animation:shimmer 1.5s infinite}
+
+/* ═══════════════════════ POPULAR SPORTS ════════════════════════== */
+.sports-sec{background:var(--bg)}
+.sports-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.sport-pill{display:flex;flex-direction:column;align-items:center;gap:11px;padding:28px 10px 22px;background:var(--surface);border:1px solid var(--line);border-radius:15px;cursor:pointer;transition:.24s;text-decoration:none;text-align:center}
+.sport-pill:hover{background:linear-gradient(155deg,rgba(184,243,29,.07),var(--surface));border-color:rgba(184,243,29,.24);transform:translateY(-4px);box-shadow:0 20px 52px rgba(0,0,0,.3)}
+.sport-ico{font-size:34px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.sport-name{font-size:12px;font-weight:800}
+.sport-cnt{font-size:10px;color:var(--muted);font-weight:600}
+.sport-hot{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:9px;font-weight:900;background:rgba(255,91,112,.12);border:1px solid rgba(255,91,112,.22);color:#ff8096;letter-spacing:.4px;text-transform:uppercase}
+
+/* ═══════════════════════ PROMOTIONS ════════════════════════════== */
+.promos-sec{background:linear-gradient(180deg,var(--bg) 0%,var(--surf2) 50%,var(--bg) 100%)}
+.promos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.pcard{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 22px 22px;transition:.24s;cursor:pointer}
+.pcard::before{content:'';position:absolute;inset:0;background:var(--pg);opacity:0;transition:.3s}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.pcard:hover::before{opacity:1}
+.pcard-gold  {--pg:linear-gradient(140deg,rgba(255,189,69,.07),transparent)}
+.pcard-green {--pg:linear-gradient(140deg,rgba(184,243,29,.06),transparent)}
+.pcard-blue  {--pg:linear-gradient(140deg,rgba(96,165,250,.06),transparent)}
+.pcard-purple{--pg:linear-gradient(140deg,rgba(167,139,250,.06),transparent)}
+.pcard-icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;margin-bottom:16px;position:relative;z-index:1}
+.pi-gold  {background:rgba(255,189,69,.12)}.pi-green{background:var(--brandg)}.pi-blue{background:rgba(96,165,250,.1)}.pi-purple{background:rgba(167,139,250,.1)}
+.ptag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:9px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;margin-bottom:8px;position:relative;z-index:1}
+.ptag-gold  {background:rgba(255,189,69,.12);border:1px solid rgba(255,189,69,.22);color:var(--warn)}
+.ptag-green {background:var(--brandg);border:1px solid rgba(184,243,29,.18);color:var(--brand)}
+.ptag-blue  {background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.2);color:var(--blue)}
+.ptag-purple{background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);color:#a78bfa}
+.pcard-title{font-size:16px;font-weight:900;margin-bottom:4px;letter-spacing:-.2px;position:relative;z-index:1}
+.pcard-val  {font-size:26px;font-weight:900;letter-spacing:-.8px;margin-bottom:7px;position:relative;z-index:1}
+.pcard-desc {font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:18px;position:relative;z-index:1}
+.btn-claim{display:inline-flex;align-items:center;gap:5px;padding:9px 16px;border-radius:9px;font-size:12px;font-weight:900;transition:.15s;position:relative;z-index:1}
+.btn-claim:hover{filter:brightness(1.15)}
+.bc-gold  {background:rgba(255,189,69,.12);border:1px solid rgba(255,189,69,.22);color:var(--warn)}
+.bc-green {background:var(--brandg);border:1px solid rgba(184,243,29,.2);color:var(--brand)}
+.bc-blue  {background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.2);color:var(--blue)}
+.bc-purple{background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);color:#a78bfa}
+
+/* ═══════════════════════ STATISTICS ════════════════════════════== */
+.stats-sec{position:relative;overflow:hidden;background:var(--surf2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats-sec::before{content:'';position:absolute;width:700px;height:700px;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(184,243,29,.06),transparent 65%);pointer-events:none}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:var(--radius);overflow:hidden;position:relative;z-index:1}
+.stat-box{background:var(--surf2);padding:48px 24px;text-align:center;transition:background .2s}
+.stat-box:hover{background:rgba(184,243,29,.025)}
+.stat-num{font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-1.5px;color:var(--brand);display:block;line-height:1;margin-bottom:10px}
+.stat-lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+
+/* ═══════════════════════ WHY BETPRO ════════════════════════════== */
+.why-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.why-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 20px;text-align:center;transition:.24s}
+.why-card:hover{border-color:rgba(184,243,29,.2);transform:translateY(-3px);box-shadow:0 16px 42px rgba(0,0,0,.24)}
+.why-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;margin:0 auto 16px;background:var(--brandg);color:var(--brand);transition:.24s}
+.why-card:hover .why-icon{animation:glow .7s ease}
+.why-icon svg{width:25px;height:25px}
+.why-title{font-size:14px;font-weight:900;margin-bottom:7px;letter-spacing:-.2px}
+.why-desc{font-size:12px;color:var(--muted);line-height:1.65}
+
+/* ═══════════════════════ REVIEWS ═══════════════════════════════== */
+.reviews-sec{background:var(--surf2);border-top:1px solid var(--line)}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;transition:.2s}
+.rcard:hover{border-color:rgba(184,243,29,.14);transform:translateY(-2px)}
+.rcard-stars{display:flex;gap:3px;margin-bottom:13px}
+.rcard-stars svg{width:15px;height:15px;fill:var(--warn)}
+.rcard-text{font-size:14px;line-height:1.7;color:rgba(244,247,251,.82);margin-bottom:18px;font-style:italic}
+.rcard-author{display:flex;align-items:center;gap:11px}
+.rcard-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;flex-shrink:0;background:var(--brandg);color:var(--brand)}
+.rcard-name{font-size:13px;font-weight:800}
+.rcard-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.rcard-badge{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:var(--success)}
+.rcard-badge svg{width:12px;height:12px}
+.rating-overview{display:flex;align-items:center;justify-content:center;gap:32px;padding:32px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:30px}
+.rating-big{text-align:center}
+.rating-num{font-size:64px;font-weight:900;color:var(--brand);line-height:1;letter-spacing:-2px}
+.rating-stars{display:flex;gap:4px;justify-content:center;margin:6px 0 4px}
+.rating-stars svg{width:20px;height:20px;fill:var(--warn)}
+.rating-cnt{font-size:12px;color:var(--muted);font-weight:700}
+.rating-bars{flex:1;max-width:300px;display:flex;flex-direction:column;gap:8px}
+.rbar-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.rbar-lbl{width:40px;text-align:right;font-weight:700;flex-shrink:0}
+.rbar-track{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:3px;background:var(--brand);transition:width .6s ease}
+.rbar-cnt{width:30px;font-weight:700;color:var(--text);font-size:11px}
+
+/* ═══════════════════════ FAQ ═══════════════════════════════════== */
+.faq-list{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+.faq-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .2s}
+.faq-item.open{border-color:rgba(184,243,29,.2)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 22px;cursor:pointer;user-select:none;font-size:14px;font-weight:800;transition:color .2s}
+.faq-q:hover,.faq-item.open .faq-q{color:var(--brand)}
+.faq-arr{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;background:rgba(255,255,255,.05);color:var(--muted);transition:transform .3s,background .2s,color .2s}
+.faq-arr svg{width:14px;height:14px}
+.faq-item.open .faq-arr{transform:rotate(45deg);background:var(--brandg);color:var(--brand)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease;padding:0 22px;font-size:13px;color:var(--muted);line-height:1.75}
+.faq-item.open .faq-a{max-height:220px;padding:0 22px 20px}
+
+/* ═══════════════════════ FOOTER ════════════════════════════════== */
+footer{background:var(--surf2);border-top:1px solid var(--line);padding:64px 0 0}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:40px;padding-bottom:48px;border-bottom:1px solid var(--line)}
+.footer-logo{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;letter-spacing:-.5px;margin-bottom:13px}
+.footer-logo-mark{width:32px;height:32px;border-radius:9px 9px 9px 2px;background:var(--brand);display:grid;place-items:center;font-size:15px;font-weight:900;color:#060a0e}
+.footer-logo span{color:var(--brand)}
+.footer-tag{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px;max-width:260px}
+.footer-social{display:flex;gap:9px}
+.soc-btn{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);transition:.18s}
+.soc-btn:hover{background:rgba(255,255,255,.1);color:var(--brand);border-color:rgba(184,243,29,.2)}
+.soc-btn svg{width:16px;height:16px}
+.footer-col-title{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:16px}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-links a{font-size:13px;color:rgba(141,154,171,.75);font-weight:500;transition:color .15s}
+.footer-links a:hover{color:var(--brand)}
+.footer-rg{padding:16px 20px;margin:20px 0;background:rgba(255,189,69,.05);border:1px solid rgba(255,189,69,.1);border-radius:12px;font-size:11px;color:rgba(141,154,171,.65);line-height:1.7;display:flex;align-items:flex-start;gap:11px}
+.footer-rg svg{width:17px;height:17px;color:var(--warn);flex-shrink:0;margin-top:1px}
+.footer-rg strong{color:var(--warn)}
+.footer-bottom{padding:20px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.footer-copy{font-size:12px;color:var(--muted)}
+.footer-legal{display:flex;gap:18px;flex-wrap:wrap}
+.footer-legal a{font-size:12px;color:rgba(141,154,171,.55);transition:color .15s}
+.footer-legal a:hover{color:var(--brand)}
+
+/* ═══════════════════ RESPONSIVE ════════════════════════════════== */
+@media(max-width:1100px){
+  .sports-grid{grid-template-columns:repeat(3,1fr)}
+  .why-grid{grid-template-columns:repeat(3,1fr)}
+  .promos-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr;row-gap:30px}
+  .footer-grid>:first-child{grid-column:1/-1}
+}
+@media(max-width:880px){
+  .hero-inner{grid-template-columns:1fr}
+  .hero-visual{display:none}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .reviews-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .rating-overview{flex-direction:column;gap:20px;text-align:center}
+  .rating-bars{max-width:100%}
+}
+@media(max-width:640px){
+  .sports-grid{grid-template-columns:repeat(2,1fr)}
+  .promos-grid{grid-template-columns:1fr}
+  .why-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-ctas{flex-direction:column;align-items:flex-start}
+  .btn-primary,.btn-ghost{width:100%;justify-content:center}
+  .sec{padding:64px 0}
+  .footer-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .why-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="home.html" class="nav-logo">
+      <div class="nav-logo-mark">B</div>
+      BET<span>PRO</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="sports.html">Sports</a></li>
+      <li><a href="football.html" class="active">Football</a></li>
+      <li><a href="live-match.html" class="live-link">Live</a></li>
+      <li><a href="promotions.html">Promotions</a></li>
+      <li><a href="virtual.html">Virtuals</a></li>
+      <li><a href="support.html">Support</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="login.html" class="btn-nav-login" id="navLoginBtn">Log In</a>
+      <a href="register.html" class="btn-nav-join" id="navJoinBtn">Join Now</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="sports.html">⚽ Sports</a>
+  <a href="live-match.html">🔴 Live Betting</a>
+  <a href="promotions.html">🎁 Promotions</a>
+  <a href="virtual.html">🎮 Virtuals</a>
+  <a href="responsible-gambling.html">🛡 Responsible Gambling</a>
+  <a href="support.html">💬 Support</a>
+  <div class="mm-btns">
+    <a href="login.html" class="btn-ghost" id="mmLoginBtn">Log In</a>
+    <a href="register.html" class="btn-primary" id="mmJoinBtn">Join Now</a>
+  </div>
+</div>
+
+<!-- ═══════════════════ HERO ══════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="hero-pitch" aria-hidden="true">
+      <svg viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect x="70" y="50" width="1260" height="600" fill="none" stroke="white" stroke-width="2.5"/>
+        <line x1="700" y1="50" x2="700" y2="650" stroke="white" stroke-width="2.5"/>
+        <circle cx="700" cy="350" r="108" fill="none" stroke="white" stroke-width="2.5"/>
+        <circle cx="700" cy="350" r="6" fill="white"/>
+        <rect x="70" y="193" width="192" height="314" fill="none" stroke="white" stroke-width="2"/>
+        <rect x="70" y="255" width="64" height="190" fill="none" stroke="white" stroke-width="1.5"/>
+        <rect x="1138" y="193" width="192" height="314" fill="none" stroke="white" stroke-width="2"/>
+        <rect x="1266" y="255" width="64" height="190" fill="none" stroke="white" stroke-width="1.5"/>
+        <circle cx="182" cy="350" r="5" fill="white"/>
+        <circle cx="1218" cy="350" r="5" fill="white"/>
+        <path d="M 262 279 A 108 108 0 0 1 262 421" fill="none" stroke="white" stroke-width="2"/>
+        <path d="M 1138 279 A 108 108 0 0 0 1138 421" fill="none" stroke="white" stroke-width="2"/>
+        <path d="M 70 75 A 25 25 0 0 1 95 50" fill="none" stroke="white" stroke-width="2"/>
+        <path d="M 1330 75 A 25 25 0 0 0 1305 50" fill="none" stroke="white" stroke-width="2"/>
+        <path d="M 70 625 A 25 25 0 0 0 95 650" fill="none" stroke="white" stroke-width="2"/>
+        <path d="M 1330 625 A 25 25 0 0 1 1305 650" fill="none" stroke="white" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="hero-grid"></div>
+    <div class="hero-vignette"></div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="dot dot-r"></div>
+        Live now &nbsp;·&nbsp; 2,847 active bets
+      </div>
+      <h1 class="hero-h1">Your Winning<br><span class="gr">Move Starts</span><br>Here</h1>
+      <p class="hero-sub">Nigeria's #1 sports betting platform. Bet on 30+ sports with the best odds, instant payouts, and 24/7 customer support.</p>
+      <div class="hero-ctas">
+        <a href="register.html" class="btn-primary hero-join-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Get Started Free
+        </a>
+        <a href="login.html" class="btn-ghost hero-login-btn">
+          Log In
+        </a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Licensed & Secure
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Instant Payouts
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+          24/7 Support
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <!-- Main floating match card -->
+      <div class="fcard">
+        <div class="fcard-hdr">
+          <span class="fcard-league">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</span>
+          <span class="fcard-time"><div class="dot dot-r"></div>LIVE 67'</span>
+        </div>
+        <div class="fcard-team">
+          <span style="font-size:20px">🔵</span>
+          <span class="fcard-tname">Manchester City</span>
+          <span class="fcard-score">2</span>
+        </div>
+        <div class="fcard-divider"></div>
+        <div class="fcard-team">
+          <span style="font-size:20px">🔴</span>
+          <span class="fcard-tname">Arsenal</span>
+          <span class="fcard-score">1</span>
+        </div>
+        <div class="fcard-markets">
+          <div class="odd-btn"><span class="odd-type">1</span><span class="odd-val">1.72</span></div>
+          <div class="odd-btn"><span class="odd-type">X</span><span class="odd-val">3.85</span></div>
+          <div class="odd-btn"><span class="odd-type">2</span><span class="odd-val">4.40</span></div>
+        </div>
+        <div class="fcard-foot">
+          <div class="fcard-bets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            14,820 bets on this match
+          </div>
+          <a href="football.html" class="btn-bet">Bet Now</a>
+        </div>
+      </div>
+      <!-- Mini stats card -->
+      <div class="fcard-mini">
+        <div class="fcard-mini-icon" style="background:rgba(184,243,29,.1)">🏆</div>
+        <div>
+          <div class="fcard-mini-lbl">Today's Winners</div>
+          <div class="fcard-mini-val">8,421 players</div>
+        </div>
+        <div class="fcard-mini-chg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><path d="m18 15-6-6-6 6"/></svg>
+          +12%
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TICKER ════════════════════════ -->
+<div class="ticker">
+  <div class="ticker-track" id="tickerTrack">
+    <span class="ticker-item">⚽ Man City vs Arsenal — Live Now</span>
+    <span class="ticker-item">🏀 NBA: Lakers vs Warriors — 2.10 / 1.75</span>
+    <span class="ticker-item">🎾 Wimbledon Final — Djokovic 1.55</span>
+    <span class="ticker-item">🏆 Champions League — 48 matches this week</span>
+    <span class="ticker-item">💸 ₦50,000 Welcome Bonus — Join Today</span>
+    <span class="ticker-item">⚡ Instant Withdrawals — No Delays</span>
+    <span class="ticker-item">🏈 NFL Season — Best Odds Guaranteed</span>
+    <span class="ticker-item">🥊 Tyson vs Fury — Pre-Match Specials</span>
+    <!-- duplicated for seamless loop -->
+    <span class="ticker-item">⚽ Man City vs Arsenal — Live Now</span>
+    <span class="ticker-item">🏀 NBA: Lakers vs Warriors — 2.10 / 1.75</span>
+    <span class="ticker-item">🎾 Wimbledon Final — Djokovic 1.55</span>
+    <span class="ticker-item">🏆 Champions League — 48 matches this week</span>
+    <span class="ticker-item">💸 ₦50,000 Welcome Bonus — Join Today</span>
+    <span class="ticker-item">⚡ Instant Withdrawals — No Delays</span>
+    <span class="ticker-item">🏈 NFL Season — Best Odds Guaranteed</span>
+    <span class="ticker-item">🥊 Tyson vs Fury — Pre-Match Specials</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ LIVE MATCHES ══════════════════ -->
+<section class="live-sec">
+  <div class="wrap">
+    <div class="sec-head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap">
+      <div>
+        <div class="eyebrow rev">Featured Matches</div>
+        <h2 class="sec-title rev d1">Live &amp; Upcoming <span style="color:var(--brand)">Odds</span></h2>
+      </div>
+      <a href="sports.html" class="btn-outline rev d2">
+        View All Matches
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="matches-row" id="matchesRow">
+      <!-- skeleton cards -->
+      <div class="mcard skel" style="min-height:195px">
+        <div class="sk" style="height:10px;width:70%;margin-bottom:12px;border-radius:5px"></div>
+        <div class="sk" style="height:14px;width:85%;margin-bottom:8px;border-radius:5px"></div>
+        <div class="sk" style="height:14px;width:75%;margin-bottom:16px;border-radius:5px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+        </div>
+      </div>
+      <div class="mcard skel" style="min-height:195px">
+        <div class="sk" style="height:10px;width:60%;margin-bottom:12px;border-radius:5px"></div>
+        <div class="sk" style="height:14px;width:90%;margin-bottom:8px;border-radius:5px"></div>
+        <div class="sk" style="height:14px;width:65%;margin-bottom:16px;border-radius:5px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+        </div>
+      </div>
+      <div class="mcard skel" style="min-height:195px">
+        <div class="sk" style="height:10px;width:75%;margin-bottom:12px;border-radius:5px"></div>
+        <div class="sk" style="height:14px;width:80%;margin-bottom:8px;border-radius:5px"></div>
+        <div class="sk" style="height:14px;width:70%;margin-bottom:16px;border-radius:5px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+          <div class="sk" style="height:42px;border-radius:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ POPULAR SPORTS ═══════════════ -->
+<section class="sec sports-sec">
+  <div class="wrap">
+    <div class="sec-head ctr rev">
+      <div class="eyebrow">Sports</div>
+      <h2 class="sec-title">Bet on Your <span style="color:var(--brand)">Favourite Sport</span></h2>
+      <p class="sec-sub">From the Premier League to the NBA, we cover every major sport with competitive odds and deep markets.</p>
+    </div>
+    <div class="sports-grid">
+      <a href="football.html" class="sport-pill rev d1">
+        <div class="sport-ico">⚽</div>
+        <div class="sport-name">Football</div>
+        <div class="sport-cnt">850+ matches</div>
+        <div class="sport-hot">HOT</div>
+      </a>
+      <a href="basketball.html" class="sport-pill rev d2">
+        <div class="sport-ico">🏀</div>
+        <div class="sport-name">Basketball</div>
+        <div class="sport-cnt">120+ matches</div>
+      </a>
+      <a href="tennis.html" class="sport-pill rev d3">
+        <div class="sport-ico">🎾</div>
+        <div class="sport-name">Tennis</div>
+        <div class="sport-cnt">200+ matches</div>
+      </a>
+      <a href="efootball.html" class="sport-pill rev d4">
+        <div class="sport-ico">🎮</div>
+        <div class="sport-name">eSports</div>
+        <div class="sport-cnt">45+ events</div>
+        <div class="sport-hot">NEW</div>
+      </a>
+      <a href="sports.html" class="sport-pill rev d5">
+        <div class="sport-ico">🥊</div>
+        <div class="sport-name">MMA &amp; Boxing</div>
+        <div class="sport-cnt">30+ events</div>
+      </a>
+      <a href="sports.html" class="sport-pill rev d6">
+        <div class="sport-ico">🏈</div>
+        <div class="sport-name">American Football</div>
+        <div class="sport-cnt">60+ matches</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ PROMOTIONS ════════════════════ -->
+<section class="sec promos-sec">
+  <div class="wrap">
+    <div class="sec-head ctr rev">
+      <div class="eyebrow">Promotions</div>
+      <h2 class="sec-title">Bonuses Built to <span style="color:var(--brand)">Win Big</span></h2>
+      <p class="sec-sub">New player offers, weekly rewards, and loyalty bonuses — BETPRO has the best deals in Nigeria.</p>
+    </div>
+    <div class="promos-grid">
+      <div class="pcard pcard-gold rev d1">
+        <div class="pcard-icon pi-gold">🎁</div>
+        <div class="ptag ptag-gold">New Players</div>
+        <div class="pcard-title">Welcome Bonus</div>
+        <div class="pcard-val" style="color:var(--warn)">100% up to ₦50K</div>
+        <div class="pcard-desc">Double your first deposit up to ₦50,000. Minimum deposit ₦1,000. Wager 5x on odds ≥1.5.</div>
+        <a href="register.html" class="btn-claim bc-gold">
+          Claim Bonus
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="pcard pcard-green rev d2">
+        <div class="pcard-icon pi-green">⚡</div>
+        <div class="ptag ptag-green">Accumulator</div>
+        <div class="pcard-title">Acca Boost</div>
+        <div class="pcard-val" style="color:var(--brand)">Up to 150% Boost</div>
+        <div class="pcard-desc">Add 5+ selections to your acca and get an automatic boost on your winnings — no code needed.</div>
+        <a href="promotions.html" class="btn-claim bc-green">
+          Learn More
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="pcard pcard-blue rev d3">
+        <div class="pcard-icon pi-blue">💰</div>
+        <div class="ptag ptag-blue">Weekly</div>
+        <div class="pcard-title">Cashback Friday</div>
+        <div class="pcard-val" style="color:var(--blue)">10% Cashback</div>
+        <div class="pcard-desc">Lost this week? Get 10% of your net losses back every Friday, up to ₦25,000. Automatically credited.</div>
+        <a href="promotions.html" class="btn-claim bc-blue">
+          Get Cashback
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="pcard pcard-purple rev d4">
+        <div class="pcard-icon pi-purple">🎰</div>
+        <div class="ptag ptag-purple">Free Bets</div>
+        <div class="pcard-title">Refer &amp; Earn</div>
+        <div class="pcard-val" style="color:#a78bfa">₦2,000 Free Bet</div>
+        <div class="pcard-desc">Refer a friend and earn ₦2,000 in free bets when they place their first bet. No limit on referrals.</div>
+        <a href="promotions.html" class="btn-claim bc-purple">
+          Refer Now
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ STATISTICS ════════════════════ -->
+<section class="sec-sm stats-sec">
+  <div class="wrap">
+    <div class="sec-head ctr rev" style="margin-bottom:36px">
+      <div class="eyebrow">By The Numbers</div>
+      <h2 class="sec-title">Trusted by <span style="color:var(--brand)">Hundreds of Thousands</span></h2>
+    </div>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-box">
+        <span class="stat-num" data-target="52000" data-prefix="" data-suffix="+">0</span>
+        <span class="stat-lbl">Registered Users</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" data-target="1200000" data-prefix="" data-suffix="+">0</span>
+        <span class="stat-lbl">Bets Placed</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" data-target="8400" data-prefix="" data-suffix="/day">0</span>
+        <span class="stat-lbl">Daily Winners</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" data-target="2800000000" data-prefix="₦" data-suffix="+">0</span>
+        <span class="stat-lbl">Total Paid Out</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ WHY BETPRO ════════════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head ctr rev">
+      <div class="eyebrow">Why Choose Us</div>
+      <h2 class="sec-title">Built for <span style="color:var(--brand)">Serious Bettors</span></h2>
+      <p class="sec-sub">Every feature is designed to give you the fastest, safest, and most rewarding betting experience.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card rev d1">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="why-title">Fast Withdrawals</div>
+        <div class="why-desc">Cash out your winnings in under 5 minutes. Bank transfers, Opay, Palmpay — all supported.</div>
+      </div>
+      <div class="why-card rev d2">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="why-title">Secure Payments</div>
+        <div class="why-desc">256-bit SSL encryption, licensed by the Nigerian Lottery Regulatory Commission (NLRC).</div>
+      </div>
+      <div class="why-card rev d3">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+        </div>
+        <div class="why-title">Live Betting</div>
+        <div class="why-desc">Bet on matches while they're happening with real-time odds updates and live streaming.</div>
+      </div>
+      <div class="why-card rev d4">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+        </div>
+        <div class="why-title">Mobile Friendly</div>
+        <div class="why-desc">Fully optimised for mobile. Bet on any device without downloading an app.</div>
+      </div>
+      <div class="why-card rev d5">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="why-title">24/7 Support</div>
+        <div class="why-desc">Our dedicated support team is available around the clock via live chat, email, and phone.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ REVIEWS ═══════════════════════ -->
+<section class="sec reviews-sec">
+  <div class="wrap">
+    <div class="sec-head ctr rev">
+      <div class="eyebrow">Customer Reviews</div>
+      <h2 class="sec-title">What Our <span style="color:var(--brand)">Players Say</span></h2>
+    </div>
+    <div class="rating-overview rev">
+      <div class="rating-big">
+        <div class="rating-num">4.8</div>
+        <div class="rating-stars">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="rating-cnt">Based on 12,840 reviews</div>
+      </div>
+      <div class="rating-bars">
+        <div class="rbar-row"><span class="rbar-lbl">5★</span><div class="rbar-track"><div class="rbar-fill" style="width:72%"></div></div><span class="rbar-cnt">72%</span></div>
+        <div class="rbar-row"><span class="rbar-lbl">4★</span><div class="rbar-track"><div class="rbar-fill" style="width:18%"></div></div><span class="rbar-cnt">18%</span></div>
+        <div class="rbar-row"><span class="rbar-lbl">3★</span><div class="rbar-track"><div class="rbar-fill" style="width:6%"></div></div><span class="rbar-cnt">6%</span></div>
+        <div class="rbar-row"><span class="rbar-lbl">2★</span><div class="rbar-track"><div class="rbar-fill" style="width:2%"></div></div><span class="rbar-cnt">2%</span></div>
+        <div class="rbar-row"><span class="rbar-lbl">1★</span><div class="rbar-track"><div class="rbar-fill" style="width:2%"></div></div><span class="rbar-cnt">2%</span></div>
+      </div>
+    </div>
+    <div class="reviews-grid">
+      <div class="rcard rev d1">
+        <div class="rcard-stars">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="rcard-text">"I've used almost every betting platform in Nigeria and BETPRO is by far the best. Withdrawals are genuinely fast — I got my money in 3 minutes. The odds on football are unbeatable too."</p>
+        <div class="rcard-author">
+          <div class="rcard-av">E</div>
+          <div>
+            <div class="rcard-name">Emeka Okafor</div>
+            <div class="rcard-meta">Lagos, Nigeria · 2 years with BETPRO</div>
+          </div>
+          <div class="rcard-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Verified
+          </div>
+        </div>
+      </div>
+      <div class="rcard rev d2">
+        <div class="rcard-stars">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="rcard-text">"The live betting feature is absolutely incredible. I love how the odds update in real-time and the interface is so clean. Won ₦180,000 on the Champions League last Tuesday — BETPRO pays every time!"</p>
+        <div class="rcard-author">
+          <div class="rcard-av">T</div>
+          <div>
+            <div class="rcard-name">Tunde Adeyemi</div>
+            <div class="rcard-meta">Abuja, Nigeria · 3 years with BETPRO</div>
+          </div>
+          <div class="rcard-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Verified
+          </div>
+        </div>
+      </div>
+      <div class="rcard rev d3">
+        <div class="rcard-stars">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" style="opacity:.3"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="rcard-text">"Customer support is top class. Had an issue with a deposit and it was resolved within 10 minutes via live chat. The accumulator bonus is also a great touch — added ₦45k to my last 6-fold win."</p>
+        <div class="rcard-author">
+          <div class="rcard-av">C</div>
+          <div>
+            <div class="rcard-name">Chioma Eze</div>
+            <div class="rcard-meta">Port Harcourt, Nigeria · 1 year with BETPRO</div>
+          </div>
+          <div class="rcard-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Verified
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FAQ ════════════════════════════ -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head ctr rev">
+      <div class="eyebrow">FAQ</div>
+      <h2 class="sec-title">Got <span style="color:var(--brand)">Questions?</span></h2>
+      <p class="sec-sub">Everything you need to know about getting started and betting on BETPRO.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item rev d1">
+        <div class="faq-q">How do I create a BETPRO account?<div class="faq-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div class="faq-a">Click "Join Now" and fill in your name, email address, phone number, and create a password. Verify your email, make your first deposit, and you're ready to bet. The whole process takes less than 2 minutes.</div>
+      </div>
+      <div class="faq-item rev d2">
+        <div class="faq-q">What payment methods are accepted?<div class="faq-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div class="faq-a">We accept bank transfers (GTBank, Access, Zenith, UBA, First Bank), mobile money (Opay, Palmpay, Kuda), and Flutterwave. All deposits are instant. Minimum deposit is ₦500.</div>
+      </div>
+      <div class="faq-item rev d3">
+        <div class="faq-q">How long do withdrawals take?<div class="faq-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div class="faq-a">Most withdrawals are processed instantly — typically within 1 to 5 minutes. In rare cases during high-volume periods, it may take up to 30 minutes. We process withdrawals 24/7 with no delays.</div>
+      </div>
+      <div class="faq-item rev d4">
+        <div class="faq-q">Is BETPRO licensed and legal in Nigeria?<div class="faq-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div class="faq-a">Yes. BETPRO is fully licensed and regulated by the Nigerian Lottery Regulatory Commission (NLRC). Your funds are held in a segregated account and are always protected.</div>
+      </div>
+      <div class="faq-item rev d5">
+        <div class="faq-q">What is the minimum bet amount?<div class="faq-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div class="faq-a">The minimum single bet is ₦100. For accumulator bets, the minimum stake is also ₦100. There is no maximum bet limit for most markets, though some high-value markets may have individual limits.</div>
+      </div>
+      <div class="faq-item rev d6">
+        <div class="faq-q">How does the Welcome Bonus work?<div class="faq-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div class="faq-a">New players get a 100% match bonus on their first deposit, up to ₦50,000. Minimum qualifying deposit is ₦1,000. The bonus must be wagered 5× on odds of 1.5 or higher before withdrawal. The bonus expires after 30 days.</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:32px" class="rev">
+      <a href="support.html" class="btn-outline">
+        View all FAQs
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ CTA BANNER ════════════════════ -->
+<section class="sec-sm" style="background:linear-gradient(135deg,rgba(184,243,29,.07),rgba(7,11,18,0));border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap" style="text-align:center">
+    <div class="rev">
+      <div class="eyebrow" style="margin-bottom:14px">Join BETPRO Today</div>
+      <h2 class="sec-title" style="margin-bottom:16px">Ready to Start <span style="color:var(--brand)">Winning?</span></h2>
+      <p class="sec-sub" style="margin:0 auto 32px;max-width:460px">Sign up in 2 minutes. Claim your ₦50,000 welcome bonus and start betting on the sports you love.</p>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
+        <a href="register.html" class="btn-primary cta-join-btn" style="font-size:15px;padding:15px 32px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Create Free Account
+        </a>
+        <a href="sports.html" class="btn-ghost" style="font-size:15px;padding:15px 26px">Browse Sports</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ════════════════════════ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo"><div class="footer-logo-mark">B</div>BET<span>PRO</span></div>
+        <p class="footer-tag">Nigeria's #1 sports betting platform. Fast, secure, and built for winners. Licensed by NLRC.</p>
+        <div class="footer-social">
+          <a href="#" class="soc-btn" aria-label="Twitter/X">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" class="soc-btn" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" class="soc-btn" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <a href="#" class="soc-btn" aria-label="Telegram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m22 2-11 11M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+          </a>
+          <a href="#" class="soc-btn" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </div>
+        <div class="footer-rg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span><strong>18+ | Gamble Responsibly.</strong> Betting can be addictive. Please play within your means. If you have a gambling problem, call the National Problem Gambling Helpline on <strong>0800 522 4700</strong> (free, 24/7). <a href="responsible-gambling.html" style="color:var(--warn);text-decoration:underline">Learn more about Responsible Gambling.</a></span>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Betting</div>
+        <ul class="footer-links">
+          <li><a href="sports.html">Sports Betting</a></li>
+          <li><a href="live-match.html">Live Betting</a></li>
+          <li><a href="virtual.html">Virtual Sports</a></li>
+          <li><a href="football.html">Football</a></li>
+          <li><a href="basketball.html">Basketball</a></li>
+          <li><a href="tennis.html">Tennis</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Account</div>
+        <ul class="footer-links">
+          <li><a href="register.html">Sign Up</a></li>
+          <li><a href="login.html">Log In</a></li>
+          <li><a href="deposit.html">Deposit</a></li>
+          <li><a href="withdraw.html">Withdraw</a></li>
+          <li><a href="my-bets.html">My Bets</a></li>
+          <li><a href="promotions.html">Promotions</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About BETPRO</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Affiliates</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Help &amp; Legal</div>
+        <ul class="footer-links">
+          <li><a href="support.html">Contact Support</a></li>
+          <li><a href="responsible-gambling.html">Responsible Gambling</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms &amp; Conditions</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">Anti-Money Laundering</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 BETPRO Nigeria Ltd. All rights reserved. Licensed by NLRC.</div>
+      <div class="footer-legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="responsible-gambling.html">Responsible Gambling</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const API = 'http://127.0.0.1:3000/api';
+
+  /* ── Auth state ── */
+  const loggedIn = localStorage.getItem('loggedIn') === 'true' || !!localStorage.getItem('betproUser');
+  if (loggedIn) {
+    document.querySelectorAll('#navLoginBtn, #mmLoginBtn').forEach(el => {
+      el.textContent = 'My Account'; el.href = 'dashboard.html';
+    });
+    document.querySelectorAll('#navJoinBtn, #mmJoinBtn').forEach(el => {
+      el.textContent = 'Dashboard'; el.href = 'dashboard.html';
+      el.className = el.className.replace('btn-nav-join','btn-nav-join');
+    });
+    document.querySelectorAll('.hero-join-btn,.cta-join-btn').forEach(el => {
+      el.textContent = 'Go to Dashboard'; el.href = 'dashboard.html';
+      const svg = el.querySelector('svg'); if (svg) el.prepend(svg);
+    });
+    document.querySelectorAll('.hero-login-btn').forEach(el => {
+      el.textContent = 'My Bets'; el.href = 'my-bets.html';
+    });
+  }
+
+  /* ── Navbar scroll ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('solid', window.scrollY > 30), {passive:true});
+
+  /* ── Mobile menu ── */
+  const ham = document.getElementById('hamburger');
+  const mm  = document.getElementById('mobileMenu');
+  ham.addEventListener('click', () => {
+    ham.classList.toggle('open');
+    mm.classList.toggle('open');
+  });
+  mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    ham.classList.remove('open'); mm.classList.remove('open');
+  }));
+
+  /* ── Scroll reveal ── */
+  const revObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); revObs.unobserve(e.target); } });
+  }, {threshold: 0.08});
+  document.querySelectorAll('.rev,.rev-l,.rev-r').forEach(el => revObs.observe(el));
+
+  /* ── FAQ accordion ── */
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  /* ── Stats counter ── */
+  const fmtNum = (n, prefix, suffix) => {
+    let str;
+    if (n >= 1e9) str = (n/1e9).toFixed(1) + 'B';
+    else if (n >= 1e6) str = (n/1e6).toFixed(1) + 'M';
+    else if (n >= 1e3) str = (n/1e3).toFixed(1) + 'K';
+    else str = n.toLocaleString();
+    return prefix + str + suffix;
+  };
+
+  let statsDone = false;
+  const statsObs = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting || statsDone) return;
+    statsDone = true;
+    document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+      const target = +el.dataset.target;
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const dur = 2000;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min((now - start) / dur, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmtNum(Math.floor(ease * target), prefix, suffix);
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }, {threshold: 0.4});
+  const sg = document.getElementById('statsGrid');
+  if (sg) statsObs.observe(sg);
+
+  /* ── Live matches ── */
+  const matchesRow = document.getElementById('matchesRow');
+
+  const SPORT_FLAGS = {
+    football:   '⚽', soccer: '⚽', basketball: '🏀', tennis: '🎾',
+    cricket:    '🏏', rugby:  '🏉', golf:       '⛳', baseball:'⚾',
+    hockey:     '🏒', volleyball:'🏐', mma:'🥊', boxing:'🥊',
+  };
+  const sportFlag = (s='') => SPORT_FLAGS[(s||'').toLowerCase().split(' ')[0]] || '🏆';
+
+  const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  const formatOdd = v => v != null && !isNaN(v) ? (+v).toFixed(2) : '—';
+
+  const timers = {};
+  const parseMatchTime = (match) => {
+    if (!match.time_label) return null;
+    try {
+      const today = new Date();
+      let base = new Date(today);
+      if (!match.date_label || match.date_label.toLowerCase() === 'today') {
+        // use today
+      } else if (match.date_label.toLowerCase() === 'tomorrow') {
+        base.setDate(base.getDate()+1);
+      } else {
+        return null;
+      }
+      const [h,m] = match.time_label.split(':').map(Number);
+      if (isNaN(h)||isNaN(m)) return null;
+      base.setHours(h, m, 0, 0);
+      return base;
+    } catch { return null; }
+  };
+
+  const fmtCountdown = (ms) => {
+    if (ms <= 0) return 'Starting soon';
+    const s = Math.floor(ms / 1000);
+    const h = Math.floor(s / 3600);
+    const min = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    if (h > 0) return `${h}h ${String(min).padStart(2,'0')}m`;
+    return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  };
+
+  const buildMatchCard = (m) => {
+    const isLive = m.live === 1 || m.live === true || String(m.live) === '1';
+    const flag = sportFlag(m.sport || 'football');
+    const t1 = esc(m.home_team || m.team1 || 'Home');
+    const t2 = esc(m.away_team || m.team2 || 'Away');
+    const league = esc(m.league || m.competition || m.sport || 'Match');
+    const odd1 = formatOdd(m.odd1 ?? m.home_odds);
+    const oddX = formatOdd(m.oddX ?? m.draw_odds);
+    const odd2 = formatOdd(m.odd2 ?? m.away_odds);
+
+    let timeHtml = '';
+    if (isLive) {
+      timeHtml = `<div class="mcard-timer"><div class="mcard-live"><div class="dot dot-r"></div>LIVE</div></div>`;
+    } else {
+      const mt = parseMatchTime(m);
+      const msLeft = mt ? mt - Date.now() : null;
+      const id = `cd-${m.id}`;
+      timeHtml = `<div class="mcard-timer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+        <span class="cdown" id="${id}">${msLeft != null && msLeft > 0 ? fmtCountdown(msLeft) : (m.date_label||'') + ' ' + (m.time_label||'')}</span>
+      </div>`;
+      if (mt && msLeft > 0) timers[id] = mt;
+    }
+
+    const sportLink = (m.sport||'football').toLowerCase().includes('basketball') ? 'basketball.html'
+      : (m.sport||'').toLowerCase().includes('tennis') ? 'tennis.html' : 'football.html';
+
+    return `<div class="mcard" onclick="location.href='${sportLink}'">
+      <div class="mcard-hdr">
+        <span class="mcard-league">${flag} ${league}</span>
+        ${isLive ? '<span class="mcard-live"><div class="dot dot-r"></div>LIVE</span>' : `<span class="mcard-soon">${esc(m.date_label||'')} ${esc(m.time_label||'')}</span>`}
+      </div>
+      <div class="mcard-teams">
+        <div class="mcard-row">
+          <span class="mcard-flag">${flag}</span>
+          <span class="mcard-tname">${t1}</span>
+          ${isLive && m.score1 != null ? `<span class="mcard-sc">${m.score1}</span>` : ''}
+        </div>
+        <div class="mcard-sep"></div>
+        <div class="mcard-row">
+          <span class="mcard-flag">${flag}</span>
+          <span class="mcard-tname">${t2}</span>
+          ${isLive && m.score2 != null ? `<span class="mcard-sc">${m.score2}</span>` : ''}
+        </div>
+      </div>
+      <div class="mcard-odds">
+        <div class="modd"><span class="modd-t">1</span><span class="modd-v">${odd1}</span></div>
+        <div class="modd"><span class="modd-t">X</span><span class="modd-v">${oddX}</span></div>
+        <div class="modd"><span class="modd-t">2</span><span class="modd-v">${odd2}</span></div>
+      </div>
+      ${timeHtml}
+    </div>`;
+  };
+
+  const renderPlaceholderMatches = () => {
+    const placeholders = [
+      {id:'p1',home_team:'Manchester City',away_team:'Arsenal',league:'Premier League',sport:'Football',odd1:'1.72',oddX:'3.85',odd2:'4.40',live:1,score1:2,score2:1},
+      {id:'p2',home_team:'Real Madrid',away_team:'Barcelona',league:'La Liga',sport:'Football',odd1:'2.10',oddX:'3.20',odd2:'3.50',date_label:'Today',time_label:'20:00'},
+      {id:'p3',home_team:'Lakers',away_team:'Warriors',league:'NBA',sport:'Basketball',odd1:'2.10',oddX:null,odd2:'1.75',date_label:'Today',time_label:'22:30'},
+      {id:'p4',home_team:'PSG',away_team:'Bayern Munich',league:'Champions League',sport:'Football',odd1:'2.60',oddX:'3.30',odd2:'2.70',date_label:'Tomorrow',time_label:'19:00'},
+      {id:'p5',home_team:'Djokovic',away_team:'Alcaraz',league:'Wimbledon',sport:'Tennis',odd1:'1.55',oddX:null,odd2:'2.45',date_label:'Today',time_label:'15:00'},
+      {id:'p6',home_team:'Liverpool',away_team:'Chelsea',league:'Premier League',sport:'Football',odd1:'1.90',oddX:'3.50',odd2:'4.00',date_label:'Tomorrow',time_label:'16:30'},
+    ];
+    matchesRow.innerHTML = placeholders.map(buildMatchCard).join('');
+    startCountdowns();
+  };
+
+  const startCountdowns = () => {
+    setInterval(() => {
+      Object.entries(timers).forEach(([id, target]) => {
+        const el = document.getElementById(id);
+        if (!el) { delete timers[id]; return; }
+        const ms = target - Date.now();
+        el.textContent = ms > 0 ? fmtCountdown(ms) : 'Starting soon';
+      });
+    }, 1000);
+  };
+
+  const loadMatches = async () => {
+    try {
+      const res = await fetch(`${API}/matches`);
+      if (!res.ok) throw new Error('Network error');
+      const data = await res.json();
+      const list = (data.matches || data.data || []).slice(0, 8);
+      if (!list.length) throw new Error('No matches');
+      matchesRow.innerHTML = list.map(buildMatchCard).join('');
+      startCountdowns();
+    } catch {
+      renderPlaceholderMatches();
+    }
+  };
+  loadMatches();
+
+  /* ── Rating bars animate ── */
+  const barObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll('.rbar-fill').forEach(bar => {
+        const w = bar.style.width; bar.style.width='0';
+        setTimeout(() => { bar.style.transition='width .8s ease'; bar.style.width=w; }, 100);
+      });
+      barObs.unobserve(e.target);
+    });
+  }, {threshold:.3});
+  const ro = document.querySelector('.rating-overview');
+  if (ro) barObs.observe(ro);
+
+})();
+</script>
+</body>
+</html>

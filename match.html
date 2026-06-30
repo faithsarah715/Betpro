@@ -1,0 +1,2270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Match Details · BETPRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/sports.css">
+  <link rel="stylesheet" href="assets/css/live-odds.css">
+  <style>
+    /* ── Match page layout ───────────────────────────────────────── */
+    .match-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+      align-items: start;
+    }
+    .match-main { min-width: 0; }
+    @media (max-width: 1100px) { .match-layout { grid-template-columns: 1fr; } }
+
+    /* ── Back bar ────────────────────────────────────────────────── */
+    .back-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font: 700 12px/1 var(--font, Inter, sans-serif);
+      cursor: pointer;
+      text-decoration: none;
+      transition: color .15s, border-color .15s;
+    }
+    .back-btn:hover { color: var(--text); border-color: rgba(255,255,255,.15); }
+    .back-btn svg { flex-shrink: 0; }
+    .back-crumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .back-crumb a { color: var(--muted); text-decoration: none; }
+    .back-crumb a:hover { color: var(--text); }
+    .back-crumb-sep { opacity: .35; }
+    .back-crumb-current { color: var(--text); font-weight: 600; }
+
+    /* ── Match hero card ─────────────────────────────────────────── */
+    .hero-card {
+      background: linear-gradient(135deg, #0d1a2d 0%, #0a1520 50%, #0d1520 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(184,243,29,.05) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px 0;
+      font-size: 11px; color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: .6px;
+    }
+    .hero-league { display: flex; align-items: center; gap: 7px; }
+    .hero-league-flag { font-size: 15px; }
+    .hero-league-name { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+    .hero-status-live {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(255,75,75,.12);
+      border: 1px solid rgba(255,75,75,.2);
+      color: #ff5b70;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 10px; font-weight: 900; letter-spacing: .8px;
+    }
+    .hero-live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #ff5b70;
+      animation: pulse-red 1.4s infinite;
+    }
+    @keyframes pulse-red {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(.8); }
+    }
+    .hero-status-upcoming {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(184,243,29,.08);
+      border: 1px solid rgba(184,243,29,.15);
+      color: var(--brand);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 10px; font-weight: 900; letter-spacing: .8px;
+    }
+    .hero-status-ft {
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 10px; font-weight: 900; letter-spacing: .8px;
+    }
+
+    /* ── Teams section ───────────────────────────────────────────── */
+    .hero-teams {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 24px 20px;
+    }
+    .hero-team { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .hero-team-logo {
+      width: 72px; height: 72px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 26px; font-weight: 900;
+      color: #fff;
+      border: 3px solid rgba(255,255,255,.08);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .hero-team-logo img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      position: absolute; inset: 0;
+    }
+    .hero-team-name { font-size: 15px; font-weight: 800; text-align: center; line-height: 1.2; }
+    .hero-team-form { display: flex; gap: 3px; }
+    .form-pip {
+      width: 18px; height: 18px; border-radius: 4px;
+      display: grid; place-items: center;
+      font-size: 9px; font-weight: 900; letter-spacing: 0;
+    }
+    .form-pip.W { background: rgba(74,222,128,.18); color: #4ade80; }
+    .form-pip.D { background: rgba(251,191,36,.15); color: #fbbf24; }
+    .form-pip.L { background: rgba(248,113,113,.15); color: #f87171; }
+
+    /* ── Score center ─────────────────────────────────────────────── */
+    .hero-score-block { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .hero-score {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 46px; font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+    .hero-score-sep { font-size: 28px; color: var(--muted); font-weight: 400; opacity: .4; }
+    .hero-home-score { color: var(--text); }
+    .hero-away-score { color: var(--text); }
+    .hero-minute {
+      background: rgba(255,75,75,.1);
+      color: #ff5b70;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px; font-weight: 800;
+    }
+    .hero-kickoff-time {
+      font-size: 13px; color: var(--muted); font-weight: 600;
+      text-align: center;
+    }
+    .hero-vs { font-size: 16px; font-weight: 900; color: var(--muted); opacity: .4; }
+
+    /* ── Goal events ──────────────────────────────────────────────── */
+    .hero-events {
+      padding: 0 20px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .hero-event {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; color: var(--muted);
+    }
+    .hero-event.home-event { justify-content: flex-start; }
+    .hero-event.away-event { justify-content: flex-end; }
+    .event-icon { font-size: 12px; }
+    .event-text { font-weight: 600; }
+    .event-min { opacity: .5; font-size: 10px; }
+
+    /* ── Info strip ───────────────────────────────────────────────── */
+    .hero-info-strip {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0;
+      border-top: 1px solid var(--line);
+      padding: 10px 20px;
+    }
+    .hero-info-item {
+      display: flex; align-items: center; gap: 5px;
+      padding: 0 14px;
+      border-right: 1px solid var(--line);
+      font-size: 11px; color: var(--muted);
+    }
+    .hero-info-item:last-child { border-right: 0; }
+    .hero-info-item svg { opacity: .5; flex-shrink: 0; }
+    .hero-info-val { font-weight: 700; color: var(--text); }
+
+    /* ── Tabs ────────────────────────────────────────────────────── */
+    .match-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .match-tabs::-webkit-scrollbar { display: none; }
+    .match-tab-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      border: 0; border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font: 700 12px/1 Inter, sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+    .match-tab-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .match-tab-btn.active { background: var(--brand); color: #070b12; }
+    .match-tab-btn svg { width: 13px; height: 13px; }
+
+    /* ── Tab panels ───────────────────────────────────────────────── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Overview tab ────────────────────────────────────────────── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 600px) { .overview-grid { grid-template-columns: 1fr; } }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .info-card-title {
+      font-size: 10px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .8px; color: var(--muted);
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .info-card-title svg { opacity: .5; }
+    .info-row {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      font-size: 12px;
+      gap: 12px;
+    }
+    .info-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .info-key { color: var(--muted); font-weight: 500; flex-shrink: 0; }
+    .info-val { color: var(--text); font-weight: 700; text-align: right; }
+
+    /* ── Form guide ───────────────────────────────────────────────── */
+    .form-card { grid-column: 1 / -1; }
+    .form-team-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .form-team-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .form-team-name { font-size: 12px; font-weight: 700; width: 120px; flex-shrink: 0; }
+    .form-pips { display: flex; gap: 4px; }
+    .form-result-tag {
+      padding: 3px 7px; border-radius: 5px;
+      font-size: 9px; font-weight: 900; letter-spacing: .3px;
+    }
+    .form-result-tag.W { background: rgba(74,222,128,.15); color: #4ade80; }
+    .form-result-tag.D { background: rgba(251,191,36,.12); color: #fbbf24; }
+    .form-result-tag.L { background: rgba(248,113,113,.12); color: #f87171; }
+
+    /* ── Odds tab ────────────────────────────────────────────────── */
+    .market-block {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .market-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background .15s;
+    }
+    .market-header:hover { background: rgba(255,255,255,.03); }
+    .market-header-left { display: flex; align-items: center; gap: 10px; }
+    .market-icon { font-size: 16px; }
+    .market-name { font-size: 13px; font-weight: 800; }
+    .market-count {
+      font-size: 10px; font-weight: 700;
+      background: rgba(255,255,255,.07);
+      color: var(--muted);
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .market-chevron {
+      width: 16px; height: 16px;
+      color: var(--muted);
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+    .market-block.collapsed .market-chevron { transform: rotate(-90deg); }
+    .market-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--line);
+    }
+    .market-block.collapsed .market-body { display: none; }
+
+    /* ── Odds grid inside market ─────────────────────────────────── */
+    .odds-row {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .odds-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .odds-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .odds-row.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+    .odds-row.cols-auto { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+
+    .odd-btn {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2px;
+      padding: 10px 8px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+      color: var(--text);
+      font-family: Inter, sans-serif;
+    }
+    .odd-btn:hover {
+      background: rgba(184,243,29,.08);
+      border-color: rgba(184,243,29,.25);
+      color: var(--brand);
+      transform: translateY(-1px);
+    }
+    .odd-btn.odd-selected {
+      background: rgba(184,243,29,.15);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    .odd-label { font-size: 10px; font-weight: 700; color: inherit; opacity: .7; }
+    .odd-val { font-size: 14px; font-weight: 900; color: inherit; }
+    .odd-btn.odd-selected .odd-label,
+    .odd-btn.odd-selected .odd-val { color: var(--brand); opacity: 1; }
+
+    /* ── Statistics tab ──────────────────────────────────────────── */
+    .stats-container {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .stats-team-header {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .stats-team-name {
+      font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .stats-team-name.right { justify-content: flex-end; text-align: right; }
+    .stats-team-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .stats-vs { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-home-val, .stat-away-val {
+      font-size: 13px; font-weight: 800;
+      color: var(--text);
+    }
+    .stat-home-val { text-align: left; }
+    .stat-away-val { text-align: right; }
+    .stat-bar-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .stat-name { font-size: 10px; font-weight: 700; color: var(--muted); text-align: center; }
+    .stat-bar {
+      display: flex; width: 100%; height: 5px; border-radius: 99px; overflow: hidden;
+      background: rgba(255,255,255,.06);
+      gap: 1px;
+    }
+    .stat-fill-home {
+      height: 100%; border-radius: 99px 0 0 99px;
+      background: #6CABDD;
+      transition: width 1s cubic-bezier(.4,0,.2,1);
+    }
+    .stat-fill-away {
+      height: 100%; border-radius: 0 99px 99px 0;
+      background: #EF0107;
+      transition: width 1s cubic-bezier(.4,0,.2,1);
+    }
+    .stat-divider {
+      border: 0; border-top: 1px solid var(--line);
+      margin: 8px 0 14px;
+    }
+    .stat-section-label {
+      font-size: 10px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .8px; color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* ── Lineups tab ─────────────────────────────────────────────── */
+    .pitch-container {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .pitch {
+      background: linear-gradient(180deg, #1a5c2a 0%, #1e6b30 48%, #1a5c2a 100%);
+      padding: 20px 12px;
+      position: relative;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    /* Pitch markings */
+    .pitch::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 50% 0 / 33.33% 100%,
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 50% / 100% 50%;
+      border: 2px solid rgba(255,255,255,.12);
+      border-radius: 0;
+      pointer-events: none;
+    }
+    .pitch::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%,-50%);
+      width: 80px; height: 80px;
+      border: 2px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .pitch-half {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .pitch-half.home-half { padding-bottom: 8px; }
+    .pitch-half.away-half { padding-top: 8px; flex-direction: column-reverse; }
+    .pitch-divider {
+      height: 2px;
+      background: rgba(255,255,255,.12);
+      margin: 4px 0;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .pitch-lineup-label {
+      text-align: center;
+      font-size: 9px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .8px; color: rgba(255,255,255,.5);
+      padding: 4px 0;
+      position: relative; z-index: 1;
+    }
+    .formation-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      position: relative; z-index: 1;
+    }
+    .player-bubble {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: default;
+    }
+    .player-circle {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 11px; font-weight: 900;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,.2);
+      position: relative;
+      transition: transform .2s;
+    }
+    .player-bubble:hover .player-circle { transform: scale(1.12); }
+    .player-number {
+      position: absolute; top: -4px; right: -4px;
+      width: 14px; height: 14px;
+      background: rgba(0,0,0,.7);
+      border-radius: 50%;
+      font-size: 7px; font-weight: 900;
+      display: grid; place-items: center;
+      line-height: 1;
+    }
+    .player-name {
+      font-size: 8px; font-weight: 700;
+      color: rgba(255,255,255,.9);
+      text-align: center;
+      max-width: 44px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,.7);
+    }
+    .player-has-card::after {
+      content: '';
+      position: absolute; bottom: 0; right: 2px;
+      width: 6px; height: 8px; border-radius: 1px;
+    }
+    .player-has-card.yellow::after { background: #fbbf24; }
+    .player-has-card.red::after    { background: #f87171; }
+
+    /* Bench */
+    .bench-section {
+      padding: 16px 18px;
+      border-top: 1px solid var(--line);
+    }
+    .bench-label {
+      font-size: 10px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .8px; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .bench-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .bench-player {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.04);
+      border-radius: 8px;
+      font-size: 11px;
+    }
+    .bench-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 9px; font-weight: 900; color: #fff;
+    }
+    .bench-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bench-pos { font-size: 10px; color: var(--muted); flex-shrink: 0; }
+
+    .lineups-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;
+    }
+    @media (max-width: 600px) { .lineups-grid { grid-template-columns: 1fr; } }
+
+    /* ── H2H tab ─────────────────────────────────────────────────── */
+    .h2h-header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .h2h-team-summary { text-align: center; }
+    .h2h-team-summary .team-init {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 14px; font-weight: 900; color: #fff;
+      margin: 0 auto 6px;
+    }
+    .h2h-team-summary .team-nm { font-size: 12px; font-weight: 700; }
+    .h2h-stats { text-align: center; }
+    .h2h-record { display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 6px; }
+    .h2h-rec-box {
+      padding: 4px 10px; border-radius: 7px;
+      font-size: 14px; font-weight: 900;
+    }
+    .h2h-rec-box.wins { background: rgba(96,165,250,.12); color: #60a5fa; }
+    .h2h-rec-box.draws { background: rgba(251,191,36,.1); color: #fbbf24; }
+    .h2h-rec-box.losses { background: rgba(248,113,113,.12); color: #f87171; }
+    .h2h-rec-label { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .h2h-bar {
+      display: flex; height: 5px; border-radius: 99px; overflow: hidden; gap: 1px;
+      width: 140px; margin: 0 auto;
+    }
+    .h2h-bar-home { background: #6CABDD; border-radius: 99px 0 0 99px; transition: width .8s; }
+    .h2h-bar-draw { background: #fbbf24; transition: width .8s; }
+    .h2h-bar-away { background: #EF0107; border-radius: 0 99px 99px 0; transition: width .8s; }
+
+    .h2h-match-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: 80px 1fr auto 1fr 80px;
+      align-items: center;
+      gap: 8px;
+    }
+    .h2h-match-date { font-size: 10px; color: var(--muted); font-weight: 700; text-align: left; }
+    .h2h-match-team { font-size: 12px; font-weight: 800; }
+    .h2h-match-team.home { text-align: right; }
+    .h2h-match-team.away { text-align: left; }
+    .h2h-match-score {
+      text-align: center;
+      display: flex; align-items: center; gap: 6px; justify-content: center;
+    }
+    .h2h-score-val {
+      font-size: 18px; font-weight: 900; letter-spacing: -1px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 10px;
+      min-width: 70px; text-align: center;
+    }
+    .h2h-match-comp { font-size: 10px; color: var(--muted); font-weight: 700; text-align: right; }
+    .h2h-winner-home .h2h-match-team.home { color: #4ade80; }
+    .h2h-winner-away .h2h-match-team.away { color: #4ade80; }
+
+    /* ── Standings tab ───────────────────────────────────────────── */
+    .standings-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .standings-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px; font-weight: 900;
+    }
+    .standings-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 12px;
+    }
+    .standings-table thead th {
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 9px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .6px; color: var(--muted);
+      border-bottom: 1px solid var(--line);
+    }
+    .standings-table thead th:first-child { text-align: left; padding-left: 16px; }
+    .standings-table thead th:nth-child(2) { text-align: left; }
+    .standings-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      transition: background .12s;
+    }
+    .standings-table tbody tr:hover { background: rgba(255,255,255,.025); }
+    .standings-table tbody tr:last-child { border-bottom: 0; }
+    .standings-table tbody td {
+      padding: 9px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .standings-table tbody td:first-child { padding-left: 16px; font-weight: 700; color: var(--muted); }
+    .standings-table tbody td:nth-child(2) { text-align: left; font-weight: 700; color: var(--text); padding-left: 4px; }
+    .standings-table .pts-col { font-weight: 900; color: var(--text); }
+    .standings-table .highlight-row { background: rgba(184,243,29,.05); }
+    .standings-table .highlight-row td { color: var(--text); }
+    .standings-table .highlight-row td:nth-child(2) { color: var(--brand); }
+    .form-dots { display: flex; gap: 2px; justify-content: center; }
+    .form-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+    }
+    .form-dot.W { background: #4ade80; }
+    .form-dot.D { background: #fbbf24; }
+    .form-dot.L { background: #f87171; }
+    .pos-change { font-size: 10px; }
+    .pos-up { color: #4ade80; }
+    .pos-dn { color: #f87171; }
+    .pos-eq { color: var(--muted); }
+    .zone-bar {
+      width: 3px; height: 24px; border-radius: 2px; flex-shrink: 0;
+      margin-right: 4px; display: inline-block; vertical-align: middle;
+    }
+    .zone-cl  { background: #60a5fa; }
+    .zone-el  { background: #fb923c; }
+    .zone-rel { background: #f87171; }
+    .team-logo-sm {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: inline-grid; place-items: center;
+      font-size: 8px; font-weight: 900; color: #fff;
+      margin-right: 4px; flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    /* ── Market section labels ───────────────────────────────────── */
+    .odds-section-label {
+      font-size: 10px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: .8px; color: var(--muted);
+      margin: 16px 0 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .odds-section-label::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--line);
+    }
+
+    /* ── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero-team-logo { width: 54px; height: 54px; font-size: 20px; }
+      .hero-score { font-size: 36px; }
+      .hero-team-name { font-size: 13px; }
+      .h2h-match-card {
+        grid-template-columns: 70px 1fr auto 1fr 70px;
+      }
+    }
+    @media (max-width: 560px) {
+      .hero-teams { padding: 16px 14px 14px; gap: 10px; }
+      .hero-info-strip { flex-wrap: wrap; gap: 6px; }
+      .hero-info-item { border-right: 0; padding: 0 8px; }
+      .h2h-match-card { grid-template-columns: 60px 1fr auto 1fr; }
+      .h2h-match-comp { display: none; }
+      .match-tab-btn { font-size: 11px; padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body data-page="match">
+
+  <!-- Loading shield -->
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading match…</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ══ SIDEBAR ════════════════════════════════════════════════ -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>
+              <path d="M9 21v-7h6v7"/>
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item active" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>
+            </svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item" href="betbuilder.html" id="matchBBNavLink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+              <path d="M7 8h2M7 12h10M13 8h4"/>
+            </svg>
+            <span class="nav-label">Bet Builder</span>
+          </a>
+          <a class="nav-item" href="wallet.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+              <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+            </svg>
+            <span class="nav-label">Wallet</span>
+          </a>
+          <a class="nav-item" href="history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5M12 7v5l3 2"/>
+            </svg>
+            <span class="nav-label">Bet History</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/>
+            </svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21a8 8 0 0 1 16 0"/>
+            </svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout"
+                style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          <span class="nav-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ══ MAIN ═══════════════════════════════════════════════════ -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-greeting" id="topbarGreeting">Match Details</span>
+        </div>
+        <div class="topbar-right">
+          <div class="balance-chip">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+              <path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/>
+            </svg>
+            ₦<span id="balanceVal">0.00</span>
+          </div>
+          <a href="profile.html" class="avatar-btn" id="avatarBtn">?</a>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="content">
+        <div class="match-layout">
+
+          <!-- ── LEFT: Match content ─────────────────────────────── -->
+          <section class="match-main">
+
+            <!-- Back bar -->
+            <div class="back-bar">
+              <a href="javascript:history.back()" class="back-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M19 12H5M12 5l-7 7 7 7"/>
+                </svg>
+                Back
+              </a>
+              <div class="back-crumb">
+                <a href="sports.html">Sports</a>
+                <span class="back-crumb-sep">›</span>
+                <a href="football.html">Football</a>
+                <span class="back-crumb-sep">›</span>
+                <span class="back-crumb-current" id="crumbLeague">Premier League</span>
+              </div>
+            </div>
+
+            <!-- ── Hero card ─────────────────────────────────────── -->
+            <div class="hero-card" id="heroCard">
+              <div class="hero-top">
+                <div class="hero-league">
+                  <span class="hero-league-flag" id="heroFlag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+                  <span class="hero-league-name" id="heroLeagueName">Premier League</span>
+                </div>
+                <span id="heroStatusBadge" class="hero-status-live">
+                  <span class="hero-live-dot"></span>LIVE
+                </span>
+              </div>
+
+              <div class="hero-teams">
+                <!-- Home team -->
+                <div class="hero-team">
+                  <div class="hero-team-logo" id="homeLogo" style="background:#6CABDD">
+                    <span id="homeLogoText">MC</span>
+                  </div>
+                  <div class="hero-team-name" id="homeName">Manchester City</div>
+                  <div class="hero-team-form" id="homeForm"></div>
+                </div>
+
+                <!-- Score / VS -->
+                <div class="hero-score-block">
+                  <div class="hero-score" id="heroScore">
+                    <span class="hero-home-score" id="homeScoreVal">2</span>
+                    <span class="hero-score-sep">—</span>
+                    <span class="hero-away-score" id="awayScoreVal">1</span>
+                  </div>
+                  <div id="heroTimeDisplay" class="hero-minute">67'</div>
+                </div>
+
+                <!-- Away team -->
+                <div class="hero-team">
+                  <div class="hero-team-logo" id="awayLogo" style="background:#EF0107">
+                    <span id="awayLogoText">ARS</span>
+                  </div>
+                  <div class="hero-team-name" id="awayName">Arsenal</div>
+                  <div class="hero-team-form" id="awayForm"></div>
+                </div>
+              </div>
+
+              <!-- Goal events -->
+              <div class="hero-events" id="heroEvents"></div>
+
+              <!-- Info strip -->
+              <div class="hero-info-strip">
+                <div class="hero-info-item">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                  </svg>
+                  <span class="hero-info-val" id="infoDate">Sat 28 Jun 2026</span>
+                </div>
+                <div class="hero-info-item">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                  </svg>
+                  <span class="hero-info-val" id="infoTime">15:00</span>
+                </div>
+                <div class="hero-info-item">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  <span class="hero-info-val" id="infoVenue">Etihad Stadium</span>
+                </div>
+                <div class="hero-info-item">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+                  </svg>
+                  <span class="hero-info-val" id="infoReferee">M. Oliver</span>
+                </div>
+                <div class="hero-info-item">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 15a4 4 0 0 0 4 4h9a5 5 0 1 0-.1-9.999 5.002 5.002 0 0 0-9.78 2.096A4.001 4.001 0 0 0 3 15z"/>
+                  </svg>
+                  <span class="hero-info-val" id="infoWeather">18°C</span>
+                </div>
+              </div>
+            </div><!-- /.hero-card -->
+
+            <!-- ── Bet Builder CTA ────────────────────────────── -->
+            <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(184,243,29,.08),rgba(184,243,29,.02));border:1px solid rgba(184,243,29,.15);border-radius:14px;padding:12px 16px;margin-bottom:10px;">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--brand);">🏗 Bet Builder</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">Combine markets from this match into one custom bet</div>
+              </div>
+              <a id="openBuilderBtn" href="betbuilder.html" style="padding:9px 16px;background:var(--brand);color:#000;border-radius:8px;font:900 12px/1 Inter,sans-serif;text-decoration:none;white-space:nowrap;flex-shrink:0;">Build Bet ▸</a>
+            </div>
+
+            <!-- ── Popular Bets ────────────────────────────────── -->
+            <div class="lo-popular" id="popularSection">
+              <div class="lo-popular-hdr">
+                <div class="lo-popular-title">
+                  <span class="lo-fire">🔥</span>
+                  Popular Bets
+                </div>
+                <span class="lo-popular-live-tag">LIVE</span>
+              </div>
+              <div class="lo-popular-scroll" id="popularScroll">
+                <!-- injected by live-odds engine -->
+              </div>
+            </div>
+
+            <!-- ── Tabs ──────────────────────────────────────────── -->
+            <div class="match-tabs" role="tablist">
+              <button class="match-tab-btn active" data-tab="overview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+                Overview
+              </button>
+              <button class="match-tab-btn" data-tab="odds">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12h6M9 16h4"/></svg>
+                Odds
+              </button>
+              <button class="match-tab-btn" data-tab="stats">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                Statistics
+              </button>
+              <button class="match-tab-btn" data-tab="lineups">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+                Lineups
+              </button>
+              <button class="match-tab-btn" data-tab="h2h">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                H2H
+              </button>
+              <button class="match-tab-btn" data-tab="standings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h18v18H3z"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+                Standings
+              </button>
+            </div>
+
+            <!-- ── OVERVIEW panel ─────────────────────────────────── -->
+            <div class="tab-panel active" id="panel-overview">
+              <div class="overview-grid">
+                <div class="info-card">
+                  <div class="info-card-title">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+                    Match Info
+                  </div>
+                  <div class="info-row"><span class="info-key">Competition</span><span class="info-val" id="detailLeague">Premier League</span></div>
+                  <div class="info-row"><span class="info-key">Matchday</span><span class="info-val" id="detailRound">Matchday 38</span></div>
+                  <div class="info-row"><span class="info-key">Date</span><span class="info-val" id="detailDate">Sat, 28 Jun 2026</span></div>
+                  <div class="info-row"><span class="info-key">Kickoff</span><span class="info-val" id="detailKO">15:00 WAT</span></div>
+                  <div class="info-row"><span class="info-key">Status</span><span class="info-val" id="detailStatus" style="color:#ff5b70">LIVE — 67'</span></div>
+                </div>
+                <div class="info-card">
+                  <div class="info-card-title">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Venue
+                  </div>
+                  <div class="info-row"><span class="info-key">Stadium</span><span class="info-val" id="detailStadium">Etihad Stadium</span></div>
+                  <div class="info-row"><span class="info-key">City</span><span class="info-val" id="detailCity">Manchester</span></div>
+                  <div class="info-row"><span class="info-key">Capacity</span><span class="info-val" id="detailCapacity">53,400</span></div>
+                  <div class="info-row"><span class="info-key">Referee</span><span class="info-val" id="detailRef">Michael Oliver</span></div>
+                  <div class="info-row"><span class="info-key">Weather</span><span class="info-val" id="detailWeather">18°C · Partly Cloudy</span></div>
+                </div>
+                <div class="info-card form-card">
+                  <div class="info-card-title">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    Recent Form (Last 5)
+                  </div>
+                  <div id="formGuide"></div>
+                </div>
+              </div>
+
+                <!-- ── Live Timeline ──────────────────────────── -->
+                <div class="lo-timeline" id="liveTimeline">
+                  <div class="lo-timeline-hdr">
+                    <div class="lo-timeline-title">
+                      <span class="lo-live-dot"></span>
+                      Match Timeline
+                    </div>
+                    <span class="lo-timeline-phase live" id="timelinePhaseTag">LIVE</span>
+                  </div>
+                  <div class="lo-timeline-track" id="timelineTrack">
+                    <div class="lo-timeline-empty" id="timelineEmpty">No events yet</div>
+                  </div>
+                </div>
+            </div><!-- /overview -->
+
+            <!-- ── ODDS panel ─────────────────────────────────────── -->
+            <div class="tab-panel" id="panel-odds">
+              <div id="oddsContainer"></div>
+            </div>
+
+            <!-- ── STATISTICS panel ───────────────────────────────── -->
+            <div class="tab-panel" id="panel-stats">
+              <div class="stats-container">
+                <div class="stats-team-header">
+                  <div class="stats-team-name">
+                    <span class="stats-team-dot" id="statsDotHome" style="background:#6CABDD"></span>
+                    <span id="statsHomeName">Manchester City</span>
+                  </div>
+                  <div class="stats-vs">VS</div>
+                  <div class="stats-team-name right">
+                    <span id="statsAwayName">Arsenal</span>
+                    <span class="stats-team-dot" id="statsDotAway" style="background:#EF0107"></span>
+                  </div>
+                </div>
+                <div id="statsContent"></div>
+              </div>
+            </div>
+
+            <!-- ── LINEUPS panel ──────────────────────────────────── -->
+            <div class="tab-panel" id="panel-lineups">
+              <div class="pitch-container">
+                <div class="pitch" id="pitchField"></div>
+              </div>
+              <div class="lineups-grid" id="lineupsGrid"></div>
+            </div>
+
+            <!-- ── H2H panel ──────────────────────────────────────── -->
+            <div class="tab-panel" id="panel-h2h">
+              <div class="h2h-header" id="h2hHeader"></div>
+              <div id="h2hMatches"></div>
+            </div>
+
+            <!-- ── STANDINGS panel ────────────────────────────────── -->
+            <div class="tab-panel" id="panel-standings">
+              <div class="standings-card">
+                <div class="standings-header">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3h18v18H3z"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+                  </svg>
+                  <span id="standingsTitle">Premier League — 2025/26</span>
+                </div>
+                <div style="overflow-x:auto">
+                  <table class="standings-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th colspan="2">Team</th>
+                        <th>P</th><th>W</th><th>D</th><th>L</th>
+                        <th>GF</th><th>GA</th><th>GD</th>
+                        <th>Pts</th>
+                        <th>Form</th>
+                      </tr>
+                    </thead>
+                    <tbody id="standingsTbody"></tbody>
+                  </table>
+                </div>
+                <div style="display:flex;gap:16px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap">
+                  <span style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><span class="zone-bar zone-cl"></span>Champions League</span>
+                  <span style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><span class="zone-bar zone-el"></span>Europa League</span>
+                  <span style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><span class="zone-bar zone-rel"></span>Relegation</span>
+                </div>
+              </div>
+            </div>
+
+          </section><!-- /.match-main -->
+
+          <!-- ── RIGHT: Bet Slip ──────────────────────────────────── -->
+          <aside class="betslip-col">
+            <div class="slip-header">
+              <div class="slip-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                  <rect x="9" y="3" width="6" height="4" rx="2"/>
+                  <path d="M9 12h6M9 16h4"/>
+                </svg>
+                Bet Slip
+                <span class="slip-count" id="slipCount">0</span>
+              </div>
+              <div class="slip-mode-tabs" id="slipModeTabs">
+                <button class="slip-mode-tab active" data-mode="acca">Acca</button>
+                <button class="slip-mode-tab" data-mode="single">Single</button>
+              </div>
+              <button class="slip-clear-btn" id="slipClearBtn" hidden>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                Clear
+              </button>
+            </div>
+            <div class="slip-selections" id="slipSelections"></div>
+            <!-- odds-change notification — rendered by live-odds engine -->
+            <div id="slipOddsNotice"></div>
+            <div class="slip-footer" id="slipFooter" hidden>
+              <div class="slip-summary">
+                <div class="slip-sum-row">
+                  <span>Selections</span>
+                  <strong id="selCount">0</strong>
+                </div>
+                <div class="slip-sum-row" id="slipAccaOddsRow">
+                  <span>Total Odds</span>
+                  <strong class="slip-total-odds-val" id="totalOddsVal">1.00</strong>
+                </div>
+              </div>
+              <div id="slipAccaSection">
+                <div class="slip-stake-group">
+                  <label class="slip-stake-label" for="stakeInput">Stake Amount</label>
+                  <div class="slip-stake-wrap">
+                    <span class="slip-stake-sym">₦</span>
+                    <input class="slip-stake-input" id="stakeInput" type="number" placeholder="0" min="100" step="100" autocomplete="off">
+                  </div>
+                </div>
+                <div class="slip-presets">
+                  <button class="slip-preset" data-val="100">₦100</button>
+                  <button class="slip-preset" data-val="500">₦500</button>
+                  <button class="slip-preset" data-val="1000">₦1k</button>
+                  <button class="slip-preset" data-val="5000">₦5k</button>
+                </div>
+                <div class="slip-potential" style="margin-top:10px">
+                  <span>Potential Win</span>
+                  <span class="slip-potential-val" id="potentialWinVal">₦0.00</span>
+                </div>
+              </div>
+              <div id="slipSingleSection" hidden>
+                <div class="slip-single-totals">
+                  <div class="slip-sum-row"><span>Total Staked</span><strong id="singleTotalStaked">₦0.00</strong></div>
+                  <div class="slip-sum-row"><span>Total Potential Win</span><strong class="slip-potential-val" id="singleTotalWin">₦0.00</strong></div>
+                </div>
+              </div>
+              <div class="slip-error" id="slipError"></div>
+              <div class="slip-actions">
+                <button class="slip-btn-clear" id="slipBtnClear">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  Clear All
+                </button>
+                <button class="slip-btn-place" id="placeBetBtn" disabled>Place Bet</button>
+              </div>
+            </div>
+          </aside>
+
+        </div><!-- /.match-layout -->
+      </div><!-- /.content -->
+    </main>
+  </div><!-- /.app-shell -->
+
+  <!-- ══ MOBILE BET SLIP TRIGGER ════════════════════════════════ -->
+  <button class="slip-trigger" id="slipTrigger" aria-label="Open bet slip">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+      <rect x="9" y="3" width="6" height="4" rx="2"/>
+      <path d="M9 12h6M9 16h4"/>
+    </svg>
+    Bet Slip
+    <span class="slip-trigger-count" id="slipTriggerCount">0</span>
+  </button>
+
+  <!-- ══ MOBILE DRAWER ══════════════════════════════════════════ -->
+  <div class="slip-drawer-overlay" id="slipDrawerOverlay"></div>
+  <div class="slip-drawer" id="slipDrawer" role="dialog" aria-label="Bet slip">
+    <div class="slip-header">
+      <div class="slip-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="2"/>
+          <path d="M9 12h6M9 16h4"/>
+        </svg>
+        Bet Slip
+      </div>
+      <div class="slip-mode-tabs" id="drawerModeTabs">
+        <button class="slip-mode-tab active" data-mode="acca">Acca</button>
+        <button class="slip-mode-tab" data-mode="single">Single</button>
+      </div>
+      <button class="slip-clear-btn" id="drawerClearBtn">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        Clear
+      </button>
+    </div>
+    <div class="slip-selections" id="drawerSelections" style="flex:1;overflow-y:auto;padding:10px"></div>
+    <div class="slip-footer" id="drawerFooter" hidden style="padding:12px 14px 20px">
+      <div class="slip-summary">
+        <div class="slip-sum-row" id="drawerAccaOddsRow">
+          <span>Total Odds</span>
+          <strong class="slip-total-odds-val" id="drawerTotalOdds">1.00</strong>
+        </div>
+      </div>
+      <div id="drawerAccaSection">
+        <div class="slip-stake-group">
+          <label class="slip-stake-label" for="drawerStake">Stake Amount</label>
+          <div class="slip-stake-wrap">
+            <span class="slip-stake-sym">₦</span>
+            <input class="slip-stake-input" id="drawerStake" type="number" placeholder="0" min="100" step="100" autocomplete="off">
+          </div>
+        </div>
+        <div class="slip-presets" style="margin-top:7px">
+          <button class="slip-preset" data-val="100">₦100</button>
+          <button class="slip-preset" data-val="500">₦500</button>
+          <button class="slip-preset" data-val="1000">₦1k</button>
+          <button class="slip-preset" data-val="5000">₦5k</button>
+        </div>
+        <div class="slip-potential" style="margin-top:10px">
+          <span>Potential Win</span>
+          <span class="slip-potential-val" id="drawerPotWin">₦0.00</span>
+        </div>
+      </div>
+      <div id="drawerSingleSection" hidden>
+        <div class="slip-single-totals">
+          <div class="slip-sum-row"><span>Total Staked</span><strong id="drawerSingleTotalStaked">₦0.00</strong></div>
+          <div class="slip-sum-row"><span>Total Potential Win</span><strong class="slip-potential-val" id="drawerSingleTotalWin">₦0.00</strong></div>
+        </div>
+      </div>
+      <div class="slip-error" id="drawerError"></div>
+      <div class="slip-actions">
+        <button class="slip-btn-place" id="drawerPlaceBtn" style="width:100%" disabled>Place Bet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MOBILE BOTTOM NAV ══════════════════════════════════════ -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>Home</a>
+    <a href="sports.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Sports</a>
+    <a href="wallet.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>Wallet</a>
+    <a href="history.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Bets</a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
+  </nav>
+
+  <script src="assets/js/sports.js"></script>
+  <script>
+  /* ── Match Details Page Script ──────────────────────────────────── */
+  (() => {
+    'use strict';
+
+    /* ── Mock match data ──────────────────────────────────────────── */
+    const MOCK = {
+      id: 'mci-ars',
+      status: 'LIVE',        /* LIVE | UPCOMING | FT */
+      minute: 67,
+      addedTime: 0,
+      score: { home: 2, away: 1 },
+      league: { name: 'Premier League', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', season: '2025/26', round: 'Matchday 38' },
+      kickoff: { date: 'Sat, 28 Jun 2026', time: '15:00', tz: 'WAT' },
+      venue: { name: 'Etihad Stadium', city: 'Manchester', capacity: '53,400' },
+      referee: 'Michael Oliver',
+      weather: '18°C · Partly Cloudy',
+      home: {
+        id: 'mci', name: 'Manchester City', short: 'MCI',
+        color: '#6CABDD', textColor: '#fff',
+        form: ['W','W','D','W','L'],
+        goals: [
+          { scorer: 'Haaland', minute: 23, assist: 'De Bruyne', type: 'goal' },
+          { scorer: 'De Bruyne', minute: 58, assist: 'Foden', type: 'goal' },
+        ],
+      },
+      away: {
+        id: 'ars', name: 'Arsenal', short: 'ARS',
+        color: '#EF0107', textColor: '#fff',
+        form: ['W','W','W','D','W'],
+        goals: [
+          { scorer: 'Saka', minute: 41, assist: 'Odegaard', type: 'goal' },
+        ],
+      },
+      stats: {
+        home: { possession: 54, shots: 14, shotsOnTarget: 6, corners: 7, yellowCards: 1, redCards: 0, offsides: 2, fouls: 10, dangerousAttacks: 48, xg: 1.8, passes: 487, passAcc: 88 },
+        away: { possession: 46, shots: 11, shotsOnTarget: 5, corners: 4, yellowCards: 2, redCards: 0, offsides: 3, fouls: 13, dangerousAttacks: 38, xg: 1.4, passes: 401, passAcc: 84 },
+      },
+      lineups: {
+        home: {
+          formation: '4-3-3',
+          color: '#6CABDD',
+          starting: [
+            { num: 31, name: 'Ederson',     short: 'Ederson',    pos: 'GK' },
+            { num:  2, name: 'K. Walker',   short: 'Walker',     pos: 'RB' },
+            { num:  3, name: 'R. Dias',     short: 'R. Dias',    pos: 'CB' },
+            { num:  5, name: 'M. Akanji',   short: 'Akanji',     pos: 'CB' },
+            { num:  3, name: 'J. Gvardiol', short: 'Gvardiol',   pos: 'LB', card: 'yellow' },
+            { num: 16, name: 'Rodri',       short: 'Rodri',      pos: 'CDM' },
+            { num: 17, name: 'K. De Bruyne',short: 'De Bruyne',  pos: 'CM' },
+            { num: 20, name: 'B. Silva',    short: 'B. Silva',   pos: 'CM' },
+            { num:  9, name: 'E. Haaland',  short: 'Haaland',    pos: 'ST' },
+            { num: 10, name: 'J. Grealish', short: 'Grealish',   pos: 'LW' },
+            { num: 47, name: 'P. Foden',    short: 'Foden',      pos: 'RW' },
+          ],
+          bench: [
+            { num: 25, name: 'S. Carson',   pos: 'GK' },
+            { num: 82, name: 'R. Lewis',    pos: 'RB' },
+            { num:  6, name: 'A. Laporte',  pos: 'CB' },
+            { num: 24, name: 'J. Doku',     pos: 'LW' },
+            { num: 19, name: 'I. Gündogan', pos: 'CM' },
+            { num: 76, name: 'O. Bobb',     pos: 'RM' },
+          ],
+        },
+        away: {
+          formation: '4-2-3-1',
+          color: '#EF0107',
+          starting: [
+            { num:  22, name: 'D. Raya',      short: 'Raya',      pos: 'GK' },
+            { num:   4, name: 'Ben White',    short: 'B. White',  pos: 'RB' },
+            { num: 12,  name: 'W. Saliba',    short: 'Saliba',    pos: 'CB' },
+            { num:   6, name: 'Gabriel M.',   short: 'Gabriel',   pos: 'CB' },
+            { num: 35,  name: 'O. Zinchenko', short: 'Zinchenko', pos: 'LB' },
+            { num:   5, name: 'T. Partey',    short: 'Partey',    pos: 'CDM', card: 'yellow' },
+            { num: 41,  name: 'D. Rice',      short: 'Rice',      pos: 'CDM' },
+            { num:   8, name: 'M. Odegaard',  short: 'Odegaard',  pos: 'CAM' },
+            { num:   7, name: 'B. Saka',      short: 'Saka',      pos: 'RW' },
+            { num: 11,  name: 'G. Martinelli',short: 'Martinelli',pos: 'LW' },
+            { num: 14,  name: 'E. Nketiah',   short: 'Nketiah',   pos: 'ST' },
+          ],
+          bench: [
+            { num: 13, name: 'K. Ramsdale',  pos: 'GK' },
+            { num: 21, name: 'F. Timber',    pos: 'RB' },
+            { num: 16, name: 'R. Holding',   pos: 'CB' },
+            { num: 29, name: 'K. Havertz',   pos: 'ST' },
+            { num: 45, name: 'F. Nwaneri',   pos: 'AM' },
+            { num: 77, name: 'E. Smith Rowe',pos: 'AM' },
+          ],
+        },
+      },
+      h2h: [
+        { date: '03 Apr 2025', home: 'Arsenal', away: 'Man City', homeScore: 0, awayScore: 2, comp: 'Premier League', winner: 'away' },
+        { date: '11 Jan 2025', home: 'Man City', away: 'Arsenal', homeScore: 3, awayScore: 1, comp: 'Premier League', winner: 'home' },
+        { date: '26 Mar 2024', home: 'Arsenal', away: 'Man City', homeScore: 0, awayScore: 0, comp: 'Premier League', winner: 'draw' },
+        { date: '05 Nov 2023', home: 'Man City', away: 'Arsenal', homeScore: 1, awayScore: 0, comp: 'Premier League', winner: 'home' },
+        { date: '28 Apr 2023', home: 'Man City', away: 'Arsenal', homeScore: 4, awayScore: 1, comp: 'Premier League', winner: 'home' },
+      ],
+      standings: [
+        { pos: 1, team: 'Liverpool',        color:'#C8102E', played:37, w:24, d:9, l:4, gf:82, ga:35, pts:81, form:['W','W','D','W','W'], zone:'cl' },
+        { pos: 2, team: 'Manchester City',  color:'#6CABDD', played:37, w:22, d:8, l:7, gf:76, ga:44, pts:74, form:['W','W','D','W','L'], zone:'cl', highlight:true },
+        { pos: 3, team: 'Arsenal',          color:'#EF0107', played:37, w:22, d:7, l:8, gf:71, ga:41, pts:73, form:['W','W','W','D','W'], zone:'cl', highlight:true },
+        { pos: 4, team: 'Aston Villa',      color:'#95BFE5', played:37, w:19, d:8, l:10, gf:68, ga:52, pts:65, form:['W','D','W','L','W'], zone:'cl' },
+        { pos: 5, team: 'Chelsea',          color:'#034694', played:37, w:18, d:9, l:10, gf:65, ga:49, pts:63, form:['D','W','W','L','W'], zone:'el' },
+        { pos: 6, team: 'Tottenham',        color:'#132257', played:37, w:17, d:8, l:12, gf:60, ga:53, pts:59, form:['W','L','W','D','L'], zone:'el' },
+        { pos: 7, team: 'Newcastle',        color:'#241F20', played:37, w:16, d:9, l:12, gf:58, ga:52, pts:57, form:['W','D','L','W','W'], zone:'' },
+        { pos: 8, team: 'Brighton',         color:'#0057B8', played:37, w:14, d:10, l:13, gf:55, ga:55, pts:52, form:['D','W','L','D','W'], zone:'' },
+        { pos: 9, team: 'Man United',       color:'#DA291C', played:37, w:13, d:8,  l:16, gf:42, ga:58, pts:47, form:['L','W','L','W','D'], zone:'' },
+        { pos:10, team: 'West Ham',         color:'#7A263A', played:37, w:12, d:9,  l:16, gf:48, ga:60, pts:45, form:['L','D','W','L','W'], zone:'' },
+        { pos:18, team: 'Burnley',          color:'#6C1D45', played:37, w:7,  d:6,  l:24, gf:35, ga:78, pts:27, form:['L','L','L','D','L'], zone:'rel' },
+        { pos:19, team: 'Sheffield Utd',    color:'#EE2737', played:37, w:5,  d:5,  l:27, gf:32, ga:88, pts:20, form:['L','L','L','L','L'], zone:'rel' },
+        { pos:20, team: 'Luton Town',       color:'#F78F1E', played:37, w:5,  d:4,  l:28, gf:40, ga:90, pts:19, form:['L','L','D','L','L'], zone:'rel' },
+      ],
+      markets: [
+        {
+          id: '1x2', name: 'Match Winner (1X2)', icon: '⚽', open: true, cols: 3,
+          odds: [
+            { label: '1', name: 'Man City to Win', odd: 1.72 },
+            { label: 'X', name: 'Draw',           odd: 3.85 },
+            { label: '2', name: 'Arsenal to Win', odd: 4.40 },
+          ],
+        },
+        {
+          id: 'dc', name: 'Double Chance', icon: '🔄', open: true, cols: 3,
+          odds: [
+            { label: '1X', name: 'Man City or Draw', odd: 1.20 },
+            { label: '12', name: 'Either Team Wins', odd: 1.17 },
+            { label: 'X2', name: 'Draw or Arsenal',  odd: 2.05 },
+          ],
+        },
+        {
+          id: 'btts', name: 'Both Teams To Score', icon: '🎯', open: true, cols: 2,
+          odds: [
+            { label: 'Yes', name: 'Both Teams Score', odd: 1.65 },
+            { label: 'No',  name: 'Clean Sheet',      odd: 2.10 },
+          ],
+        },
+        {
+          id: 'ou25', name: 'Over/Under 2.5 Goals', icon: '📊', open: false, cols: 2,
+          odds: [
+            { label: 'Over',  name: 'Over 2.5',  odd: 1.50 },
+            { label: 'Under', name: 'Under 2.5', odd: 2.55 },
+          ],
+        },
+        {
+          id: 'ou35', name: 'Over/Under 3.5 Goals', icon: '📊', open: false, cols: 2,
+          odds: [
+            { label: 'Over',  name: 'Over 3.5',  odd: 2.10 },
+            { label: 'Under', name: 'Under 3.5', odd: 1.70 },
+          ],
+        },
+        {
+          id: 'ou15', name: 'Over/Under 1.5 Goals', icon: '📊', open: false, cols: 2,
+          odds: [
+            { label: 'Over',  name: 'Over 1.5',  odd: 1.18 },
+            { label: 'Under', name: 'Under 1.5', odd: 4.80 },
+          ],
+        },
+        {
+          id: 'ah', name: 'Asian Handicap', icon: '⚖️', open: false, cols: 2,
+          odds: [
+            { label: 'MCI -1', name: 'Man City -1', odd: 2.15 },
+            { label: 'ARS +1', name: 'Arsenal +1',  odd: 1.75 },
+            { label: 'MCI -2', name: 'Man City -2', odd: 3.90 },
+            { label: 'ARS +2', name: 'Arsenal +2',  odd: 1.30 },
+          ],
+        },
+        {
+          id: 'ht', name: 'Half Time Result', icon: '⏸️', open: false, cols: 3,
+          odds: [
+            { label: 'HT 1', name: 'Man City HT', odd: 2.00 },
+            { label: 'HT X', name: 'Draw HT',     odd: 2.80 },
+            { label: 'HT 2', name: 'Arsenal HT',  odd: 4.80 },
+          ],
+        },
+        {
+          id: 'cs', name: 'Correct Score', icon: '🔢', open: false, cols: 4,
+          odds: [
+            { label: '1-0', name: 'Man City 1-0', odd: 7.50  },
+            { label: '2-0', name: 'Man City 2-0', odd: 8.50  },
+            { label: '2-1', name: 'Man City 2-1', odd: 6.00  },
+            { label: '3-0', name: 'Man City 3-0', odd: 12.00 },
+            { label: '3-1', name: 'Man City 3-1', odd: 10.00 },
+            { label: '0-1', name: 'Arsenal 0-1',  odd: 9.00  },
+            { label: '1-2', name: 'Arsenal 1-2',  odd: 9.50  },
+            { label: '0-2', name: 'Arsenal 0-2',  odd: 15.00 },
+            { label: '1-1', name: 'Draw 1-1',     odd: 6.50  },
+            { label: '2-2', name: 'Draw 2-2',     odd: 11.00 },
+            { label: '0-0', name: 'Draw 0-0',     odd: 22.00 },
+            { label: 'AOS', name: 'Any Other Score', odd: 18.00 },
+          ],
+        },
+        {
+          id: 'fgs', name: 'First Goal Scorer', icon: '⚡', open: false, cols: 'auto',
+          odds: [
+            { label: 'Haaland',    name: 'E. Haaland 1st Goal',    odd: 2.80 },
+            { label: 'Foden',      name: 'P. Foden 1st Goal',      odd: 4.50 },
+            { label: 'De Bruyne',  name: 'K. De Bruyne 1st Goal',  odd: 5.00 },
+            { label: 'Saka',       name: 'B. Saka 1st Goal',       odd: 4.20 },
+            { label: 'Martinelli', name: 'G. Martinelli 1st Goal', odd: 5.50 },
+            { label: 'Odegaard',   name: 'M. Odegaard 1st Goal',   odd: 6.00 },
+            { label: 'Grealish',   name: 'J. Grealish 1st Goal',   odd: 5.00 },
+            { label: 'No Goal',    name: 'No Goal Scored',         odd: 12.00 },
+          ],
+        },
+        {
+          id: 'corners', name: 'Total Corners', icon: '🚩', open: false, cols: 2,
+          odds: [
+            { label: 'Over 9.5',  name: 'Over 9.5 Corners',  odd: 1.75 },
+            { label: 'Under 9.5', name: 'Under 9.5 Corners', odd: 2.00 },
+            { label: 'Over 11.5', name: 'Over 11.5 Corners', odd: 2.40 },
+            { label: 'Under 11.5',name: 'Under 11.5 Corners',odd: 1.55 },
+          ],
+        },
+        {
+          id: 'oddeven', name: 'Odd / Even Goals', icon: '🔢', open: false, cols: 2,
+          odds: [
+            { label: 'Odd',  name: 'Odd Total Goals',  odd: 1.90 },
+            { label: 'Even', name: 'Even Total Goals', odd: 1.85 },
+          ],
+        },
+      ],
+    };
+
+    /* ── Helpers ──────────────────────────────────────────────── */
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const $ = (id) => document.getElementById(id);
+    const initials = (name) => {
+      const parts = String(name).trim().split(/\s+/);
+      return parts.length >= 2
+        ? (parts[0][0] + parts[parts.length-1][0]).toUpperCase()
+        : String(name).slice(0,3).toUpperCase();
+    };
+
+    /* ── Load match data ─────────────────────────────────────── */
+    let MATCH = MOCK;
+    try {
+      const saved = localStorage.getItem('betproCurrentMatch');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        /* Merge URL data with mock (mock has full details) */
+        if (parsed.home) MATCH.home.name = parsed.home;
+        if (parsed.away) MATCH.away.name = parsed.away;
+        if (parsed.league) MATCH.league.name = parsed.league;
+        if (parsed.live !== undefined) MATCH.status = parsed.live ? 'LIVE' : 'UPCOMING';
+      }
+    } catch (_) {}
+
+    /* ── Auth & balance ───────────────────────────────────────── */
+    const userRaw = localStorage.getItem('betproUser') || localStorage.getItem('user');
+    let userObj = null;
+    try { userObj = userRaw ? JSON.parse(userRaw) : null; } catch (_) {}
+    if (!userObj && !localStorage.getItem('token') && !localStorage.getItem('authToken')) {
+      window.location.href = 'login.html';
+      return;
+    }
+    const balance = parseFloat(localStorage.getItem('balance') || (userObj && userObj.balance) || 0);
+    const balVal = $('balanceVal');
+    if (balVal) balVal.textContent = new Intl.NumberFormat('en-NG',{minimumFractionDigits:2}).format(balance);
+    const avatarBtn = $('avatarBtn');
+    if (avatarBtn && userObj) avatarBtn.textContent = String(userObj.full_name || userObj.name || 'U')[0].toUpperCase();
+
+    /* Logout */
+    const logoutBtn = $('sidebarLogout');
+    if (logoutBtn) logoutBtn.addEventListener('click', () => {
+      ['betproUser','user','token','authToken','loggedIn'].forEach(k => localStorage.removeItem(k));
+      window.location.href = 'login.html';
+    });
+
+    /* ── Render hero ──────────────────────────────────────────── */
+    const M = MATCH;
+
+    $('heroFlag').textContent      = M.league.flag;
+    $('heroLeagueName').textContent = M.league.name;
+    $('homeName').textContent      = M.home.name;
+    $('awayName').textContent      = M.away.name;
+    $('homeLogo').style.background = M.home.color;
+    $('awayLogo').style.background = M.away.color;
+    $('homeLogoText').textContent  = initials(M.home.name);
+    $('awayLogoText').textContent  = initials(M.away.name);
+    $('crumbLeague').textContent   = M.league.name;
+
+    /* Status badge */
+    const badge = $('heroStatusBadge');
+    if (M.status === 'LIVE') {
+      badge.className = 'hero-status-live';
+      badge.innerHTML = '<span class="hero-live-dot"></span>LIVE';
+      $('heroTimeDisplay').textContent = M.minute + (M.addedTime ? '+'+M.addedTime : '') + "'";
+      $('heroTimeDisplay').style.display = '';
+    } else if (M.status === 'UPCOMING') {
+      badge.className = 'hero-status-upcoming';
+      badge.innerHTML = '⏰ Upcoming';
+      $('heroScore').style.display = 'none';
+      const d = $('heroTimeDisplay');
+      d.textContent = M.kickoff.time;
+      d.className = 'hero-kickoff-time';
+    } else {
+      badge.className = 'hero-status-ft';
+      badge.textContent = 'Full Time';
+      $('heroTimeDisplay').style.display = 'none';
+    }
+
+    /* Scores */
+    if (M.status !== 'UPCOMING') {
+      $('homeScoreVal').textContent = M.score.home;
+      $('awayScoreVal').textContent = M.score.away;
+    }
+
+    /* Form pills */
+    const renderForm = (el, form) => {
+      el.innerHTML = form.map(r =>
+        `<span class="form-pip ${r}">${r}</span>`
+      ).join('');
+    };
+    renderForm($('homeForm'), M.home.form);
+    renderForm($('awayForm'), M.away.form);
+
+    /* Goal events */
+    const eventsEl = $('heroEvents');
+    if (M.status === 'LIVE' || M.status === 'FT') {
+      const allEvents = [
+        ...M.home.goals.map(g => ({ ...g, side: 'home', teamName: M.home.name })),
+        ...M.away.goals.map(g => ({ ...g, side: 'away', teamName: M.away.name })),
+      ].sort((a, b) => a.minute - b.minute);
+
+      eventsEl.innerHTML = allEvents.map(e => `
+        <div class="hero-event ${e.side}-event">
+          <span class="event-icon">${e.type === 'goal' ? '⚽' : e.type === 'own' ? '🙈' : '📌'}</span>
+          <span class="event-text">${esc(e.scorer)}</span>
+          <span class="event-min">${e.minute}'</span>
+          ${e.assist ? `<span style="font-size:10px;opacity:.4;margin-left:2px">(${esc(e.assist)})</span>` : ''}
+        </div>`
+      ).join('');
+    }
+
+    /* Info strip */
+    $('infoDate').textContent    = M.kickoff.date;
+    $('infoTime').textContent    = M.kickoff.time;
+    $('infoVenue').textContent   = M.venue.name;
+    $('infoReferee').textContent = M.referee.split(' ').map((p,i) => i===0 ? p[0]+'.' : p).join(' ');
+    $('infoWeather').textContent = M.weather.split(' ')[0];
+
+    /* ── Tab switching ────────────────────────────────────────── */
+    const tabBtns   = document.querySelectorAll('.match-tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    let statsRendered = false;
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById('panel-' + btn.dataset.tab);
+        if (panel) panel.classList.add('active');
+        /* Trigger stats bar animation after first render */
+        if (btn.dataset.tab === 'stats' && !statsRendered) {
+          statsRendered = true;
+          setTimeout(animateStatBars, 80);
+        }
+      });
+    });
+
+    /* ── Overview tab ─────────────────────────────────────────── */
+    $('detailLeague').textContent  = M.league.name;
+    $('detailRound').textContent   = M.league.round;
+    $('detailDate').textContent    = M.kickoff.date;
+    $('detailKO').textContent      = M.kickoff.time + ' ' + M.kickoff.tz;
+    if (M.status === 'LIVE') {
+      $('detailStatus').textContent  = `LIVE — ${M.minute}'`;
+      $('detailStatus').style.color  = '#ff5b70';
+    } else if (M.status === 'UPCOMING') {
+      $('detailStatus').textContent = 'Upcoming';
+      $('detailStatus').style.color = 'var(--brand)';
+    } else {
+      $('detailStatus').textContent = 'Full Time';
+      $('detailStatus').style.color = 'var(--muted)';
+    }
+    $('detailStadium').textContent  = M.venue.name;
+    $('detailCity').textContent     = M.venue.city;
+    $('detailCapacity').textContent = M.venue.capacity;
+    $('detailRef').textContent      = M.referee;
+    $('detailWeather').textContent  = M.weather;
+
+    /* Form guide */
+    const formEl = $('formGuide');
+    formEl.innerHTML = [
+      { name: M.home.name, form: M.home.form, color: M.home.color },
+      { name: M.away.name, form: M.away.form, color: M.away.color },
+    ].map(t => `
+      <div class="form-team-row">
+        <div class="form-team-name">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.color};margin-right:6px;flex-shrink:0"></span>
+          ${esc(t.name)}
+        </div>
+        <div class="form-pips">
+          ${t.form.map(r => `<span class="form-result-tag ${r}">${r}</span>`).join('')}
+        </div>
+      </div>`
+    ).join('');
+
+    /* ── Odds tab ─────────────────────────────────────────────── */
+    const oddsContainer = $('oddsContainer');
+    oddsContainer.innerHTML = M.markets.map(mkt => `
+      <div class="market-block${mkt.open ? '' : ' collapsed'}" id="mkt-${esc(mkt.id)}">
+        <div class="market-header" data-mkt="${esc(mkt.id)}">
+          <div class="market-header-left">
+            <span class="market-icon">${mkt.icon}</span>
+            <span class="market-name">${esc(mkt.name)}</span>
+            <span class="market-count">${mkt.odds.length}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="lo-market-status-tag open"></span>
+            <svg class="market-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="market-body">
+          <div class="odds-row cols-${mkt.cols}">
+            ${mkt.odds.map(o => `
+              <button
+                class="odd-btn"
+                data-match-id="${esc(M.id)}"
+                data-league="${esc(M.league.name)}"
+                data-home="${esc(M.home.name)}"
+                data-away="${esc(M.away.name)}"
+                data-market="${esc(mkt.name + ' - ' + o.label)}"
+                data-market-id="${esc(mkt.id)}"
+                data-selection="${esc(o.label)}"
+                data-odd="${Number(o.odd).toFixed(2)}"
+              >
+                <span class="odd-label">${esc(o.label)}</span>
+                <span class="odd-val">${Number(o.odd).toFixed(2)}</span>
+              </button>`
+            ).join('')}
+          </div>
+        </div>
+      </div>`
+    ).join('');
+
+    /* Market collapse toggle */
+    oddsContainer.addEventListener('click', (e) => {
+      const hdr = e.target.closest('.market-header');
+      if (!hdr) return;
+      const block = hdr.closest('.market-block');
+      if (block) block.classList.toggle('collapsed');
+    });
+
+    /* ── Statistics tab ───────────────────────────────────────── */
+    const STATS_DEFS = [
+      { key: 'possession',       label: 'Possession',          fmt: v => v + '%', section: null },
+      { key: 'shots',            label: 'Total Shots',         fmt: v => v,       section: null },
+      { key: 'shotsOnTarget',    label: 'Shots on Target',     fmt: v => v,       section: null },
+      { key: 'xg',               label: 'Expected Goals (xG)', fmt: v => v.toFixed(1), section: null },
+      { key: 'passes',           label: 'Total Passes',        fmt: v => v,       section: 'Passing' },
+      { key: 'passAcc',          label: 'Pass Accuracy',       fmt: v => v + '%', section: null },
+      { key: 'corners',          label: 'Corners',             fmt: v => v,       section: 'Discipline' },
+      { key: 'fouls',            label: 'Fouls',               fmt: v => v,       section: null },
+      { key: 'yellowCards',      label: 'Yellow Cards',        fmt: v => v,       section: null },
+      { key: 'redCards',         label: 'Red Cards',           fmt: v => v,       section: null },
+      { key: 'offsides',         label: 'Offsides',            fmt: v => v,       section: null },
+      { key: 'dangerousAttacks', label: 'Dangerous Attacks',   fmt: v => v,       section: 'Attack' },
+    ];
+
+    const statsEl = $('statsContent');
+    let lastSection = undefined;
+    statsEl.innerHTML = STATS_DEFS.map(def => {
+      const hv = M.stats.home[def.key] ?? 0;
+      const av = M.stats.away[def.key] ?? 0;
+      const total = hv + av || 1;
+      const homePct = Math.round(hv / total * 100);
+      const awayPct = 100 - homePct;
+      let html = '';
+      if (def.section !== null && def.section !== lastSection) {
+        lastSection = def.section;
+        html += `<hr class="stat-divider"><div class="stat-section-label">${def.section}</div>`;
+      } else if (def.section === null && lastSection !== null) {
+        lastSection = null;
+      }
+      return html + `
+        <div class="stat-row">
+          <span class="stat-home-val">${def.fmt(hv)}</span>
+          <div class="stat-bar-wrap">
+            <span class="stat-name">${esc(def.label)}</span>
+            <div class="stat-bar">
+              <div class="stat-fill-home" data-pct="${homePct}" style="width:0%"></div>
+              <div class="stat-fill-away" data-pct="${awayPct}" style="width:0%"></div>
+            </div>
+          </div>
+          <span class="stat-away-val">${def.fmt(av)}</span>
+        </div>`;
+    }).join('');
+
+    function animateStatBars() {
+      document.querySelectorAll('.stat-fill-home, .stat-fill-away').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    }
+
+    /* ── Lineups tab ──────────────────────────────────────────── */
+    const pitchEl = $('pitchField');
+    const FORMATIONS = {
+      home: {
+        rows: [
+          [M.lineups.home.starting[0]],
+          [M.lineups.home.starting[1], M.lineups.home.starting[2], M.lineups.home.starting[3], M.lineups.home.starting[4]],
+          [M.lineups.home.starting[5], M.lineups.home.starting[6], M.lineups.home.starting[7]],
+          [M.lineups.home.starting[8], M.lineups.home.starting[9], M.lineups.home.starting[10]],
+        ],
+        label: `${M.home.name} · ${M.lineups.home.formation}`,
+        color: M.lineups.home.color,
+      },
+      away: {
+        rows: [
+          [M.lineups.away.starting[0]],
+          [M.lineups.away.starting[1], M.lineups.away.starting[2], M.lineups.away.starting[3], M.lineups.away.starting[4]],
+          [M.lineups.away.starting[5], M.lineups.away.starting[6]],
+          [M.lineups.away.starting[7], M.lineups.away.starting[8], M.lineups.away.starting[9]],
+          [M.lineups.away.starting[10]],
+        ],
+        label: `${M.away.name} · ${M.lineups.away.formation}`,
+        color: M.lineups.away.color,
+      },
+    };
+
+    const buildFormationRows = (rows, color) =>
+      rows.map(row => `
+        <div class="formation-row">
+          ${row.map(p => p ? `
+            <div class="player-bubble">
+              <div class="player-circle${p.card ? ' player-has-card ' + p.card : ''}" style="background:${color}">
+                ${esc(p.short || initials(p.name))}
+                <span class="player-number">${p.num}</span>
+              </div>
+              <span class="player-name">${esc(p.short || p.name)}</span>
+            </div>` : ''
+          ).join('')}
+        </div>`
+      ).join('');
+
+    pitchEl.innerHTML = `
+      <div class="pitch-lineup-label" style="color:rgba(255,255,255,.5);font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;text-align:center;padding:4px 0;position:relative;z-index:1">
+        ${esc(FORMATIONS.home.label)}
+      </div>
+      <div class="pitch-half home-half">${buildFormationRows(FORMATIONS.home.rows, FORMATIONS.home.color)}</div>
+      <div class="pitch-divider"></div>
+      <div class="pitch-half away-half">${buildFormationRows(FORMATIONS.away.rows, FORMATIONS.away.color)}</div>
+      <div class="pitch-lineup-label" style="color:rgba(255,255,255,.5);font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;text-align:center;padding:4px 0;position:relative;z-index:1">
+        ${esc(FORMATIONS.away.label)}
+      </div>`;
+
+    /* Bench section */
+    const lineupsGridEl = $('lineupsGrid');
+    [
+      { team: M.home, data: M.lineups.home },
+      { team: M.away, data: M.lineups.away },
+    ].forEach(({ team, data }) => {
+      const div = document.createElement('div');
+      div.className = 'bench-section info-card';
+      div.style.marginTop = '0';
+      div.innerHTML = `
+        <div class="bench-label" style="color:${team.color}">
+          ${esc(team.name)} — Substitutes
+        </div>
+        <div class="bench-grid">
+          ${data.bench.map(p => `
+            <div class="bench-player">
+              <span class="bench-num" style="background:${team.color}">${p.num}</span>
+              <span class="bench-name">${esc(p.name)}</span>
+              <span class="bench-pos">${esc(p.pos)}</span>
+            </div>`
+          ).join('')}
+        </div>`;
+      lineupsGridEl.appendChild(div);
+    });
+
+    /* ── H2H tab ──────────────────────────────────────────────── */
+    const h2h = M.h2h;
+    const mciWins  = h2h.filter(m => (m.home === 'Man City' && m.winner === 'home') || (m.away === 'Man City' && m.winner === 'away')).length;
+    const arsWins  = h2h.filter(m => (m.home === 'Arsenal' && m.winner === 'home') || (m.away === 'Arsenal' && m.winner === 'away')).length;
+    const draws    = h2h.filter(m => m.winner === 'draw').length;
+    const total    = h2h.length || 1;
+
+    $('h2hHeader').innerHTML = `
+      <div class="h2h-team-summary">
+        <div class="team-init" style="background:${M.home.color}">${initials(M.home.name)}</div>
+        <div class="team-nm">${esc(M.home.name)}</div>
+      </div>
+      <div class="h2h-stats">
+        <div class="h2h-record">
+          <span class="h2h-rec-box wins">${mciWins}</span>
+          <span class="h2h-rec-box draws">${draws}</span>
+          <span class="h2h-rec-box losses">${arsWins}</span>
+        </div>
+        <div class="h2h-rec-label">W &nbsp;·&nbsp; D &nbsp;·&nbsp; L (last ${total})</div>
+        <div class="h2h-bar" style="margin-top:8px">
+          <div class="h2h-bar-home" style="width:${Math.round(mciWins/total*100)}%"></div>
+          <div class="h2h-bar-draw" style="width:${Math.round(draws/total*100)}%"></div>
+          <div class="h2h-bar-away" style="width:${Math.round(arsWins/total*100)}%"></div>
+        </div>
+      </div>
+      <div class="h2h-team-summary">
+        <div class="team-init" style="background:${M.away.color}">${initials(M.away.name)}</div>
+        <div class="team-nm">${esc(M.away.name)}</div>
+      </div>`;
+
+    $('h2hMatches').innerHTML = h2h.map(m => {
+      const winnerCls = m.winner === 'home' ? 'h2h-winner-home' : m.winner === 'away' ? 'h2h-winner-away' : '';
+      return `
+        <div class="h2h-match-card ${winnerCls}">
+          <span class="h2h-match-date">${esc(m.date)}</span>
+          <span class="h2h-match-team home">${esc(m.home)}</span>
+          <span class="h2h-match-score">
+            <span class="h2h-score-val">${m.homeScore} - ${m.awayScore}</span>
+          </span>
+          <span class="h2h-match-team away">${esc(m.away)}</span>
+          <span class="h2h-match-comp">${esc(m.comp)}</span>
+        </div>`;
+    }).join('');
+
+    /* ── Standings tab ────────────────────────────────────────── */
+    $('standingsTitle').textContent = `${M.league.name} — ${M.league.season}`;
+    $('standingsTbody').innerHTML = M.standings.map(r => {
+      const gd = r.gf - r.ga;
+      const zoneEl = r.zone
+        ? `<span class="zone-bar zone-${r.zone}" style="display:inline-block;vertical-align:middle"></span>`
+        : `<span style="display:inline-block;width:3px;margin-right:4px"></span>`;
+      const logoEl = `<span class="team-logo-sm" style="background:${r.color}">${initials(r.team)}</span>`;
+      return `
+        <tr${r.highlight ? ' class="highlight-row"' : ''}>
+          <td>${zoneEl}${r.pos}</td>
+          <td>${logoEl}</td>
+          <td>${esc(r.team)}</td>
+          <td>${r.played}</td>
+          <td>${r.w}</td>
+          <td>${r.d}</td>
+          <td>${r.l}</td>
+          <td>${r.gf}</td>
+          <td>${r.ga}</td>
+          <td>${gd >= 0 ? '+' : ''}${gd}</td>
+          <td class="pts-col">${r.pts}</td>
+          <td>
+            <div class="form-dots">
+              ${r.form.map(f => `<span class="form-dot ${f}"></span>`).join('')}
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    /* ── Live timer simulation ────────────────────────────────── */
+    if (M.status === 'LIVE') {
+      let min = M.minute;
+      const timerEl = $('heroTimeDisplay');
+      const detailStatusEl = $('detailStatus');
+      setInterval(() => {
+        min++;
+        if (timerEl) timerEl.textContent = min + "'";
+        if (detailStatusEl) detailStatusEl.textContent = `LIVE — ${min}'`;
+      }, 60000);
+    }
+
+    /* ── Mobile drawer ────────────────────────────────────────── */
+    const trigger  = $('slipTrigger');
+    const drawer   = $('slipDrawer');
+    const overlay  = $('slipDrawerOverlay');
+    if (trigger && drawer && overlay) {
+      trigger.addEventListener('click', () => {
+        drawer.classList.add('open');
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+      const closeDrawer = () => {
+        drawer.classList.remove('open');
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      };
+      overlay.addEventListener('click', closeDrawer);
+      const closeBtn = drawer.querySelector('.slip-close-btn');
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    }
+
+    /* ── Wire Bet Builder link with match ID ─────────────────── */
+    const bbLink = document.getElementById('openBuilderBtn');
+    const bbNav  = document.getElementById('matchBBNavLink');
+    if (bbLink && M.id) bbLink.href = `betbuilder.html?id=${encodeURIComponent(M.id)}`;
+    if (bbNav  && M.id) bbNav.href  = `betbuilder.html?id=${encodeURIComponent(M.id)}`;
+
+    /* ── Restore selected odds from slip storage ─────────────── */
+    try {
+      const saved = JSON.parse(localStorage.getItem('betproSlip') || '[]');
+      if (Array.isArray(saved)) {
+        saved.forEach(sel => {
+          const safeMarket = String(sel.market || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          const btn = document.querySelector(
+            `.odd-btn[data-match-id="${sel.matchId}"][data-market="${safeMarket}"]`
+          );
+          if (btn) btn.classList.add('odd-selected');
+        });
+      }
+    } catch (_) {}
+
+    /* ── Remove loading shield ───────────────────────────────── */
+    const shield = $('loadingShield');
+    if (shield) { shield.style.opacity = '0'; setTimeout(() => shield.remove(), 300); }
+
+  })();
+  </script>
+
+  <script src="assets/js/live-odds.js"></script>
+  <script>
+  /* ══ Live Odds Engine Integration ═══════════════════════════════
+   * Wires LiveOdds events to match.html DOM.
+   * Runs after sports.js betslip is already initialised.
+   * ══════════════════════════════════════════════════════════════ */
+  (function initLiveOdds() {
+    if (typeof LiveOdds === 'undefined') return;
+
+    /* Current match id from URL or MOCK */
+    const matchId = new URLSearchParams(location.search).get('id') || 'mci-ars';
+
+    /* ── Helper: find odds button by marketId + selection label ── */
+    function findBtn(marketId, selection) {
+      return document.querySelector(
+        `.odd-btn[data-market-id="${CSS.escape(marketId)}"][data-selection="${CSS.escape(selection)}"]`
+      );
+    }
+
+    /* ── Odds batch ─────────────────────────────────────────────── */
+    LiveOdds.on('odds:batch', function(changes) {
+      changes.forEach(function(c) {
+        const btn = findBtn(c.marketId, c.selection);
+        if (!btn) return;
+
+        LiveOdds.flashButton(btn, c.newOdd, c.direction);
+
+        /* Check if this selection is in the betslip */
+        try {
+          const slip = JSON.parse(localStorage.getItem('betproSlip') || '[]');
+          const inSlip = slip.some(function(s) {
+            return s.matchId === c.matchId &&
+              s.market === (btn.dataset.market);
+          });
+          if (inSlip) {
+            LiveOdds.trackSlipChange(c.matchId, btn.dataset.market, c.oldOdd, c.newOdd, c.direction);
+            renderSlipNotice();
+          }
+        } catch(_) {}
+      });
+    });
+
+    /* ── Score updated ──────────────────────────────────────────── */
+    LiveOdds.on('score:updated', function(score) {
+      const homeEl = document.getElementById('homeScoreVal');
+      const awayEl = document.getElementById('awayScoreVal');
+      if (homeEl) { homeEl.textContent = score.home; homeEl.classList.add('lo-score-pop'); setTimeout(() => homeEl.classList.remove('lo-score-pop'), 800); }
+      if (awayEl) { awayEl.textContent = score.away; awayEl.classList.add('lo-score-pop'); setTimeout(() => awayEl.classList.remove('lo-score-pop'), 800); }
+    });
+
+    /* ── Clock tick ─────────────────────────────────────────────── */
+    LiveOdds.on('clock:tick', function(data) {
+      const el = document.getElementById('heroTimeDisplay');
+      const detEl = document.getElementById('detailStatus');
+      const label = data.minute + (data.addedTime ? '+' + data.addedTime : '') + "'";
+      if (el) { el.textContent = label; el.classList.add('lo-minute-tick'); setTimeout(() => el.classList.remove('lo-minute-tick'), 500); }
+      if (detEl) detEl.textContent = 'LIVE — ' + label;
+    });
+
+    /* ── Match phase change ─────────────────────────────────────── */
+    LiveOdds.on('match:phase', function(data) {
+      const phaseTag = document.getElementById('timelinePhaseTag');
+      const detEl = document.getElementById('detailStatus');
+      if (phaseTag) {
+        phaseTag.className = 'lo-timeline-phase lo-phase-pop';
+        const labels = { LIVE:'LIVE', HT:'Half Time', SECOND_HALF:'2nd Half', ET:'Extra Time', PENALTY:'Penalties', FT:'Full Time' };
+        phaseTag.textContent = labels[data.phase] || data.phase;
+        if (data.phase === 'LIVE' || data.phase === 'SECOND_HALF' || data.phase === 'ET') phaseTag.classList.add('live');
+        else if (data.phase === 'HT') phaseTag.classList.add('ht');
+        else phaseTag.classList.add('ft');
+      }
+      if (data.phase === 'FT' && detEl) detEl.textContent = 'Full Time';
+    });
+
+    /* ── Market status change ───────────────────────────────────── */
+    LiveOdds.on('market:status', function(data) {
+      if (data.marketId === 'all') {
+        document.querySelectorAll('.market-block').forEach(function(b) {
+          LiveOdds.applyMarketStatus(b, data.status);
+        });
+      } else {
+        const block = document.getElementById('mkt-' + data.marketId);
+        LiveOdds.applyMarketStatus(block, data.status);
+      }
+    });
+
+    /* ── Stats updated ──────────────────────────────────────────── */
+    LiveOdds.on('stats:updated', function(stats) {
+      /* Re-render only stat bars for dynamic keys */
+      const LIVE_STATS = ['possession','shots','shotsOnTarget','corners','yellowCards','redCards','fouls','dangerousAttacks'];
+      LIVE_STATS.forEach(function(key) {
+        const hv = stats.home[key] ?? 0;
+        const av = stats.away[key] ?? 0;
+        const total = hv + av || 1;
+        const hp = Math.round(hv / total * 100);
+        const ap = 100 - hp;
+        /* Find row by stat-name text */
+        const rows = document.querySelectorAll('#statsContent .stat-row');
+        rows.forEach(function(row) {
+          /* Map key → label */
+          const LABELS = {
+            possession:'Possession', shots:'Total Shots', shotsOnTarget:'Shots on Target',
+            corners:'Corners', yellowCards:'Yellow Cards', redCards:'Red Cards',
+            fouls:'Fouls', dangerousAttacks:'Dangerous Attacks',
+          };
+          const nameEl = row.querySelector('.stat-name');
+          if (!nameEl || nameEl.textContent.trim() !== LABELS[key]) return;
+          const fh = row.querySelector('.stat-fill-home');
+          const fa = row.querySelector('.stat-fill-away');
+          const hVal = row.querySelector('.stat-home-val');
+          const aVal = row.querySelector('.stat-away-val');
+          if (fh) fh.style.width = hp + '%';
+          if (fa) fa.style.width = ap + '%';
+          if (hVal) hVal.textContent = key === 'possession' ? hv + '%' : hv;
+          if (aVal) aVal.textContent = key === 'possession' ? av + '%' : av;
+        });
+      });
+    });
+
+    /* ── Timeline event ─────────────────────────────────────────── */
+    LiveOdds.on('event:added', function(ev) {
+      const track = document.getElementById('timelineTrack');
+      const empty = document.getElementById('timelineEmpty');
+      if (!track) return;
+      if (empty) empty.remove();
+
+      const ICONS = {
+        goal:'⚽', penalty:'⚽', yellowCard:'🟨', redCard:'🟥',
+        substitution:'🔄', corner:'🚩', varReview:'📺',
+        injuryTime:'⏱', substitutionOff:'➡', fullTime:'🏁',
+      };
+      const LABELS = {
+        goal:'Goal', penalty:'Penalty Goal', yellowCard:'Yellow Card', redCard:'Red Card',
+        substitution:'Substitution', corner:'Corner', varReview:'VAR Review',
+        injuryTime:'Injury Time', fullTime:'Full Time',
+      };
+      const teamName = ev.team === 'home' ? 'Man City' : ev.team === 'away' ? 'Arsenal' : '';
+      const teamColor = ev.team === 'home' ? '#6CABDD' : ev.team === 'away' ? '#EF0107' : '#8d9aab';
+
+      let detail = teamName;
+      if (ev.assist) detail += ' (Assist: ' + ev.assist + ')';
+      if (ev.note)   detail = ev.note;
+      if (ev.playerOff) detail = 'On: ' + ev.player + ' — Off: ' + ev.playerOff;
+      if (ev.type === 'injuryTime') detail = ev.addedTime + ' minutes added';
+      if (ev.type === 'fullTime') detail = 'Match ended';
+
+      const minLabel = ev.minute + (ev.addedTime ? '+' + ev.addedTime : '') + "'";
+
+      const node = document.createElement('div');
+      node.className = 'lo-tl-event lo-new-event';
+      node.innerHTML = `
+        <span class="lo-tl-min">${minLabel}</span>
+        <span class="lo-tl-node"><span class="lo-tl-dot ${ev.type}"></span></span>
+        <div class="lo-tl-content">
+          <span class="lo-tl-icon">${ICONS[ev.type] || '•'}</span>
+          <div class="lo-tl-text">
+            <div class="lo-tl-player">${ev.player || LABELS[ev.type] || ev.type}</div>
+            <div class="lo-tl-detail">${detail}</div>
+          </div>
+          ${teamName ? `<span class="lo-tl-badge" style="background:${teamColor}">${teamName.split(' ').pop()}</span>` : ''}
+        </div>`;
+
+      /* Prepend so newest is at top */
+      track.insertBefore(node, track.firstChild);
+
+      /* Remove "new" flash after animation */
+      setTimeout(function() { node.classList.remove('lo-new-event'); }, 1500);
+
+      /* Also push goal events to hero strip */
+      if (ev.type === 'goal') {
+        const heroEvents = document.getElementById('heroEvents');
+        if (heroEvents) {
+          const span = document.createElement('span');
+          span.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#4ade80;margin:0 6px;';
+          span.textContent = '⚽ ' + ev.player + ' ' + minLabel;
+          heroEvents.appendChild(span);
+        }
+      }
+    });
+
+    /* ── Popular bets ───────────────────────────────────────────── */
+    function renderPopular(items) {
+      const scroll = document.getElementById('popularScroll');
+      if (!scroll || !Array.isArray(items)) return;
+
+      const CARD_LABELS = ['Most Bet', 'Trending', 'Popular Acca', 'Best Value'];
+      const maxBets = Math.max(...items.map(function(i) { return i.bets || 1; }));
+
+      scroll.innerHTML = items.map(function(item, idx) {
+        const pct = Math.round((item.bets / maxBets) * 100);
+        const dir = item.direction;
+        const oddsColor = dir === 'up' ? '#4ade80' : dir === 'down' ? '#f87171' : 'var(--brand)';
+        return `<div class="lo-pop-card" data-idx="${idx}">
+          <div class="lo-pop-label">${CARD_LABELS[idx] || item.marketLabel || ''}</div>
+          <div class="lo-pop-pick">${item.label}</div>
+          <div class="lo-pop-odds" style="color:${oddsColor}">${Number(item.odd || 0).toFixed(2)}</div>
+          <div class="lo-pop-meta">
+            <span class="lo-pop-bets">${(item.bets || 0).toLocaleString()} bets</span>
+            <div class="lo-pop-bar-wrap">
+              <div class="lo-pop-bar"><div class="lo-pop-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    LiveOdds.on('popular:updated', function(items) {
+      /* Flash updating state on cards */
+      document.querySelectorAll('.lo-pop-card').forEach(function(c) {
+        c.classList.add('lo-updating');
+        setTimeout(function() { c.classList.remove('lo-updating'); }, 900);
+      });
+      renderPopular(items);
+    });
+
+    /* ── Betslip odds change notice ─────────────────────────────── */
+    function renderSlipNotice() {
+      const container = document.getElementById('slipOddsNotice');
+      if (!container) return;
+      const changes = LiveOdds.getSlipChanges();
+      if (!changes.length) { container.innerHTML = ''; return; }
+
+      const rows = changes.map(function(c) {
+        const dir = c.direction;
+        const arrow = dir === 'up' ? '▲' : '▼';
+        return `<div class="lo-slip-notice-item">
+          <span class="lo-slip-notice-market">${c.market}</span>
+          <div class="lo-slip-notice-odds">
+            <span class="lo-slip-notice-old">${Number(c.oldOdd).toFixed(2)}</span>
+            <span class="lo-slip-notice-arrow ${dir === 'up' ? 'up' : 'dn'}">${arrow}</span>
+            <span class="lo-slip-notice-new ${dir === 'up' ? 'up' : 'dn'}">${Number(c.newOdd).toFixed(2)}</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="lo-slip-notice">
+          <div class="lo-slip-notice-hdr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            Odds Changed (${changes.length})
+          </div>
+          <div class="lo-slip-notice-list">${rows}</div>
+          <div class="lo-slip-notice-actions">
+            <button class="lo-slip-accept" id="loAcceptBtn">Accept Updated Odds</button>
+            <button class="lo-slip-dismiss" id="loDismissBtn">Keep Current</button>
+          </div>
+        </div>`;
+
+      document.getElementById('loAcceptBtn').addEventListener('click', function() {
+        /* Simulate click-off then click-on each changed bet to force sports.js to update */
+        changes.forEach(function(c) {
+          const safeMarket = String(c.market || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          const btn = document.querySelector(`.odd-btn[data-match-id="${c.matchId}"][data-market="${safeMarket}"]`);
+          if (!btn) return;
+          /* Update the data-odd so sports.js picks up the new value on re-add */
+          btn.dataset.odd = Number(c.newOdd).toFixed(2);
+          btn.querySelector('.odd-val').textContent = Number(c.newOdd).toFixed(2);
+          /* First click removes, second re-adds with new odd */
+          btn.click();
+          setTimeout(function() { btn.click(); }, 30);
+        });
+        LiveOdds.clearSlipChanges();
+        container.innerHTML = '';
+      });
+
+      document.getElementById('loDismissBtn').addEventListener('click', function() {
+        LiveOdds.clearSlipChanges();
+        container.innerHTML = '';
+      });
+    }
+
+    /* ── Seed popular bets on load ──────────────────────────────── */
+    const initState = LiveOdds.getState ? null : null; /* engine not yet started */
+    const seedPopular = [
+      { label:'Man City to Win', marketLabel:'Match Winner', odd:1.72, bets:14820 },
+      { label:'Over 2.5 Goals',  marketLabel:'O/U 2.5',     odd:1.50, bets:9340  },
+      { label:'MCI Win + BTTS',  marketLabel:'Double',       odd:2.83, bets:6210  },
+      { label:'Haaland Scorer',  marketLabel:'First Scorer', odd:2.80, bets:5670  },
+    ];
+    renderPopular(seedPopular);
+
+    /* ── Start engine ───────────────────────────────────────────── */
+    LiveOdds
+      .init({ matchId: matchId, adapter: 'mock' })
+      .start();
+
+  })();
+  </script>
+</body>
+</html>

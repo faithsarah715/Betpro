@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BETPRO — Referrals</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/betslip.css">
+  <style>
+    /* ── Affiliate page styles ──────────────────────────────── */
+    .aff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px}
+    .aff-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px}
+    .aff-stat .label{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+    .aff-stat .value{font-size:24px;font-weight:700;color:var(--text)}
+    .aff-stat .value.brand{color:var(--brand)}
+    .aff-stat .value.success{color:var(--success)}
+
+    .ref-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;margin-bottom:24px}
+    .ref-card h3{font-size:14px;font-weight:600;margin:0 0 14px;color:var(--text)}
+    .ref-code-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .ref-code{font-family:monospace;font-size:22px;font-weight:700;letter-spacing:3px;color:var(--brand);background:rgba(184,243,29,.07);border:1px solid rgba(184,243,29,.2);border-radius:10px;padding:10px 18px;flex:1;text-align:center}
+    .ref-link-row{display:flex;align-items:center;gap:8px}
+    .ref-link-input{flex:1;background:#0a111b;border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:13px;cursor:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .btn-copy{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#000;font-weight:700;font-size:13px;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+    .btn-copy:hover{opacity:.85}
+    .btn-copy.copied{background:var(--success);color:#fff}
+    .share-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .share-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;background:transparent;color:var(--text);transition:background .15s}
+    .share-btn:hover{background:var(--surface-2,#111b28)}
+
+    .aff-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;margin-bottom:24px}
+    .aff-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .aff-section-head h3{font-size:14px;font-weight:600;margin:0;color:var(--text)}
+    .badge-pill{font-size:11px;font-weight:700;background:rgba(184,243,29,.12);color:var(--brand);border-radius:30px;padding:3px 10px}
+
+    .aff-table-wrap{overflow-x:auto}
+    .aff-table{width:100%;border-collapse:collapse;font-size:13px}
+    .aff-table th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding:0 10px 10px;border-bottom:1px solid var(--border)}
+    .aff-table td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+    .aff-table tr:last-child td{border-bottom:none}
+    .aff-table tr:hover td{background:rgba(255,255,255,.02)}
+    .status-badge{display:inline-block;font-size:11px;font-weight:700;border-radius:30px;padding:3px 9px}
+    .status-badge.active{background:rgba(74,222,128,.12);color:var(--success)}
+    .status-badge.pending{background:rgba(255,189,69,.1);color:var(--warn)}
+    .status-badge.withdrawn{background:rgba(255,255,255,.06);color:var(--muted)}
+    .aff-empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+
+    .withdraw-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:8px}
+    .withdraw-input{flex:1;min-width:160px;background:#0a111b;border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:14px}
+    .withdraw-input:focus{outline:none;border-color:var(--brand)}
+    .btn-withdraw{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#000;font-weight:700;font-size:13px;border:none;border-radius:10px;padding:11px 22px;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+    .btn-withdraw:hover{opacity:.85}
+    .btn-withdraw:disabled{opacity:.45;cursor:not-allowed}
+    .withdraw-hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .aff-notice{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+
+    .comm-row-status{font-size:11px;font-weight:700;border-radius:30px;padding:3px 9px;display:inline-block}
+    .comm-row-status.available{background:rgba(74,222,128,.12);color:var(--success)}
+    .comm-row-status.withdrawn{background:rgba(255,255,255,.06);color:var(--muted)}
+    .comm-row-status.pending_withdrawal{background:rgba(255,189,69,.1);color:var(--warn)}
+
+    @media(max-width:600px){
+      .ref-code-row,.ref-link-row{flex-direction:column}
+      .ref-code{font-size:18px}
+      .aff-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body data-page="affiliate">
+
+<template id="page-template">
+  <div class="aff-page" style="max-width:900px;margin:0 auto;padding:0 4px 80px">
+
+    <!-- ── Stats grid ─────────────────────────────────────── -->
+    <div class="aff-grid" id="affStats">
+      <div class="aff-stat"><div class="label">Total Referrals</div><div class="value" id="statTotal">—</div></div>
+      <div class="aff-stat"><div class="label">Active Referrals</div><div class="value brand" id="statActive">—</div></div>
+      <div class="aff-stat"><div class="label">Total Earned</div><div class="value success" id="statEarned">—</div></div>
+      <div class="aff-stat"><div class="label">Available</div><div class="value brand" id="statAvail">—</div></div>
+      <div class="aff-stat"><div class="label">Withdrawn</div><div class="value" id="statWithdrawn">—</div></div>
+    </div>
+
+    <!-- ── Referral link card ─────────────────────────────── -->
+    <div class="ref-card">
+      <h3>Your Referral Code &amp; Link</h3>
+
+      <div class="ref-code-row">
+        <div class="ref-code" id="myCode">••••••••</div>
+        <button class="btn-copy" id="copyCodeBtn" title="Copy referral code">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Code
+        </button>
+      </div>
+
+      <div class="ref-link-row">
+        <div class="ref-link-input" id="myLink" title="Your referral link">—</div>
+        <button class="btn-copy" id="copyLinkBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Link
+        </button>
+      </div>
+
+      <div class="share-row" id="shareRow">
+        <button class="share-btn" data-share="whatsapp">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.004 2C6.477 2 2 6.477 2 12.004c0 1.77.463 3.48 1.34 4.998L2 22l5.135-1.328A9.93 9.93 0 0 0 12.004 22C17.53 22 22 17.522 22 11.996 22 6.477 17.53 2 12.004 2z" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+          WhatsApp
+        </button>
+        <button class="share-btn" data-share="twitter">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          Twitter/X
+        </button>
+        <button class="share-btn" data-share="telegram">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.917 7.361-1.685 7.94c-.123.56-.455.695-.92.432l-2.55-1.878-1.23 1.184c-.136.136-.25.25-.512.25l.183-2.59 4.718-4.26c.205-.183-.045-.284-.316-.101L8.29 14.77l-2.49-.776c-.542-.17-.553-.542.113-.803l9.699-3.741c.45-.163.845.101.305.911z"/></svg>
+          Telegram
+        </button>
+        <button class="share-btn" data-share="copy-msg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.91 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.82 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 5.9 5.9l.9-.9a2 2 0 0 1 2.11-.45c.907.34 1.85.573 2.81.7A2 2 0 0 1 21.93 17z"/></svg>
+          Message
+        </button>
+      </div>
+
+      <p class="aff-notice">
+        Earn <strong id="commRate">5%</strong> commission on every qualifying first deposit from your referrals.
+        Commission is paid automatically once a deposit is approved.
+      </p>
+    </div>
+
+    <!-- ── Referral history ───────────────────────────────── -->
+    <div class="aff-section">
+      <div class="aff-section-head">
+        <h3>Referral History</h3>
+        <span class="badge-pill" id="refCountBadge">0 referrals</span>
+      </div>
+      <div class="aff-table-wrap">
+        <table class="aff-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Joined</th>
+              <th>First Deposit</th>
+              <th>Commission</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="refBody">
+            <tr><td colspan="5" class="aff-empty">Loading referrals…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Commission withdrawal ──────────────────────────── -->
+    <div class="aff-section">
+      <div class="aff-section-head">
+        <h3>Withdraw Commission</h3>
+        <span class="badge-pill" id="availBadge">₦0.00 available</span>
+      </div>
+      <div class="withdraw-row">
+        <input class="withdraw-input" type="number" id="withdrawAmt" placeholder="Enter amount" min="1" step="0.01">
+        <button class="btn-withdraw" id="withdrawBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          Request Withdrawal
+        </button>
+      </div>
+      <div class="withdraw-hint" id="withdrawHint">Minimum withdrawal: loading…</div>
+      <div id="withdrawMsg" style="margin-top:8px;font-size:13px"></div>
+    </div>
+
+    <!-- ── Commission transactions ──────────────────────────── -->
+    <div class="aff-section">
+      <div class="aff-section-head">
+        <h3>Commission History</h3>
+      </div>
+      <div class="aff-table-wrap">
+        <table class="aff-table">
+          <thead>
+            <tr>
+              <th>Referred User</th>
+              <th>Their Deposit</th>
+              <th>Rate</th>
+              <th>Commission</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="commBody">
+            <tr><td colspan="6" class="aff-empty">Loading commissions…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</template>
+
+<script src="assets/js/betslip-store.js"></script>
+<script src="assets/js/betslip-ui.js"></script>
+<script src="assets/js/betslip.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+/* ── Affiliate page logic ──────────────────────────────────────────── */
+(function () {
+  const API    = 'http://127.0.0.1:3000/api/affiliate';
+  const naira  = v => '₦' + Number(v).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtDate= d => d ? new Date(d).toLocaleDateString('en-NG', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+
+  let _link = '';
+  let _available = 0;
+  let _minWithdrawal = 1000;
+
+  function authHeaders() {
+    const t = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) };
+  }
+
+  async function loadMe() {
+    try {
+      const r = await fetch(API + '/me', { headers: authHeaders() });
+      if (!r.ok) return;
+      const { affiliate } = await r.json();
+      if (!affiliate) return;
+
+      document.getElementById('myCode').textContent  = affiliate.referral_code;
+      document.getElementById('myLink').textContent  = affiliate.referral_link;
+      _link = affiliate.referral_link;
+
+      document.getElementById('statTotal').textContent    = affiliate.total_referrals;
+      document.getElementById('statActive').textContent   = affiliate.active_referrals;
+      document.getElementById('statEarned').textContent   = naira(affiliate.total_earned);
+      document.getElementById('statAvail').textContent    = naira(affiliate.available);
+      document.getElementById('statWithdrawn').textContent= naira(affiliate.withdrawn);
+
+      _available = affiliate.available;
+      document.getElementById('availBadge').textContent = naira(affiliate.available) + ' available';
+    } catch (_) { /* silently degrade */ }
+  }
+
+  async function loadReferrals() {
+    try {
+      const r = await fetch(API + '/referrals?limit=50', { headers: authHeaders() });
+      if (!r.ok) return;
+      const { referrals, total } = await r.json();
+
+      document.getElementById('refCountBadge').textContent = total + ' referral' + (total !== 1 ? 's' : '');
+
+      const tbody = document.getElementById('refBody');
+      if (!referrals || !referrals.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="aff-empty">No referrals yet. Share your link to get started!</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = referrals.map(r => `
+        <tr>
+          <td><strong>${r.full_name}</strong><br><span style="font-size:11px;color:var(--muted)">${r.email}</span></td>
+          <td>${fmtDate(r.registered_at)}</td>
+          <td>${r.first_deposit ? naira(r.first_deposit) : '<span style="color:var(--muted)">—</span>'}</td>
+          <td>${r.commission_earned > 0 ? '<span style="color:var(--success)">' + naira(r.commission_earned) + '</span>' : '<span style="color:var(--muted)">—</span>'}</td>
+          <td><span class="status-badge ${r.status}">${r.status}</span></td>
+        </tr>`).join('');
+    } catch (_) { /* silently degrade */ }
+  }
+
+  async function loadCommissions() {
+    try {
+      const r = await fetch(API + '/commissions', { headers: authHeaders() });
+      if (!r.ok) return;
+      const { commissions } = await r.json();
+
+      const tbody = document.getElementById('commBody');
+      if (!commissions || !commissions.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="aff-empty">No commissions yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = commissions.map(c => `
+        <tr>
+          <td>${c.referred_name}</td>
+          <td>${naira(c.deposit_amount)}</td>
+          <td>${c.commission_rate}%</td>
+          <td style="color:var(--success);font-weight:600">${naira(c.commission_amount)}</td>
+          <td><span class="comm-row-status ${c.status}">${c.status.replace('_', ' ')}</span></td>
+          <td>${fmtDate(c.created_at)}</td>
+        </tr>`).join('');
+    } catch (_) { /* silently degrade */ }
+  }
+
+  /* ── Copy / share ───────────────────────────────────────────── */
+  function flashCopied(btn) {
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
+  }
+
+  function setupCopy() {
+    document.getElementById('copyCodeBtn')?.addEventListener('click', function () {
+      navigator.clipboard?.writeText(document.getElementById('myCode').textContent.trim())
+        .then(() => flashCopied(this))
+        .catch(() => {});
+    });
+
+    document.getElementById('copyLinkBtn')?.addEventListener('click', function () {
+      navigator.clipboard?.writeText(_link)
+        .then(() => flashCopied(this))
+        .catch(() => {});
+    });
+
+    document.getElementById('shareRow')?.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-share]');
+      if (!btn || !_link) return;
+      const msg = 'Join me on BETPRO and win big! Sign up with my referral link: ' + _link;
+      const action = btn.dataset.share;
+      const urls = {
+        whatsapp: 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg),
+        twitter:  'https://twitter.com/intent/tweet?text=' + encodeURIComponent(msg),
+        telegram: 'https://t.me/share/url?url=' + encodeURIComponent(_link) + '&text=' + encodeURIComponent('Join BETPRO with my referral link!'),
+      };
+      if (urls[action]) {
+        window.open(urls[action], '_blank', 'noopener');
+      } else if (action === 'copy-msg') {
+        navigator.clipboard?.writeText(msg).then(() => {
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.91 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.82 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 5.9 5.9l.9-.9a2 2 0 0 1 2.11-.45c.907.34 1.85.573 2.81.7A2 2 0 0 1 21.93 17z"/></svg> Message`, 2000);
+        }).catch(() => {});
+      }
+    });
+  }
+
+  /* ── Withdraw ───────────────────────────────────────────────── */
+  async function loadWithdrawSettings() {
+    try {
+      const r = await fetch('http://127.0.0.1:3000/api/affiliate-admin/settings');
+      /* fallback if 401/403 — default values already known */
+      if (r.ok) {
+        const { settings } = await r.json();
+        _minWithdrawal = Number(settings.min_withdrawal || 1000);
+        const commRate = settings.commission_rate || 5;
+        document.getElementById('commRate').textContent = commRate + '%';
+      }
+    } catch (_) { /* ignore — defaults apply */ }
+    document.getElementById('withdrawHint').textContent =
+      'Minimum withdrawal: ' + naira(_minWithdrawal) + '. Payouts are processed within 24–48 hours.';
+  }
+
+  function setupWithdraw() {
+    document.getElementById('withdrawBtn')?.addEventListener('click', async function () {
+      const input = document.getElementById('withdrawAmt');
+      const amt   = parseFloat(input.value || 0);
+      const msgEl = document.getElementById('withdrawMsg');
+
+      msgEl.style.color = 'var(--danger)';
+
+      if (!amt || amt <= 0) { msgEl.textContent = 'Enter a valid amount.'; return; }
+      if (amt < _minWithdrawal) { msgEl.textContent = 'Minimum withdrawal is ' + naira(_minWithdrawal) + '.'; return; }
+      if (amt > _available)     { msgEl.textContent = 'Insufficient available commission (' + naira(_available) + ').'; return; }
+
+      this.disabled = true;
+      this.textContent = 'Requesting…';
+      msgEl.textContent = '';
+
+      try {
+        const r = await fetch(API + '/withdraw', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ amount: amt }),
+        });
+        const data = await r.json().catch(() => ({}));
+
+        if (r.ok && data.success) {
+          msgEl.style.color = 'var(--success)';
+          msgEl.textContent = data.message || 'Withdrawal requested!';
+          input.value = '';
+          await loadMe();
+        } else {
+          msgEl.style.color = 'var(--danger)';
+          msgEl.textContent = data.message || 'Request failed. Try again.';
+        }
+      } catch (_) {
+        msgEl.textContent = 'Could not reach server.';
+      }
+
+      this.disabled = false;
+      this.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M12 5v14M5 12l7 7 7-7"/></svg> Request Withdrawal`;
+    });
+  }
+
+  /* ── Init ────────────────────────────────────────────────────── */
+  function startWhenReady(maxFrames) {
+    let n = 0;
+    function check() {
+      if (document.getElementById('affStats')) {
+        setupCopy();
+        setupWithdraw();
+        Promise.all([loadMe(), loadReferrals(), loadCommissions(), loadWithdrawSettings()]);
+      } else if (++n < maxFrames) {
+        requestAnimationFrame(check);
+      }
+    }
+    requestAnimationFrame(check);
+  }
+
+  startWhenReady(120);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error Reports · Admin · BETPRO</title>
+<link rel="stylesheet" href="assets/css/admin-phase6.css">
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">BET<span style="color:#fff">PRO</span></div>
+    <div class="gate-sub">Admin Access Required</div>
+    <input class="gate-input" id="gateInput" type="password" placeholder="Admin key…" autocomplete="off">
+    <button class="gate-btn" id="gateBtn">Unlock Panel</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+</div>
+
+<div id="adminApp" style="display:none;width:100%;display:none">
+  <aside class="a6-sidebar">
+    <div class="a6-sidebar-logo">BET<span>PRO</span> <span style="font-size:11px;color:var(--muted);font-weight:500">Admin</span></div>
+    <div class="a6-sidebar-section">Core</div>
+    <a href="admin.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a>
+    <a href="users.html"             class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Users</span></a>
+    <a href="admin-deposits.html"    class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>Deposits</span></a>
+    <a href="admin-withdrawals.html" class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Withdrawals</span></a>
+    <div class="a6-sidebar-section">Production</div>
+    <a href="admin-health.html"      class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>System Health</span></a>
+    <a href="admin-audit.html"       class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Audit Logs</span></a>
+    <a href="admin-fraud.html"       class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Fraud Detection</span></a>
+    <a href="admin-errors.html"      class="a6-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Error Reports</span></a>
+    <a href="admin-reports.html"     class="a6-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Reports</span></a>
+    <button class="a6-sidebar-logout" id="logoutBtn">🔒 Lock Panel</button>
+  </aside>
+
+  <div class="a6-main">
+    <div class="a6-topbar">
+      <div>
+        <div class="a6-page-title">🐛 Error Reports</div>
+        <div class="a6-page-sub">Frontend and backend error capture</div>
+      </div>
+      <div class="a6-topbar-actions">
+        <button class="btn btn-danger btn-sm" id="clearBtn">🗑 Clear Old (30d)</button>
+        <span id="totalCount" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+    </div>
+
+    <div class="a6-content">
+      <!-- Top errors by type -->
+      <div class="a6-card" style="margin-bottom:16px">
+        <div class="a6-card-head"><div class="a6-card-title">Top Error Types (Last 7 Days)</div></div>
+        <div style="padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px" id="summaryRow"></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="a6-filters" style="margin-bottom:0;border-radius:var(--radius) var(--radius) 0 0">
+        <select class="a6-filter-select" id="fSource">
+          <option value="">All Sources</option>
+          <option value="frontend">Frontend</option>
+          <option value="backend">Backend</option>
+        </select>
+        <input class="a6-filter-input" id="fType" placeholder="Error type…">
+        <input class="a6-filter-input" id="fFrom" type="date">
+        <input class="a6-filter-input" id="fTo"   type="date">
+        <button class="a6-filter-btn" id="filterBtn">Filter</button>
+        <button class="a6-filter-btn-ghost" id="resetBtn">Clear</button>
+      </div>
+
+      <div class="a6-card" style="border-radius:0 0 var(--radius) var(--radius)">
+        <div class="a6-table-wrap">
+          <table class="a6-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Source</th>
+                <th>Type</th>
+                <th>Message</th>
+                <th>URL / Location</th>
+                <th>User</th>
+                <th>IP</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="errBody">
+              <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="a6-pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div id="detailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:680px;width:90%;padding:24px;max-height:85vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:800">Error Detail</div>
+      <button onclick="document.getElementById('detailModal').style.display='none'" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <pre id="detailPre" style="background:rgba(0,0,0,.4);border-radius:10px;padding:16px;font-size:11px;color:#f87171;overflow:auto;white-space:pre-wrap;word-break:break-all;max-height:500px"></pre>
+  </div>
+</div>
+
+<div id="a6Toast"></div>
+
+<script>
+const API    = 'http://127.0.0.1:3000/api';
+const SS_KEY = 'bp_admin_key';
+let adminKey = sessionStorage.getItem(SS_KEY) || '';
+let curPage  = 1;
+
+const gate = document.getElementById('gate');
+const app  = document.getElementById('adminApp');
+
+function unlock(k) {
+  adminKey = k; sessionStorage.setItem(SS_KEY, k);
+  gate.classList.add('hidden'); app.style.display = 'flex';
+  loadSummary(); loadErrors();
+}
+document.getElementById('gateBtn').addEventListener('click', async () => {
+  const k = document.getElementById('gateInput').value.trim();
+  if (!k) return;
+  const err = document.getElementById('gateError'); err.textContent = '';
+  try {
+    const r = await fetch(`${API}/admin/health`, { headers: { 'x-admin-key': k } });
+    if (r.status === 403) { err.textContent = 'Wrong admin key.'; return; }
+    unlock(k);
+  } catch { err.textContent = 'Cannot reach server.'; }
+});
+document.getElementById('gateInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gateBtn').click(); });
+if (adminKey) unlock(adminKey);
+document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem(SS_KEY); adminKey = ''; gate.classList.remove('hidden'); app.style.display = 'none'; });
+
+async function loadSummary() {
+  try {
+    const r = await fetch(`${API}/admin/errors/meta/summary`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) return;
+    const row = document.getElementById('summaryRow');
+    if (!j.data.length) { row.innerHTML = '<span style="color:var(--muted);font-size:12px">No errors in last 7 days ✅</span>'; return; }
+    row.innerHTML = j.data.map(e => `
+      <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:9px;padding:8px 14px">
+        <div style="font-size:11px;font-weight:800;color:#f87171">${e.type||'unknown'} <span style="opacity:.6">·</span> ${e.source}</div>
+        <div style="font-size:19px;font-weight:900;color:var(--text)">${e.cnt}</div>
+        <div style="font-size:10px;color:var(--muted)">Last: ${_time(e.last_seen)}</div>
+      </div>
+    `).join('');
+  } catch {}
+}
+
+async function loadErrors(pg = 1) {
+  curPage = pg;
+  const body = document.getElementById('errBody');
+  body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">Loading…</td></tr>';
+
+  const params = new URLSearchParams({ page: pg, limit: 50 });
+  const src = document.getElementById('fSource').value;
+  const typ = document.getElementById('fType').value.trim();
+  const frm = document.getElementById('fFrom').value;
+  const to  = document.getElementById('fTo').value;
+  if (src) params.set('source', src);
+  if (typ) params.set('type', typ);
+  if (frm) params.set('from', frm);
+  if (to)  params.set('to', to);
+
+  try {
+    const r = await fetch(`${API}/admin/errors?${params}`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) return;
+    renderErrors(j.data);
+  } catch { toast('Load failed', 'err'); }
+}
+
+function renderErrors({ errors, total, page, pages }) {
+  document.getElementById('totalCount').textContent = `${total.toLocaleString()} errors`;
+  const body = document.getElementById('errBody');
+  if (!errors.length) {
+    body.innerHTML = `<tr><td colspan="8"><div class="a6-empty"><div class="a6-empty-icon">✅</div><div class="a6-empty-title">No errors</div><div class="a6-empty-sub">No errors match your filters</div></div></td></tr>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  body.innerHTML = errors.map(e => `
+    <tr>
+      <td class="mono" style="font-size:10px;white-space:nowrap">${_time(e.created_at)}</td>
+      <td><span class="badge ${e.source==='frontend'?'badge-warning':'badge-danger'}">${e.source}</span></td>
+      <td style="font-size:11px;font-weight:700;color:var(--muted)">${e.type||'unknown'}</td>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:#f87171" title="${_esc(e.message)}">${_esc(e.message||'')}</td>
+      <td style="font-size:10px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.url||`L${e.line_no||'?'}:C${e.col_no||'?'}`}</td>
+      <td style="font-size:10px;color:var(--muted)">${e.user_id||'–'}</td>
+      <td class="mono" style="font-size:10px">${e.ip_address||'–'}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="viewDetail(${e.id})">Detail</button></td>
+    </tr>
+  `).join('');
+
+  const pg = document.getElementById('pagination');
+  pg.innerHTML = pages <= 1 ? '' : `
+    <button class="a6-pg-btn" onclick="loadErrors(${page-1})" ${page<=1?'disabled':''}>← Prev</button>
+    <span class="a6-pg-info">Page ${page} of ${pages} · ${total} total</span>
+    <button class="a6-pg-btn" onclick="loadErrors(${page+1})" ${page>=pages?'disabled':''}>Next →</button>`;
+}
+
+async function viewDetail(id) {
+  try {
+    const r = await fetch(`${API}/admin/errors/${id}`, { headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    if (!j.success) return;
+    document.getElementById('detailPre').textContent = JSON.stringify(j.data, null, 2);
+    document.getElementById('detailModal').style.display = 'flex';
+  } catch {}
+}
+
+document.getElementById('filterBtn').addEventListener('click', () => loadErrors(1));
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('fSource').selectedIndex = 0;
+  ['fType','fFrom','fTo'].forEach(id => document.getElementById(id).value = '');
+  loadErrors(1);
+});
+document.getElementById('clearBtn').addEventListener('click', async () => {
+  if (!confirm('Delete error reports older than 30 days?')) return;
+  try {
+    const r = await fetch(`${API}/admin/errors/clear?days=30`, { method: 'DELETE', headers: { 'x-admin-key': adminKey } });
+    const j = await r.json();
+    toast(j.success ? `Deleted ${j.deleted} old records` : j.message, j.success ? 'ok' : 'err');
+    if (j.success) { loadSummary(); loadErrors(1); }
+  } catch { toast('Clear failed', 'err'); }
+});
+
+function _time(ts) { const d = new Date(ts); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function _esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = `a6-toast ${type}`; el.textContent = msg;
+  document.getElementById('a6Toast').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+</script>
+
+<!-- ── Frontend Error Capture (self-referential) ──────────────── -->
+<script>
+window.addEventListener('error', e => {
+  fetch(`${window.location.origin.replace(':5500','').replace(':8080','') || 'http://127.0.0.1:3000'}/api/errors/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      source: 'frontend', type: 'JS_ERROR',
+      message: e.message, stack: e.error?.stack,
+      url: e.filename, line: e.lineno, col: e.colno,
+    }),
+  }).catch(() => {});
+});
+</script>
+</body>
+</html>

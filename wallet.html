@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <title>Wallet · BETPRO</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    .loading-shield {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 18px; background: var(--bg);
+    }
+    .loading-shield.hidden { display: none; }
+    .spin-ring {
+      width: 44px; height: 44px;
+      border: 3px solid rgba(184,243,29,.15);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-shield p { color: var(--muted); font-size: 13px; }
+
+    .balance-hero {
+      position: relative; overflow: hidden;
+      padding: 28px 28px 24px;
+      background: linear-gradient(135deg, #141e2c, #1a2f10);
+      border: 1px solid rgba(184,243,29,.18);
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .balance-hero::after {
+      content: ''; position: absolute;
+      width: 260px; height: 260px;
+      right: -80px; top: -100px;
+      border: 40px solid rgba(184,243,29,.06);
+      border-radius: 50%; pointer-events: none;
+    }
+    .balance-label {
+      position: relative; z-index: 1;
+      font-size: 11px; font-weight: 800;
+      color: rgba(184,243,29,.65);
+      letter-spacing: 1.4px; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .balance-amount {
+      position: relative; z-index: 1;
+      font-size: clamp(34px,5vw,52px);
+      font-weight: 900; letter-spacing: -2.5px;
+      line-height: 1; color: #fff; margin-bottom: 6px;
+    }
+    .balance-amount span { color: var(--brand); }
+    .balance-sub {
+      position: relative; z-index: 1;
+      color: rgba(255,255,255,.35); font-size: 11px;
+      margin-bottom: 18px;
+    }
+    .balance-refresh {
+      position: relative; z-index: 1;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px;
+      background: rgba(184,243,29,.08);
+      border: 1px solid rgba(184,243,29,.2);
+      border-radius: 8px;
+      color: var(--brand); font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: .15s;
+    }
+    .balance-refresh:hover { background: rgba(184,243,29,.14); }
+    .balance-refresh svg { width: 13px; height: 13px; }
+    .balance-refresh.spinning svg { animation: spin .6s linear infinite; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-head h3 { margin: 0; font-size: 13px; font-weight: 800; }
+    .panel-body { padding: 18px; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px; margin-bottom: 16px;
+    }
+    .quick-btn {
+      min-height: 38px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 12px; font-weight: 800;
+      color: var(--muted);
+      cursor: pointer; transition: .15s;
+    }
+    .quick-btn:hover, .quick-btn.active {
+      color: var(--brand);
+      border-color: rgba(184,243,29,.35);
+      background: rgba(184,243,29,.07);
+    }
+
+    .wallet-input-wrap {
+      position: relative; margin-bottom: 14px;
+    }
+    .wallet-input-wrap label {
+      display: block; font-size: 10px; font-weight: 800;
+      color: var(--muted); letter-spacing: .6px;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .wallet-input-prefix {
+      position: absolute; left: 13px; bottom: 12px;
+      font-size: 14px; font-weight: 800; color: var(--muted);
+      pointer-events: none;
+    }
+    .wallet-input {
+      width: 100%; height: 46px;
+      padding: 0 14px 0 30px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 15px; font-weight: 700; color: var(--text);
+      outline: none; transition: border-color .2s;
+    }
+    .wallet-input:focus { border-color: rgba(184,243,29,.4); }
+    .wallet-input::placeholder { color: rgba(255,255,255,.2); font-size: 13px; }
+
+    .pay-methods { display: grid; gap: 8px; margin-bottom: 16px; }
+    .pay-method {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer; transition: .15s;
+    }
+    .pay-method:hover { border-color: rgba(255,255,255,.14); }
+    .pay-method.selected {
+      border-color: rgba(184,243,29,.35);
+      background: rgba(184,243,29,.05);
+    }
+    .pay-method-icon {
+      width: 34px; height: 34px;
+      display: grid; place-items: center;
+      border-radius: 9px;
+      background: rgba(255,255,255,.06);
+      font-size: 17px; flex-shrink: 0;
+    }
+    .pay-method-name { flex: 1; font-size: 13px; font-weight: 700; }
+    .pay-method-check {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      display: grid; place-items: center;
+      flex-shrink: 0; transition: .15s;
+    }
+    .pay-method.selected .pay-method-check {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+    .pay-method.selected .pay-method-check::after {
+      content: '';
+      width: 6px; height: 4px;
+      border-left: 1.5px solid #0a0f08;
+      border-bottom: 1.5px solid #0a0f08;
+      transform: rotate(-45deg) translate(0, -1px);
+    }
+
+    .wallet-actions-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .btn-deposit {
+      height: 46px;
+      background: var(--brand); color: #0a0f08;
+      border: 0; border-radius: 12px;
+      font-size: 14px; font-weight: 900;
+      cursor: pointer; transition: .15s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .btn-deposit:hover { background: #c9ff37; transform: translateY(-1px); }
+    .btn-withdraw {
+      height: 46px;
+      background: rgba(59,130,246,.1);
+      border: 1px solid rgba(59,130,246,.25);
+      color: #60a5fa; border-radius: 12px;
+      font-size: 14px; font-weight: 900;
+      cursor: pointer; transition: .15s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .btn-withdraw:hover { background: rgba(59,130,246,.18); transform: translateY(-1px); }
+
+    .tx-list { display: grid; gap: 6px; }
+    .tx-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .tx-icon {
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      border-radius: 10px; flex-shrink: 0;
+      font-size: 15px;
+    }
+    .tx-icon.deposit      { background: rgba(74,222,128,.1); }
+    .tx-icon.withdraw     { background: rgba(59,130,246,.1); }
+    .tx-icon.bet          { background: rgba(251,146,60,.1); }
+    .tx-icon.win          { background: rgba(184,243,29,.1); }
+    .tx-icon.paystack     { background: rgba(0,120,90,.15); }
+    .tx-icon.flutterwave  { background: rgba(127,31,255,.15); }
+    .tx-icon.bank-transfer{ background: rgba(59,130,246,.1); }
+    .tx-body { flex: 1; min-width: 0; }
+    .tx-type { font-size: 12px; font-weight: 800; text-transform: capitalize; }
+    .tx-ref  { font-size: 10px; color: var(--muted); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-date { font-size: 10px; color: rgba(255,255,255,.3); white-space: nowrap; }
+    .tx-amount { font-size: 13px; font-weight: 900; white-space: nowrap; }
+    .tx-amount.credit { color: var(--success); }
+    .tx-amount.debit  { color: var(--danger); }
+    .tx-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 28px 0; }
+
+    .dep-badge {
+      font-size: 9px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 5px; white-space: nowrap;
+    }
+    .dep-badge.success   { background: rgba(74,222,128,.15); color: #4ade80; }
+    .dep-badge.approved  { background: rgba(74,222,128,.15); color: #4ade80; }
+    .dep-badge.pending   { background: rgba(255,189,69,.15);  color: #ffbd45; }
+    .dep-badge.failed    { background: rgba(255,91,112,.15);  color: #ff5b70; }
+    .dep-badge.cancelled { background: rgba(255,255,255,.08); color: var(--muted); }
+
+    .toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s, transform .25s;
+      z-index: 9999; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: var(--brand); color: #0a0f08; }
+    .toast.error   { background: var(--danger); color: #fff; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.72);
+      z-index: 500; align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px 24px;
+      width: min(420px, calc(100vw - 32px));
+      text-align: center;
+    }
+    .modal-icon {
+      width: 52px; height: 52px; margin: 0 auto 16px;
+      border-radius: 16px;
+      display: grid; place-items: center;
+      font-size: 24px;
+    }
+    .modal-icon.green { background: rgba(184,243,29,.1); }
+    .modal-icon.blue  { background: rgba(59,130,246,.1); }
+    .modal-box h3 { margin: 0 0 6px; font-size: 17px; font-weight: 900; }
+    .modal-box p  { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .modal-amount {
+      font-size: 28px; font-weight: 900;
+      color: var(--brand); margin-bottom: 22px;
+      letter-spacing: -1px;
+    }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-cancel {
+      height: 44px; background: rgba(255,255,255,.06);
+      border: 1px solid var(--line); border-radius: 11px;
+      color: var(--muted); font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: .15s;
+    }
+    .modal-cancel:hover { color: var(--text); border-color: rgba(255,255,255,.18); }
+    .modal-confirm {
+      height: 44px; border: 0; border-radius: 11px;
+      font-size: 13px; font-weight: 900; cursor: pointer; transition: .15s;
+    }
+    .modal-confirm.green { background: var(--brand); color: #0a0f08; }
+    .modal-confirm.green:hover { background: #c9ff37; }
+    .modal-confirm.blue { background: rgba(59,130,246,.85); color: #fff; }
+    .modal-confirm.blue:hover { background: #3b82f6; }
+
+    .api-error-bar {
+      display: none; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding: 11px 14px;
+      background: rgba(255,91,112,.07);
+      border: 1px solid rgba(255,91,112,.2);
+      border-radius: 12px; color: #ff8b99; font-size: 12px;
+    }
+    .api-error-bar.visible { display: flex; }
+    .api-error-bar button {
+      margin-left: auto; padding: 4px 10px;
+      background: rgba(255,91,112,.12);
+      border: 1px solid rgba(255,91,112,.25);
+      border-radius: 7px; color: #ff8b99; font-size: 11px; cursor: pointer;
+    }
+
+    @media (max-width: 700px) { .quick-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 420px) { .wallet-actions-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+
+<body data-page="wallet">
+
+  <div class="loading-shield" id="loadingShield">
+    <div class="spin-ring"></div>
+    <p>Loading wallet…</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">B</span>
+        <span>BET<span>PRO</span></span>
+      </a>
+
+      <nav>
+        <div class="nav-list">
+          <a class="nav-item" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a class="nav-item" href="sports.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+            <span class="nav-label">Sports</span>
+          </a>
+          <a class="nav-item active" href="wallet.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+            <span class="nav-label">Wallet</span>
+          </a>
+          <a class="nav-item" href="history.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            <span class="nav-label">Bet History</span>
+          </a>
+          <a class="nav-item" href="transaction.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a class="nav-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span class="nav-label">Profile</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="nav-item" id="sidebarLogout" style="border:0;cursor:pointer;width:100%;background:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#ff6b7d">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          <span class="nav-label" style="color:#ff6b7d">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <div class="page-kicker">BETPRO</div>
+            <div class="page-name">Wallet</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="balance">
+            <small>Balance</small>
+            <strong id="topbarBalance">₦0.00</strong>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar" id="topbarAvatar">?</div>
+            <div class="profile-meta">
+              <strong id="topbarName">…</strong>
+              <small id="topbarEmail">—</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content" style="max-width:760px;">
+
+        <!-- Error bar -->
+        <div class="api-error-bar" id="errorBar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="errorMsg">Could not reach server.</span>
+          <button id="retryBtn">Retry</button>
+        </div>
+
+        <!-- Balance Hero -->
+        <div class="balance-hero">
+          <div class="balance-label">Wallet Balance</div>
+          <div class="balance-amount"><span>₦</span><span id="balanceDisplay">0.00</span></div>
+          <div class="balance-sub" id="balanceSub">Loading…</div>
+          <button class="balance-refresh" id="refreshBalanceBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+            Refresh
+          </button>
+        </div>
+
+        <!-- Fund Wallet Panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Fund Wallet</h3>
+          </div>
+          <div class="panel-body">
+
+            <!-- Quick amounts -->
+            <div class="quick-grid">
+              <button class="quick-btn" onclick="setAmount(500)">₦500</button>
+              <button class="quick-btn" onclick="setAmount(1000)">₦1,000</button>
+              <button class="quick-btn" onclick="setAmount(5000)">₦5,000</button>
+              <button class="quick-btn" onclick="setAmount(10000)">₦10,000</button>
+            </div>
+
+            <!-- Amount input -->
+            <div class="wallet-input-wrap">
+              <label>Amount</label>
+              <span class="wallet-input-prefix">₦</span>
+              <input
+                id="amountInput"
+                class="wallet-input"
+                type="number"
+                min="100"
+                placeholder="Enter amount (min ₦100)"
+                oninput="clearQuickActive()"
+              >
+            </div>
+
+            <!-- Payment methods -->
+            <div class="pay-methods" id="payMethods">
+              <div class="pay-method selected" data-method="paystack" onclick="selectMethod(this)">
+                <div class="pay-method-icon">💳</div>
+                <div class="pay-method-name">
+                  Paystack
+                  <div style="font-size:10px;color:var(--muted);font-weight:500;margin-top:1px;">Card · Bank · USSD</div>
+                </div>
+                <div class="pay-method-check"></div>
+              </div>
+              <div class="pay-method" data-method="flutterwave" onclick="selectMethod(this)">
+                <div class="pay-method-icon">💜</div>
+                <div class="pay-method-name">
+                  Flutterwave
+                  <div style="font-size:10px;color:var(--muted);font-weight:500;margin-top:1px;">Card · Bank · Mobile Money</div>
+                </div>
+                <div class="pay-method-check"></div>
+              </div>
+              <div class="pay-method" data-method="bank_transfer" onclick="selectMethod(this)">
+                <div class="pay-method-icon">🏦</div>
+                <div class="pay-method-name">
+                  Bank Transfer
+                  <div style="font-size:10px;color:var(--muted);font-weight:500;margin-top:1px;">Manual · Requires admin approval</div>
+                </div>
+                <div class="pay-method-check"></div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="wallet-actions-row">
+              <button class="btn-deposit" onclick="openDepositModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                Deposit
+              </button>
+              <button class="btn-withdraw" onclick="openWithdrawModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 19l-7-7 7-7"/></svg>
+                Withdraw
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Deposit History Panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Deposit History</h3>
+            <button class="balance-refresh" id="refreshDepositsBtn" style="position:static;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="panel-body">
+            <div class="tx-list" id="depositList">
+              <div class="tx-empty">Loading deposits…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Recent Transactions</h3>
+            <button class="balance-refresh" id="refreshTxBtn" style="position:static;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="panel-body">
+            <div class="tx-list" id="txList">
+              <div class="tx-empty">Loading transactions…</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7"/></svg>
+      Home
+    </a>
+    <a href="sports.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>
+      Sports
+    </a>
+    <a href="wallet.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4Z"/></svg>
+      Wallet
+    </a>
+    <a href="history.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+      Bets
+    </a>
+    <a href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <!-- Confirm Deposit Modal -->
+  <div class="modal-backdrop" id="depositModal">
+    <div class="modal-box">
+      <div class="modal-icon green">💳</div>
+      <h3>Confirm Deposit</h3>
+      <p id="depositModalMsg">You will be redirected to <strong id="depositModalMethod">—</strong> to complete your payment securely.</p>
+      <div class="modal-amount" id="depositModalAmount">₦0</div>
+      <div class="modal-btns">
+        <button class="modal-cancel" onclick="closeModal('depositModal')">Cancel</button>
+        <button class="modal-confirm green" id="depositConfirmBtn" onclick="confirmDeposit()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Withdraw Modal -->
+  <div class="modal-backdrop" id="withdrawModal">
+    <div class="modal-box">
+      <div class="modal-icon blue">💸</div>
+      <h3>Confirm Withdrawal</h3>
+      <p>Withdraw from your wallet balance.</p>
+      <div class="modal-amount" id="withdrawModalAmount">₦0</div>
+      <div class="modal-btns">
+        <button class="modal-cancel" onclick="closeModal('withdrawModal')">Cancel</button>
+        <button class="modal-confirm blue" id="withdrawConfirmBtn" onclick="confirmWithdraw()">Withdraw</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var BASE = 'http://127.0.0.1:3000/api';
+
+    /* ── Auth guard ──────────────────────────────────────────── */
+    var token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    var user  = null;
+    try {
+      user = JSON.parse(localStorage.getItem('user') || localStorage.getItem('betproUser') || 'null');
+    } catch (_) {}
+
+    if (!token || !user) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    /* ── State ───────────────────────────────────────────────── */
+    var currentBalance = Number(user.balance || 0);
+    var pendingAmount  = 0;
+    var selectedMethod = 'paystack';
+
+    /* ── DOM refs ────────────────────────────────────────────── */
+    var loadingShield  = document.getElementById('loadingShield');
+    var balanceDisplay = document.getElementById('balanceDisplay');
+    var balanceSub     = document.getElementById('balanceSub');
+    var topbarBalance  = document.getElementById('topbarBalance');
+    var topbarAvatar   = document.getElementById('topbarAvatar');
+    var topbarName     = document.getElementById('topbarName');
+    var topbarEmail    = document.getElementById('topbarEmail');
+    var errorBar       = document.getElementById('errorBar');
+    var errorMsg       = document.getElementById('errorMsg');
+    var amountInput    = document.getElementById('amountInput');
+    var txList         = document.getElementById('txList');
+    var depositList    = document.getElementById('depositList');
+
+    /* ── Helpers ─────────────────────────────────────────────── */
+    function fmt(n) {
+      return '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showBalance(n) {
+      currentBalance = Number(n);
+      var str = currentBalance.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      balanceDisplay.textContent = str;
+      topbarBalance.textContent  = '₦' + str;
+      try {
+        var u = JSON.parse(localStorage.getItem('user') || 'null');
+        if (u) { u.balance = currentBalance; localStorage.setItem('user', JSON.stringify(u)); }
+        var u2 = JSON.parse(localStorage.getItem('betproUser') || 'null');
+        if (u2) { u2.balance = currentBalance; localStorage.setItem('betproUser', JSON.stringify(u2)); }
+        localStorage.setItem('balance', currentBalance);
+      } catch (_) {}
+    }
+
+    function showToast(msg, type) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + (type || 'success');
+      el.classList.add('show');
+      setTimeout(function () { el.classList.remove('show'); }, 3500);
+    }
+
+    function showError(msg) { errorMsg.textContent = msg; errorBar.classList.add('visible'); }
+    function hideError()    { errorBar.classList.remove('visible'); }
+
+    function authHeaders() {
+      return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+    }
+
+    function fmtDate(str) {
+      if (!str) return '—';
+      try {
+        return new Date(str).toLocaleDateString('en-NG', {
+          day: 'numeric', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch (_) { return str; }
+    }
+
+    /* ── Topbar ──────────────────────────────────────────────── */
+    var initials = (user.full_name || user.username || 'U')
+      .split(' ').filter(Boolean).slice(0, 2)
+      .map(function (w) { return w[0]; }).join('').toUpperCase();
+    topbarAvatar.textContent = initials || 'U';
+    topbarName.textContent   = user.full_name || user.username || 'User';
+    topbarEmail.textContent  = user.email || '';
+
+    showBalance(currentBalance);
+
+    /* ── Fetch balance ───────────────────────────────────────── */
+    function fetchBalance(showSpinner) {
+      var btn = document.getElementById('refreshBalanceBtn');
+      if (showSpinner !== false) btn.classList.add('spinning');
+
+      return fetch(BASE + '/users/' + user.id + '/balance')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.success && typeof data.balance === 'number') {
+            showBalance(data.balance);
+            balanceSub.textContent = 'Updated ' + new Date().toLocaleTimeString();
+            hideError();
+          } else {
+            throw new Error(data.message || data.error || 'Unexpected response');
+          }
+        })
+        .catch(function (err) {
+          var msg = err.message && err.message.toLowerCase().includes('failed to fetch')
+            ? 'Cannot reach server at 127.0.0.1:3000. Check that the backend is running.'
+            : 'Balance refresh failed: ' + err.message;
+          showError(msg);
+          if (balanceSub.textContent === 'Loading…') balanceSub.textContent = 'Showing cached balance';
+        })
+        .finally(function () { btn.classList.remove('spinning'); });
+    }
+
+    /* ── Fetch transactions ──────────────────────────────────── */
+    var TX_ICONS = {
+      deposit:    { icon: '⬆️', cls: 'deposit',  sign: 'credit' },
+      withdrawal: { icon: '⬇️', cls: 'withdraw', sign: 'debit'  },
+      bet:        { icon: '🎯', cls: 'bet',       sign: 'debit'  },
+      win:        { icon: '🏆', cls: 'win',       sign: 'credit' },
+    };
+
+    function renderTx(rows) {
+      if (!rows || !rows.length) {
+        txList.innerHTML = '<div class="tx-empty">No transactions yet.</div>';
+        return;
+      }
+      txList.innerHTML = rows.map(function (t) {
+        var key  = (t.type || '').toLowerCase();
+        var meta = TX_ICONS[key] || { icon: '💱', cls: 'deposit', sign: 'credit' };
+        var isCredit = meta.sign === 'credit';
+        return (
+          '<div class="tx-row">' +
+            '<div class="tx-icon ' + meta.cls + '">' + meta.icon + '</div>' +
+            '<div class="tx-body">' +
+              '<div class="tx-type">' + (t.type || 'Transaction') + '</div>' +
+              '<div class="tx-ref">' + (t.ref || '') + '</div>' +
+            '</div>' +
+            '<div class="tx-date">' + fmtDate(t.date || t.created_at) + '</div>' +
+            '<div class="tx-amount ' + meta.sign + '">' + (isCredit ? '+' : '−') + fmt(t.amount) + '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function fetchTransactions(showSpinner) {
+      var btn = document.getElementById('refreshTxBtn');
+      if (showSpinner !== false) btn.classList.add('spinning');
+
+      return fetch(BASE + '/transactions', { headers: authHeaders() })
+        .then(function (r) { return r.json(); })
+        .then(function (data) { renderTx(data.transactions || []); })
+        .catch(function () { txList.innerHTML = '<div class="tx-empty">Could not load transactions.</div>'; })
+        .finally(function () { btn.classList.remove('spinning'); });
+    }
+
+    /* ── Deposit history ─────────────────────────────────────── */
+    var DEP_ICONS = {
+      paystack:     { icon: '💳', cls: 'paystack',     label: 'Paystack'      },
+      flutterwave:  { icon: '💜', cls: 'flutterwave',  label: 'Flutterwave'   },
+      bank_transfer:{ icon: '🏦', cls: 'bank-transfer',label: 'Bank Transfer' },
+      bank:         { icon: '🏦', cls: 'bank-transfer',label: 'Bank Transfer' },
+    };
+
+    function statusBadge(status) {
+      var cls = String(status || 'pending').toLowerCase().replace(/[^a-z]/g, '');
+      return '<span class="dep-badge ' + cls + '">' + (status || 'Pending') + '</span>';
+    }
+
+    function renderDeposits(rows) {
+      if (!rows || !rows.length) {
+        depositList.innerHTML = '<div class="tx-empty">No deposits yet. Make your first deposit above!</div>';
+        return;
+      }
+      depositList.innerHTML = rows.map(function (d) {
+        var gw   = (d.gateway || d.payment_method || '').toLowerCase().replace(/[^a-z_]/g, '');
+        var meta = DEP_ICONS[gw] || { icon: '💰', cls: 'deposit', label: d.gateway || d.payment_method || 'Deposit' };
+        var st   = (d.status || 'pending').toLowerCase();
+        var isCredit = st === 'success' || st === 'approved';
+        return (
+          '<div class="tx-row">' +
+            '<div class="tx-icon ' + meta.cls + '">' + meta.icon + '</div>' +
+            '<div class="tx-body" style="min-width:0;">' +
+              '<div class="tx-type" style="display:flex;align-items:center;gap:6px;">' +
+                meta.label + ' ' + statusBadge(d.status) +
+              '</div>' +
+              '<div class="tx-ref">' + (d.reference || '') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">' +
+              '<div class="tx-amount ' + (isCredit ? 'credit' : '') + '">+' + fmt(d.amount) + '</div>' +
+              '<div class="tx-date">' + fmtDate(d.created_at) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function fetchDepositHistory(showSpinner) {
+      var btn = document.getElementById('refreshDepositsBtn');
+      if (showSpinner !== false) btn.classList.add('spinning');
+
+      /* Pull from gateway payments AND manual deposits in parallel */
+      var gwFetch = fetch(BASE + '/payments/user/' + user.id)
+        .then(function (r) { return r.ok ? r.json() : { payments: [] }; })
+        .then(function (d) { return d.payments || []; })
+        .catch(function () { return []; });
+
+      var manFetch = fetch(BASE + '/deposits/user/' + user.id, { headers: authHeaders() })
+        .then(function (r) { return r.ok ? r.json() : { deposits: [] }; })
+        .then(function (d) { return d.deposits || []; })
+        .catch(function () { return []; });
+
+      return Promise.all([gwFetch, manFetch])
+        .then(function (res) {
+          var gwRows  = res[0];
+          var manRows = res[1];
+
+          /* Deduplicate: if payments.js already inserted a row into deposits,
+             skip the manual-table duplicate so we don't show it twice */
+          var gwRefs = new Set(gwRows.map(function (r) { return r.reference; }));
+          var unique = manRows.filter(function (r) { return !gwRefs.has(r.reference); });
+          var all = gwRows.concat(unique);
+
+          all.sort(function (a, b) {
+            return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+          });
+
+          renderDeposits(all.slice(0, 50));
+        })
+        .finally(function () { btn.classList.remove('spinning'); });
+    }
+
+    /* ── Quick amount buttons ────────────────────────────────── */
+    window.setAmount = function (n) {
+      amountInput.value = n;
+      document.querySelectorAll('.quick-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('onclick') === 'setAmount(' + n + ')');
+      });
+    };
+
+    window.clearQuickActive = function () {
+      document.querySelectorAll('.quick-btn').forEach(function (b) { b.classList.remove('active'); });
+    };
+
+    /* ── Payment method ──────────────────────────────────────── */
+    window.selectMethod = function (el) {
+      document.querySelectorAll('.pay-method').forEach(function (m) { m.classList.remove('selected'); });
+      el.classList.add('selected');
+      selectedMethod = el.getAttribute('data-method') || 'paystack';
+    };
+
+    /* ── Open modals ─────────────────────────────────────────── */
+    window.openDepositModal = function () {
+      var val = parseFloat(amountInput.value);
+      if (!val || val < 100) { showToast('Minimum deposit is ₦100', 'error'); return; }
+      pendingAmount = val;
+
+      /* Bank Transfer: skip the modal and go directly to the manual flow */
+      if (selectedMethod === 'bank_transfer') {
+        window.location.href = 'bank-transfer.html' + (val ? '?amount=' + val : '');
+        return;
+      }
+
+      var label = selectedMethod === 'flutterwave' ? 'Flutterwave' : 'Paystack';
+      document.getElementById('depositModalMethod').textContent = label;
+      document.getElementById('depositModalAmount').textContent = fmt(val);
+      document.getElementById('depositModal').classList.add('open');
+    };
+
+    window.openWithdrawModal = function () {
+      var val = parseFloat(amountInput.value);
+      if (!val || val < 100) { showToast('Minimum withdrawal is ₦100', 'error'); return; }
+      if (val > currentBalance) { showToast('Insufficient balance', 'error'); return; }
+      pendingAmount = val;
+      document.getElementById('withdrawModalAmount').textContent = fmt(val);
+      document.getElementById('withdrawModal').classList.add('open');
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove('open');
+    };
+
+    /* ── Confirm deposit ─────────────────────────────────────── */
+    /* Redirects to deposit.html with amount + gateway pre-filled.
+       deposit.html handles the full Paystack / Flutterwave flow.  */
+    window.confirmDeposit = function () {
+      closeModal('depositModal');
+      var gateway = selectedMethod === 'flutterwave' ? 'flutterwave' : 'paystack';
+      window.location.href = 'deposit.html?amount=' + pendingAmount + '&gateway=' + gateway;
+    };
+
+    /* ── Confirm withdraw ────────────────────────────────────── */
+    window.confirmWithdraw = function () {
+      var btn = document.getElementById('withdrawConfirmBtn');
+      btn.disabled = true; btn.textContent = 'Processing…';
+
+      fetch(BASE + '/wallet/withdraw', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ amount: pendingAmount }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (typeof data.balance === 'number') {
+            showBalance(data.balance);
+            balanceSub.textContent = 'Updated ' + new Date().toLocaleTimeString();
+            closeModal('withdrawModal');
+            amountInput.value = '';
+            clearQuickActive();
+            showToast('Withdrawal of ' + fmt(pendingAmount) + ' processed!');
+            fetchTransactions(false);
+          } else {
+            throw new Error(data.error || data.message || 'Withdrawal failed');
+          }
+        })
+        .catch(function (err) {
+          closeModal('withdrawModal');
+          showToast(err.message || 'Withdrawal failed', 'error');
+        })
+        .finally(function () {
+          btn.disabled = false; btn.textContent = 'Withdraw';
+        });
+    };
+
+    /* ── Refresh buttons ─────────────────────────────────────── */
+    document.getElementById('refreshBalanceBtn').addEventListener('click', function () { fetchBalance(true); });
+    document.getElementById('refreshTxBtn').addEventListener('click', function () { fetchTransactions(true); });
+    document.getElementById('refreshDepositsBtn').addEventListener('click', function () { fetchDepositHistory(true); });
+    document.getElementById('retryBtn').addEventListener('click', function () {
+      hideError(); fetchBalance(true); fetchTransactions(true); fetchDepositHistory(false);
+    });
+
+    /* ── Logout ──────────────────────────────────────────────── */
+    function doLogout() {
+      ['token','authToken','user','betproUser','loggedIn','betproLoggedIn','username','balance','walletBalance'].forEach(function (k) {
+        localStorage.removeItem(k);
+      });
+      window.location.href = 'login.html';
+    }
+    document.getElementById('sidebarLogout').addEventListener('click', doLogout);
+
+    /* ── Mobile nav toggle ───────────────────────────────────── */
+    var menuToggle = document.getElementById('menuToggle');
+    if (menuToggle) {
+      menuToggle.addEventListener('click', function () {
+        document.querySelector('.sidebar').classList.toggle('open');
+      });
+    }
+
+    /* ── Close modals on backdrop click ─────────────────────── */
+    document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+      bd.addEventListener('click', function (e) {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    /* ── Init ────────────────────────────────────────────────── */
+    Promise.all([fetchBalance(false), fetchTransactions(false), fetchDepositHistory(false)])
+      .finally(function () {
+        loadingShield.classList.add('hidden');
+      });
+
+  })();
+  </script>
+</body>
+</html>

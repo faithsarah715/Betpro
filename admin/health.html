@@ -1,0 +1,556 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Health · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    /* ── Page-specific styles ──────────────────────────────── */
+    @keyframes pulse-green  { 0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}  60%{box-shadow:0 0 0 12px rgba(74,222,128,0)} }
+    @keyframes pulse-yellow { 0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.6)}  60%{box-shadow:0 0 0 12px rgba(251,191,36,0)} }
+    @keyframes pulse-red    { 0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.6)} 60%{box-shadow:0 0 0 12px rgba(248,113,113,0)} }
+    @keyframes fadeIn       { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:none} }
+
+    /* ── Overview strip ─────────────────────────────────────── */
+    .health-overview {
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      padding: 20px 24px; margin-bottom: 22px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    }
+    .overview-orb {
+      width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 22px;
+      transition: background .3s, box-shadow .3s;
+    }
+    .overview-orb.healthy  { background: rgba(74,222,128,.15);  animation: pulse-green  2.2s ease infinite; }
+    .overview-orb.warning  { background: rgba(251,191,36,.15);  animation: pulse-yellow 2.2s ease infinite; }
+    .overview-orb.degraded { background: rgba(248,113,113,.15); animation: pulse-red    2.2s ease infinite; }
+    .overview-orb.checking { background: rgba(255,255,255,.06); }
+
+    .overview-text { flex: 1; min-width: 140px; }
+    .overview-status {
+      font-size: 18px; font-weight: 900; letter-spacing: -.4px; margin-bottom: 2px;
+    }
+    .overview-sub { font-size: 12px; color: var(--muted); }
+
+    .overview-meta {
+      display: flex; gap: 24px; align-items: center; flex-wrap: wrap;
+    }
+    .meta-item { text-align: center; }
+    .meta-val  { font-size: 15px; font-weight: 900; letter-spacing: -.3px; }
+    .meta-lbl  { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; margin-top: 2px; }
+
+    /* ── Run check button ───────────────────────────────────── */
+    #runCheckBtn {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 40px; padding: 0 20px; border-radius: 10px;
+      background: var(--brand); color: #070b12;
+      font-size: 13px; font-weight: 800; border: 0; cursor: pointer;
+      transition: .15s; flex-shrink: 0;
+    }
+    #runCheckBtn:hover { background: #c9ff37; }
+    #runCheckBtn:disabled { opacity: .5; cursor: not-allowed; }
+    #runCheckBtn svg { width: 15px; height: 15px; }
+    #runCheckBtn .btn-spin { animation: spin .7s linear infinite; }
+
+    /* ── Services grid ──────────────────────────────────────── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px; margin-bottom: 22px;
+    }
+    .svc-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column;
+      border-left-width: 3px; border-left-style: solid;
+      transition: border-color .3s, box-shadow .2s;
+      animation: fadeIn .25s ease;
+    }
+    .svc-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.3); }
+    .svc-card.healthy  { border-left-color: #4ade80; }
+    .svc-card.warning  { border-left-color: #fbbf24; }
+    .svc-card.offline  { border-left-color: #f87171; }
+    .svc-card.checking { border-left-color: rgba(255,255,255,.15); }
+
+    .svc-card-inner { padding: 16px 18px; flex: 1; }
+
+    .svc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .svc-icon-wrap {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .svc-icon-wrap svg { width: 17px; height: 17px; }
+    .svc-icon-wrap.healthy  { background: rgba(74,222,128,.1);  color: #4ade80; }
+    .svc-icon-wrap.warning  { background: rgba(251,191,36,.1);  color: #fbbf24; }
+    .svc-icon-wrap.offline  { background: rgba(248,113,113,.1); color: #f87171; }
+    .svc-icon-wrap.checking { background: rgba(255,255,255,.05); color: var(--muted); }
+
+    .svc-name { font-size: 13px; font-weight: 800; flex: 1; }
+
+    .svc-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 3px;
+    }
+    .svc-dot.healthy  { background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.2); animation: livePulse 2s ease infinite; }
+    .svc-dot.warning  { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.2); animation: livePulse 2s ease infinite; }
+    .svc-dot.offline  { background: #f87171; }
+    .svc-dot.checking { background: rgba(255,255,255,.15); }
+
+    .svc-msg   { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .svc-rt    { margin-top: 8px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,.25); letter-spacing: .3px; }
+    .svc-rt span { color: var(--brand); }
+
+    .svc-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; letter-spacing: .3px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .svc-badge.healthy  { background: rgba(74,222,128,.1);  color: #4ade80;  border: 1px solid rgba(74,222,128,.2);  }
+    .svc-badge.warning  { background: rgba(251,191,36,.1);  color: #fbbf24;  border: 1px solid rgba(251,191,36,.2);  }
+    .svc-badge.offline  { background: rgba(248,113,113,.1); color: #f87171;  border: 1px solid rgba(248,113,113,.2); }
+    .svc-badge.checking { background: rgba(255,255,255,.05); color: var(--muted); border: 1px solid var(--line); }
+
+    /* skeleton shimmer for loading */
+    .svc-skel .svc-name,
+    .svc-skel .svc-msg,
+    .svc-skel .svc-rt { color: transparent; border-radius: 4px; }
+    .svc-skel .svc-name { background: rgba(255,255,255,.07); animation: shimmer 1.4s infinite; background-size: 400px 100%; }
+    .svc-skel .svc-msg  { background: rgba(255,255,255,.05); animation: shimmer 1.4s .2s infinite; background-size: 400px 100%; }
+
+    /* ── Metrics row ────────────────────────────────────────── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px; margin-bottom: 22px;
+    }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px 18px;
+      transition: border-color .2s;
+    }
+    .metric-card:hover { border-color: rgba(255,255,255,.14); }
+    .metric-val { font-size: 24px; font-weight: 900; letter-spacing: -.6px; line-height: 1.1; }
+    .metric-lbl { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 4px; text-transform: uppercase; letter-spacing: .7px; }
+    .metric-unit { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .metric-val.c-green  { color: var(--green); }
+    .metric-val.c-brand  { color: var(--brand); }
+    .metric-val.c-warn   { color: var(--warn); }
+    .metric-val.c-red    { color: var(--danger); }
+    .metric-val.c-blue   { color: var(--blue); }
+
+    /* ── Logs panel ─────────────────────────────────────────── */
+    .logs-panel { margin-bottom: 22px; }
+    .logs-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px; border-bottom: 1px solid var(--line);
+      background: var(--surface); border-radius: var(--radius) var(--radius) 0 0;
+      border: 1px solid var(--line);
+    }
+    .logs-title { font-size: 13px; font-weight: 800; }
+    .logs-count {
+      font-size: 11px; font-weight: 800; padding: 2px 9px;
+      background: rgba(248,113,113,.1); color: var(--danger);
+      border: 1px solid rgba(248,113,113,.2); border-radius: 20px;
+    }
+    .log-row {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,.04);
+      background: var(--surface); font-size: 12px;
+    }
+    .log-row:last-child { border-bottom: none; border-radius: 0 0 var(--radius) var(--radius); }
+    .log-row:last-child { border: 1px solid var(--line); border-top: none; }
+    .log-level {
+      padding: 2px 8px; border-radius: 5px; font-size: 9px; font-weight: 900;
+      letter-spacing: .6px; text-transform: uppercase; flex-shrink: 0; margin-top: 1px;
+    }
+    .log-level.error { background: rgba(248,113,113,.12); color: #f87171; border: 1px solid rgba(248,113,113,.2); }
+    .log-level.warn  { background: rgba(251,191,36,.1);   color: #fbbf24; border: 1px solid rgba(251,191,36,.2);  }
+    .log-svc   { font-weight: 700; color: var(--text); flex-shrink: 0; min-width: 130px; }
+    .log-msg   { flex: 1; color: var(--muted); }
+    .log-ts    { font-size: 10px; color: rgba(255,255,255,.25); flex-shrink: 0; font-family: monospace; }
+
+    .all-clear {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 30px; gap: 10px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      color: var(--muted); font-size: 13px;
+    }
+    .all-clear-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: rgba(74,222,128,.1); color: #4ade80;
+    }
+    .all-clear-icon svg { width: 22px; height: 22px; }
+
+    /* ── Last-checked strip ─────────────────────────────────── */
+    .check-strip {
+      font-size: 11px; color: var(--muted);
+      padding: 6px 0 2px; margin-bottom: 14px;
+    }
+    .check-strip span { color: var(--text); font-weight: 700; }
+
+    /* ── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .metrics-grid  { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .services-grid { grid-template-columns: 1fr; }
+      .metrics-grid  { grid-template-columns: repeat(2, 1fr); }
+      .health-overview { flex-direction: column; align-items: flex-start; }
+      .overview-meta { gap: 16px; }
+      .log-ts        { display: none; }
+      .log-svc       { min-width: 90px; }
+    }
+    @media (max-width: 480px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @keyframes livePulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  </style>
+</head>
+<body>
+<div class="admin-shell">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html"><div class="admin-brand-mark">B</div><div class="admin-brand-text">BET<span>PRO</span></div><span class="admin-brand-badge">Admin</span></a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Matches &amp; Odds</a>
+      <a href="bets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>Bets</a>
+      <a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement History</a><a href="affiliates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a><a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC Verification</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deposits</a>
+      <a href="withdrawals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Withdrawals</a>
+      <a href="transactions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>Transactions</a>
+      <a href="payments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Gateway Payments</a>
+      <span class="nav-section">System</span>
+      <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="health.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>System Health</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div><div class="topbar-kicker">BETPRO Admin</div><div class="topbar-title">System Health</div></div>
+      </div>
+      <div class="topbar-right">
+        <button id="runCheckBtn">
+          <svg id="runCheckIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+          Run System Check
+        </button>
+        <div class="admin-chip"><div class="admin-avatar" id="adminAv">A</div><span class="admin-chip-name" id="adminName">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- Overview strip -->
+      <div class="health-overview" id="healthOverview">
+        <div class="overview-orb checking" id="overviewOrb">&#x2665;</div>
+        <div class="overview-text">
+          <div class="overview-status" id="overviewStatus">Running system check&#8230;</div>
+          <div class="overview-sub" id="overviewSub">Checking all services</div>
+        </div>
+        <div class="overview-meta">
+          <div class="meta-item">
+            <div class="meta-val" id="metaUptime">—</div>
+            <div class="meta-lbl">Uptime</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-val" id="metaVersion">—</div>
+            <div class="meta-lbl">Version</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-val" id="metaChecked">—</div>
+            <div class="meta-lbl">Last Check</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services grid -->
+      <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Service Status</div>
+      <div class="services-grid" id="servicesGrid">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- Metrics grid -->
+      <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">System Metrics</div>
+      <div class="metrics-grid" id="metricsGrid">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- Logs -->
+      <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Diagnostic Logs</div>
+      <div id="logsPanel"></div>
+
+    </div><!-- /admin-content -->
+  </main>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ── Auth ── */
+  const token = localStorage.getItem('adminToken');
+  if (!token) { location.href = 'login.html'; }
+  const adminEmail = localStorage.getItem('adminEmail') || 'admin@betpro.com';
+  document.getElementById('adminAv').textContent   = adminEmail[0].toUpperCase();
+  document.getElementById('adminName').textContent = adminEmail;
+
+  /* ── Sidebar ── */
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminEmail');
+    location.href = 'login.html';
+  });
+
+  /* ── API ── */
+  const API = 'http://127.0.0.1:3000/api/admin';
+  const apiFetch = async (path) => {
+    const res = await fetch(`${API}${path}`, {
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+    });
+    if (res.status === 401) { localStorage.removeItem('adminToken'); location.href = 'login.html'; }
+    return res.json();
+  };
+
+  /* ── Helpers ── */
+  const toast = (msg, type = 'info') => {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>${msg}</span>`;
+    document.getElementById('toastStack').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  };
+
+  const fmtUptime = (s) => {
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (d > 0) return `${d}d ${h}h ${m}m`;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m ${Math.floor(s % 60)}s`;
+  };
+
+  const fmtTime = (iso) => {
+    const d = new Date(iso);
+    return d.toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  };
+
+  const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  /* ── Service icon SVG paths ── */
+  const SVC_ICONS = {
+    api:           '<path d="M18 20V10M12 20V4M6 20v-6"/>',
+    database:      '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>',
+    auth:          '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    wallet:        '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+    bets:          '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/>',
+    matches:       '<circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/>',
+    payments:      '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',
+    email:         '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+    notifications: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  };
+
+  const STATUS_LABEL = { healthy: 'Healthy', warning: 'Warning', offline: 'Offline', checking: 'Checking' };
+  const STATUS_EMOJI = { healthy: '🟢', warning: '🟡', offline: '🔴', checking: '⚪' };
+
+  /* ── Skeleton loading state ── */
+  const SVC_KEYS = ['api','database','auth','wallet','bets','matches','payments','email','notifications'];
+  const SVC_NAMES = {
+    api:'Backend API', database:'Database', auth:'Authentication',
+    wallet:'Wallet Service', bets:'Bets Service', matches:'Matches Service',
+    payments:'Payment Service', email:'Email Service', notifications:'Notifications',
+  };
+
+  const renderSkeletons = () => {
+    document.getElementById('servicesGrid').innerHTML = SVC_KEYS.map(key => `
+      <div class="svc-card checking svc-skel">
+        <div class="svc-card-inner">
+          <div class="svc-top">
+            <div class="svc-icon-wrap checking">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${SVC_ICONS[key]}</svg>
+            </div>
+            <div class="svc-name" style="background:rgba(255,255,255,.07);border-radius:4px;color:transparent;animation:shimmer 1.4s infinite;background-size:400px 100%">${SVC_NAMES[key]}</div>
+            <div class="svc-dot checking"></div>
+          </div>
+          <div class="svc-msg" style="background:rgba(255,255,255,.05);border-radius:4px;color:transparent;animation:shimmer 1.4s .15s infinite;background-size:400px 100%">Checking service…</div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('metricsGrid').innerHTML = Array(6).fill(0).map(() => `
+      <div class="metric-card">
+        <div class="metric-val" style="background:rgba(255,255,255,.07);border-radius:6px;color:transparent;animation:shimmer 1.4s infinite;background-size:400px 100%">000</div>
+        <div class="metric-lbl" style="background:rgba(255,255,255,.04);border-radius:4px;color:transparent;margin-top:6px;animation:shimmer 1.4s .1s infinite;background-size:400px 100%">Loading</div>
+      </div>
+    `).join('');
+
+    document.getElementById('logsPanel').innerHTML = '';
+  };
+
+  /* ── Render results ── */
+  const render = (data) => {
+    const { overall, uptime, version, checkedAt, services, metrics, logs } = data;
+
+    /* Overview */
+    const orb = document.getElementById('overviewOrb');
+    orb.className = `overview-orb ${overall}`;
+    orb.textContent = STATUS_EMOJI[overall] || '⚪';
+
+    const statusLabels = {
+      healthy:  'All Systems Operational',
+      warning:  'Some Services Need Attention',
+      degraded: 'System Degraded — Action Required',
+    };
+    document.getElementById('overviewStatus').textContent = statusLabels[overall] || overall;
+    document.getElementById('overviewSub').textContent =
+      `${services.filter(s=>s.status==='healthy').length}/${services.length} services healthy`;
+
+    document.getElementById('metaUptime').textContent  = fmtUptime(uptime);
+    document.getElementById('metaVersion').textContent = `v${version}`;
+    document.getElementById('metaChecked').textContent = fmtTime(checkedAt);
+
+    /* Services */
+    document.getElementById('servicesGrid').innerHTML = services.map(s => `
+      <div class="svc-card ${s.status}">
+        <div class="svc-card-inner">
+          <div class="svc-top">
+            <div class="svc-icon-wrap ${s.status}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${SVC_ICONS[s.key] || ''}</svg>
+            </div>
+            <div class="svc-name">${esc(s.name)}</div>
+            <div class="svc-dot ${s.status}"></div>
+          </div>
+          <span class="svc-badge ${s.status}">${STATUS_EMOJI[s.status]} ${STATUS_LABEL[s.status]}</span>
+          <div class="svc-msg" style="margin-top:8px">${esc(s.message)}</div>
+          ${s.responseTime != null ? `<div class="svc-rt">Response time: <span>${s.responseTime}ms</span></div>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    /* Metrics */
+    const ms = metrics;
+    const metricsArr = [
+      { label: 'API Response',   val: ms.apiResponseTime != null ? ms.apiResponseTime : '—', unit: 'ms', cls: ms.apiResponseTime < 100 ? 'c-green' : ms.apiResponseTime < 300 ? 'c-brand' : 'c-warn' },
+      { label: 'DB Response',    val: ms.dbResponseTime  != null ? ms.dbResponseTime  : '—', unit: 'ms', cls: ms.dbResponseTime  < 100 ? 'c-green' : ms.dbResponseTime  < 300 ? 'c-brand' : 'c-warn' },
+      { label: 'Total Users',    val: (ms.totalUsers    ?? '—').toLocaleString(), unit: '',  cls: 'c-blue'  },
+      { label: 'Active Matches', val: (ms.activeMatches ?? '—').toLocaleString(), unit: '',  cls: ms.activeMatches > 0 ? 'c-brand' : '' },
+      { label: 'Pending Bets',   val: (ms.pendingBets   ?? '—').toLocaleString(), unit: '',  cls: ms.pendingBets > 0 ? 'c-warn' : 'c-green' },
+      { label: 'Failed Payments',val: (ms.failedPayments?? '—').toLocaleString(), unit: '/24h', cls: ms.failedPayments > 0 ? 'c-red' : 'c-green' },
+    ];
+
+    document.getElementById('metricsGrid').innerHTML = metricsArr.map(m => `
+      <div class="metric-card">
+        <div class="metric-val ${m.cls}">${m.val}<span class="metric-unit">${m.unit}</span></div>
+        <div class="metric-lbl">${m.label}</div>
+      </div>
+    `).join('');
+
+    /* Logs */
+    const logPanel = document.getElementById('logsPanel');
+    if (!logs || logs.length === 0) {
+      logPanel.innerHTML = `
+        <div class="all-clear">
+          <div class="all-clear-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m20 6-11 11-5-5"/></svg>
+          </div>
+          No issues detected — all checks passed cleanly.
+        </div>`;
+      return;
+    }
+
+    logPanel.innerHTML = `
+      <div class="logs-head">
+        <div class="logs-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          Diagnostic Logs
+        </div>
+        <div class="logs-count">${logs.length} issue${logs.length !== 1 ? 's' : ''}</div>
+      </div>
+      ${logs.map(l => `
+        <div class="log-row">
+          <span class="log-level ${l.level}">${l.level}</span>
+          <span class="log-svc">${esc(l.service)}</span>
+          <span class="log-msg">${esc(l.message)}</span>
+          <span class="log-ts">${fmtTime(l.ts)}</span>
+        </div>
+      `).join('')}
+    `;
+  };
+
+  /* ── Run check ── */
+  let running = false;
+  const runCheck = async () => {
+    if (running) return;
+    running = true;
+    const btn = document.getElementById('runCheckBtn');
+    const ico = document.getElementById('runCheckIco');
+    btn.disabled = true;
+    ico.classList.add('btn-spin');
+
+    document.getElementById('overviewOrb').className = 'overview-orb checking';
+    document.getElementById('overviewOrb').textContent = '⚪';
+    document.getElementById('overviewStatus').textContent = 'Running system check…';
+    document.getElementById('overviewSub').textContent = 'Checking all services';
+    renderSkeletons();
+
+    try {
+      const data = await apiFetch('/health');
+      if (!data.success) throw new Error(data.message || 'Check failed');
+      render(data);
+
+      const hasIssue = data.overall !== 'healthy';
+      toast(
+        hasIssue
+          ? `Check complete — ${data.logs?.length || 0} issue(s) found`
+          : 'All systems healthy',
+        hasIssue ? 'error' : 'success'
+      );
+    } catch (err) {
+      document.getElementById('overviewOrb').className = 'overview-orb degraded';
+      document.getElementById('overviewOrb').textContent = '🔴';
+      document.getElementById('overviewStatus').textContent = 'Health check failed';
+      document.getElementById('overviewSub').textContent = err.message;
+      document.getElementById('servicesGrid').innerHTML = `
+        <div style="grid-column:1/-1;padding:30px;text-align:center;color:var(--muted);font-size:13px">
+          Could not reach the backend API. Make sure the server is running at <code>http://127.0.0.1:3000</code>
+        </div>`;
+      document.getElementById('metricsGrid').innerHTML = '';
+      document.getElementById('logsPanel').innerHTML = '';
+      toast('Could not connect to backend API', 'error');
+    } finally {
+      running = false;
+      btn.disabled = false;
+      ico.classList.remove('btn-spin');
+    }
+  };
+
+  document.getElementById('runCheckBtn').addEventListener('click', runCheck);
+
+  /* ── Auto-run on load ── */
+  renderSkeletons();
+  runCheck();
+})();
+</script>
+</body>
+</html>

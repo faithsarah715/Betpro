@@ -1,0 +1,159 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login · BETPRO</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .login-wrap { width: 100%; max-width: 380px; }
+    .login-brand {
+      display: flex; align-items: center; gap: 10px; justify-content: center;
+      margin-bottom: 32px;
+    }
+    .login-brand-mark {
+      width: 40px; height: 40px; background: var(--brand);
+      border-radius: 12px; display: grid; place-items: center;
+      font-size: 20px; font-weight: 900; color: #070b12;
+    }
+    .login-brand-text { font-size: 22px; font-weight: 900; letter-spacing: -.5px; }
+    .login-brand-text span { color: var(--brand); }
+    .login-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; padding: 32px;
+    }
+    .login-card h2 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+    .login-card p  { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+    .login-err {
+      display: none; padding: 11px 14px; margin-bottom: 16px;
+      background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.25);
+      border-radius: 10px; color: #ff8b99; font-size: 12px;
+    }
+    .login-err.visible { display: block; }
+    .login-btn {
+      width: 100%; height: 44px; margin-top: 8px;
+      background: var(--brand); color: #070b12;
+      border: none; border-radius: 12px;
+      font-size: 14px; font-weight: 900; cursor: pointer; transition: .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .login-btn:hover:not(:disabled) { background: #c9ff37; }
+    .login-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .login-hint {
+      text-align: center; margin-top: 18px;
+      font-size: 11px; color: var(--muted);
+    }
+    .eye-btn {
+      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); cursor: pointer; padding: 2px;
+    }
+    .pw-wrap { position: relative; }
+    .pw-wrap .form-input { padding-right: 38px; }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-brand-mark">B</div>
+      <div class="login-brand-text">BET<span>PRO</span></div>
+    </div>
+
+    <div class="login-card">
+      <h2>Admin Access</h2>
+      <p>Sign in to the BETPRO control panel.</p>
+
+      <div class="login-err" id="loginErr"></div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" id="emailInput" placeholder="admin@betpro.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input class="form-input" type="password" id="pwInput" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="eye-btn" id="eyeBtn" aria-label="Toggle password visibility">
+              <svg id="eyeIco" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="login-btn" type="submit" id="loginBtn">
+          Sign In
+        </button>
+      </form>
+
+      <p class="login-hint">BETPRO Admin Panel · Authorised Access Only</p>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const API = 'http://127.0.0.1:3000/api/admin/login';
+
+    // Redirect if already logged in
+    if (localStorage.getItem('adminToken')) {
+      window.location.href = 'index.html';
+    }
+
+    const form     = document.getElementById('loginForm');
+    const emailIn  = document.getElementById('emailInput');
+    const pwIn     = document.getElementById('pwInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const errBox   = document.getElementById('loginErr');
+    const eyeBtn   = document.getElementById('eyeBtn');
+
+    // Toggle password visibility
+    eyeBtn.addEventListener('click', () => {
+      const show = pwIn.type === 'password';
+      pwIn.type = show ? 'text' : 'password';
+      document.getElementById('eyeIco').outerHTML = show
+        ? `<svg id="eyeIco" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+        : `<svg id="eyeIco" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    });
+
+    const showErr = (msg) => { errBox.textContent = msg; errBox.classList.add('visible'); };
+    const hideErr = ()    => errBox.classList.remove('visible');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideErr();
+
+      const email    = emailIn.value.trim();
+      const password = pwIn.value;
+      if (!email || !password) { showErr('Please fill in all fields.'); return; }
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = `<div class="spin-ring"></div> Signing in…`;
+
+      try {
+        const res  = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          showErr(data.message || 'Invalid credentials.');
+          return;
+        }
+
+        localStorage.setItem('adminToken', data.token);
+        localStorage.setItem('adminEmail', data.email);
+        window.location.href = 'index.html';
+
+      } catch (err) {
+        showErr('Cannot connect to server. Make sure the backend is running on port 3000.');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = 'Sign In';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

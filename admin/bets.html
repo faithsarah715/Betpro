@@ -1,0 +1,246 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bets · BETPRO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html"><div class="admin-brand-mark">B</div><div class="admin-brand-text">BET<span>PRO</span></div><span class="admin-brand-badge">Admin</span></a>
+    <nav class="admin-nav">
+      <span class="nav-section">Main</span>
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <span class="nav-section">Management</span>
+      <a href="matches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 4 3 4-1 4-5 1M16 4l-3 4 1 4 5 1M7 19l3-3h4l3 3"/></svg>Matches &amp; Odds</a>
+      <a href="bets.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>Bets</a>
+      <a href="users.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+      <a href="settlement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>Settlement History</a><a href="affiliates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Affiliates</a><a href="kyc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 0 0 1.946-.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946.806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0-.806 1.946 3.42 3.42 0 0 1-3.138 3.138 3.42 3.42 0 0 0-1.946.806 3.42 3.42 0 0 1-4.438 0 3.42 3.42 0 0 0-1.946-.806 3.42 3.42 0 0 1-3.138-3.138 3.42 3.42 0 0 0-.806-1.946 3.42 3.42 0 0 1 0-4.438 3.42 3.42 0 0 0 .806-1.946 3.42 3.42 0 0 1 3.138-3.138z"/></svg>KYC Verification</a>
+      <span class="nav-section">Finance</span>
+      <a href="deposits.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deposits</a>
+      <a href="withdrawals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Withdrawals</a>
+      <a href="transactions.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 3-3 3 3M10 4v12M17 17l-3 3-3-3M14 20V8"/></svg>Transactions</a>
+      <a href="payments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Gateway Payments</a>
+      <span class="nav-section">System</span>
+      <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>System Health</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <button id="logoutBtn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:0;background:none;color:var(--danger);font-size:13px;font-weight:600;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div><div class="topbar-kicker">BETPRO Admin</div><div class="topbar-title">Bet Management</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-chip"><div class="admin-avatar" id="adminAv">A</div><span class="admin-chip-name" id="adminName">Admin</span></div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div class="page-header">
+        <div><h1>All Bets</h1><p id="betCount">Loading…</p></div>
+      </div>
+
+      <div class="err-bar" id="errBar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span id="errMsg">Could not load bets.</span>
+        <button class="retry" id="retryBtn">Retry</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></span>
+          <input class="search-input" id="searchInput" placeholder="Search user, email or ref…">
+        </div>
+        <select class="filter-select" id="statusFilter">
+          <option value="all">All Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Won">Won</option>
+          <option value="Lost">Lost</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>User</th>
+                <th>Selections</th>
+                <th>Stake</th>
+                <th>Total Odds</th>
+                <th>Potential Win</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="betsTbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Bet Detail Modal -->
+<div class="modal-backdrop" id="betModal">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div><small>Bet Details</small><h3 id="betModalRef">—</h3></div>
+      <button class="modal-close" id="betModalClose"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body" id="betModalBody"></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const token = localStorage.getItem('adminToken');
+  if (!token) { window.location.href = 'login.html'; }
+  const email = localStorage.getItem('adminEmail') || 'admin@betpro.com';
+  document.getElementById('adminAv').textContent   = email[0].toUpperCase();
+  document.getElementById('adminName').textContent = email;
+
+  const API = 'http://127.0.0.1:3000/api/admin';
+  const api = async (path, opts = {}) => {
+    const res = await fetch(`${API}${path}`, { ...opts, headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}`, ...(opts.headers||{}) } });
+    if (res.status === 401) { localStorage.removeItem('adminToken'); window.location.href = 'login.html'; }
+    return res.json();
+  };
+
+  const esc   = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const money = v => '₦' + new Intl.NumberFormat('en-NG',{minimumFractionDigits:2}).format(Number(v)||0);
+  const fmtDate = d => new Date(d).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  const toast = (msg, type='info') => {
+    const el = document.createElement('div'); el.className=`toast ${type}`;
+    el.innerHTML=`<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>${esc(msg)}</span>`;
+    document.getElementById('toastStack').appendChild(el); setTimeout(()=>el.remove(),3500);
+  };
+
+  document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem('adminToken'); window.location.href = 'login.html'; });
+
+  let allBets = []; let page = 1; const PER = 15;
+
+  const statusBadge = r => {
+    if (r === 'Won')     return `<span class="badge badge-green">Won</span>`;
+    if (r === 'Lost')    return `<span class="badge badge-red">Lost</span>`;
+    return `<span class="badge badge-warn">Pending</span>`;
+  };
+
+  const getFiltered = () => {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const s = document.getElementById('statusFilter').value;
+    return allBets.filter(b => {
+      if (s !== 'all' && b.result !== s) return false;
+      if (q && !`${b.full_name} ${b.email} ${b.ref}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  };
+
+  const render = () => {
+    const filtered = getFiltered();
+    const pages = Math.max(1, Math.ceil(filtered.length / PER));
+    if (page > pages) page = 1;
+    const slice = filtered.slice((page-1)*PER, page*PER);
+    document.getElementById('betCount').textContent = `${filtered.length} bet${filtered.length!==1?'s':''}`;
+
+    const tbody = document.getElementById('betsTbody');
+    if (!slice.length) {
+      tbody.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="26" height="26"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg></div><h3>No bets found</h3></div></td></tr>`;
+      document.getElementById('pagination').innerHTML = ''; return;
+    }
+
+    tbody.innerHTML = slice.map(b => `
+      <tr>
+        <td><span class="td-mono">${esc(b.ref)}</span></td>
+        <td>
+          <div style="font-weight:700">${esc(b.full_name)}</div>
+          <div class="td-mono">${esc(b.email)}</div>
+        </td>
+        <td><span class="badge badge-muted">${(b.selections||[]).length} sel</span></td>
+        <td>${money(b.stake)}</td>
+        <td>×${Number(b.total_odds).toFixed(2)}</td>
+        <td>${money(b.potential_win)}</td>
+        <td>${statusBadge(b.result)}</td>
+        <td style="font-size:11px;color:var(--muted)">${fmtDate(b.created_at)}</td>
+        <td><button class="btn btn-sm btn-ghost" onclick="openBet(${b.id})">View</button></td>
+      </tr>`).join('');
+
+    if (pages <= 1) { document.getElementById('pagination').innerHTML=''; return; }
+    let pg = `<button class="pg-btn" onclick="goPg(${page-1})" ${page===1?'disabled':''}>‹</button>`;
+    for(let i=1;i<=pages;i++) pg+=`<button class="pg-btn${i===page?' active':''}" onclick="goPg(${i})">${i}</button>`;
+    pg += `<button class="pg-btn" onclick="goPg(${page+1})" ${page===pages?'disabled':''}>›</button>`;
+    document.getElementById('pagination').innerHTML = pg;
+  };
+
+  window.goPg = n => { page=n; render(); };
+
+  window.openBet = id => {
+    const b = allBets.find(x => x.id === id); if (!b) return;
+    document.getElementById('betModalRef').textContent = b.ref;
+    const sels = b.selections || [];
+    document.getElementById('betModalBody').innerHTML = `
+      <div class="detail-grid" style="margin-bottom:16px">
+        <div class="detail-row"><div class="detail-lbl">User</div><div class="detail-val">${esc(b.full_name)}</div></div>
+        <div class="detail-row"><div class="detail-lbl">Email</div><div class="detail-val" style="font-size:12px">${esc(b.email)}</div></div>
+        <div class="detail-row"><div class="detail-lbl">Stake</div><div class="detail-val">${money(b.stake)}</div></div>
+        <div class="detail-row"><div class="detail-lbl">Total Odds</div><div class="detail-val">×${Number(b.total_odds).toFixed(2)}</div></div>
+        <div class="detail-row"><div class="detail-lbl">Potential Win</div><div class="detail-val" style="color:var(--brand)">${money(b.potential_win)}</div></div>
+        <div class="detail-row"><div class="detail-lbl">Status</div><div class="detail-val">${statusBadge(b.result)}</div></div>
+        <div class="detail-row full"><div class="detail-lbl">Date &amp; Time</div><div class="detail-val" style="font-size:13px">${fmtDate(b.created_at)}</div></div>
+      </div>
+      <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Selections (${sels.length})</div>
+      ${sels.map(s => `
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:8px">
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">${esc(s.league||'')}</div>
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px">${esc(s.home||'—')} <span style="color:var(--muted);font-weight:400">vs</span> ${esc(s.away||'—')}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="padding:2px 9px;background:rgba(255,255,255,.06);border-radius:6px;font-size:10px;font-weight:800;color:var(--muted)">${esc(s.market||'—')}</span>
+            <span style="font-size:15px;font-weight:900;color:var(--brand)">×${Number(s.odd||0).toFixed(2)}</span>
+          </div>
+        </div>`).join('')}`;
+    document.getElementById('betModal').classList.add('open');
+  };
+
+  document.getElementById('betModalClose').addEventListener('click', () => document.getElementById('betModal').classList.remove('open'));
+  document.getElementById('betModal').addEventListener('click', e => { if(e.target.id==='betModal') document.getElementById('betModal').classList.remove('open'); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape') document.getElementById('betModal').classList.remove('open'); });
+
+  const load = async () => {
+    document.getElementById('errBar').classList.remove('visible');
+    try {
+      const data = await api('/bets');
+      if (!data.success) throw new Error(data.message);
+      allBets = data.bets;
+      render();
+    } catch(err) {
+      document.getElementById('errMsg').textContent = err.message;
+      document.getElementById('errBar').classList.add('visible');
+    }
+  };
+
+  document.getElementById('retryBtn').addEventListener('click', load);
+  document.getElementById('searchInput').addEventListener('input', ()=>{ page=1; render(); });
+  document.getElementById('statusFilter').addEventListener('change', ()=>{ page=1; render(); });
+
+  load();
+})();
+</script>
+</body>
+</html>
